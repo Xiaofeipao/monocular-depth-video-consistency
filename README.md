@@ -1,5 +1,24 @@
 # AIAA 3201 Project 3
 
+## Report and visual results
+
+The CVPR-format report by **Fei GAO and Jiongxu CHEN** is available as [PDF](reports/project3/report.pdf) and [editable LaTeX](reports/project3/report.tex). [Compilation instructions](reports/project3/README.md) and the figure assets are included.
+
+Representative stereo results:
+
+![Fixed SGBM on Teddy](reports/project3/figures/stereo.png)
+
+NYUv2 native metric prediction and error visualization:
+
+![Depth Pro on NYUv2](reports/project3/figures/depthpro.png)
+
+![UniDepthV2-S on NYUv2](reports/project3/figures/unidepth.png)
+
+Synchronized relative-video example:
+
+![RGB, DA-V2-S and VDA-S](reports/project3/figures/video.jpg)
+
+
 项目研究经典双目、单目米制深度和视频时序一致性。课程要求以[课程PDF](Project_3__Monocular_Metric_Depth_Estimation_and_Video_Consistency.pdf)为准，中文说明见[Project3_CN_final.md](Project3_CN_final.md)。Part 3采用 **B：开发集全局尺度校准**与 **C：固定边缘感知细化**，两项独立评价。
 
 ## 当前状态与操作入口
