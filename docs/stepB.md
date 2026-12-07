@@ -1,6 +1,6 @@
 # Part 3 / Direction B：全局米制尺度校准
 
-## 基本信息与状态
+## 基本信息
 
 研究问题是：在不训练基础模型、不改变局部结构的条件下，用开发集确定一把统一的“尺子”，能改善多少米制误差？对Depth Pro和UniDepthV2-S分别比较RAW与三种全局尺度估计规则，所有规则都使用官方795张开发图拟合一个常数，再固定用于654张测试图。
 
@@ -44,16 +44,16 @@ calibrated_test = RAW_test × s
 
 | 文件/目录 | 职责 |
 |---|---|
-| `configs/part3/direction_b.yaml` | 模型资源、原生基线、开发推理环境与输出根目录 |
-| `configs/part3_studies/direction_b.yaml` | RAW/三尺度规则、阶段名称和配对统计设置 |
-| `src/refinement/global_scale.py` | 单图中位log比例与尺度应用 |
-| `src/part3_studies/estimators.py` | 图像等权的三规则和加权中位数求解 |
-| `pipelines/part3/direction_b.py`、`scripts/part3/direction_b.sh` | 795图开发预测、单尺度参考冻结/评价与核验 |
-| `pipelines/part3_studies/direction_b.py`、`scripts/part3_studies/direction_b.sh` | 三规则拟合/冻结、四方法评价与全量重算 |
-| 两个流水线目录中的`common.py` | 固定协议、身份、配置/源码/输入/父运行SHA、状态与禁止覆盖 |
-| `src/refinement/ORIGIN.json`、`MAIN_LICENSE.txt` | 实现来源及MIT许可 |
+| `configs/part3_b/development.yaml` | 模型资源、原生基线、开发推理环境与输出根目录 |
+| `configs/part3_b/direction_b.yaml` | RAW/三尺度规则、阶段名称和配对统计设置 |
+| `src/part3_b/global_scale.py` | 单图中位log比例与尺度应用 |
+| `src/part3_b/estimators.py` | 图像等权的三规则和加权中位数求解 |
+| `pipelines/part3_b/development.py`、`scripts/part3_b/development.sh` | 795图开发预测、单尺度参考冻结/评价与核验 |
+| `pipelines/part3_b/direction_b.py`、`scripts/part3_b/direction_b.sh` | 三规则拟合/冻结、四方法评价与全量重算 |
+| `src/common/provenance/refinement_protocol.py`、`refinement_comparison.py`、`refinement_history.py` | 固定协议、身份、配置/源码/输入/父运行SHA、状态与禁止覆盖 |
+| `src/part3_c/ORIGIN.json`、`MAIN_LICENSE.txt` | 实现来源及MIT许可 |
 
-流水线按职责分阶段：开发预测提供共同输入，单尺度冻结提供B_median_log的独立参考，三规则冻结统一保存参数，测试阶段只应用已冻结常数。代码和目录名与来源记录保持一致。
+流水线按职责分阶段：开发预测提供共同输入，单尺度冻结提供B_median_log的独立参考，三规则冻结统一保存参数，测试阶段只应用已冻结常数。当前代码按方向归类；原执行目录名仍由原始来源记录保存。
 
 ```text
 outputs/part3/direction_b/<model>/
@@ -77,20 +77,20 @@ outputs/part3/direction_b/<model>/
 
 ## 完整运行流程
 
-以下按依赖顺序给出完整复现命令，**当前默认目录及四份三规则核验报告均已存在，无需重跑**。命令从项目根目录执行，输出及报告拒绝覆盖。先具备Part 2两模型的654张冻结原生基线；正式训练和长时间运行由用户启动。
+以下按依赖顺序给出完整复现命令，**当前默认目录及四份三规则核验报告均已存在，无需重跑**。命令从项目根目录执行，输出及报告拒绝覆盖。
 
 ### 1. 检查数据、权重、划分和原生基线
 
 ```bash
-./scripts/part3/direction_b.sh check --model depth_pro
-./scripts/part3/direction_b.sh check --model unidepth_v2
+./scripts/part3_b/development.sh check --model depth_pro
+./scripts/part3_b/development.sh check --model unidepth_v2
 ```
 
 ### 2. 生成共同的795张开发预测
 
 ```bash
-./scripts/part3/direction_b.sh predict-development --model depth_pro
-./scripts/part3/direction_b.sh predict-development --model unidepth_v2
+./scripts/part3_b/development.sh predict-development --model depth_pro
+./scripts/part3_b/development.sh predict-development --model unidepth_v2
 ```
 
 这是GPU推理，不是训练。脚本自动为UniDepth选择独立环境，检查实际CUDA并记录真实精度/设备。已有完整开发预测时直接复用，不重复下载或推理。
@@ -99,10 +99,10 @@ outputs/part3/direction_b/<model>/
 
 ```bash
 for model in depth_pro unidepth_v2; do
-  ./scripts/part3/direction_b.sh fit --model "$model"
-  ./scripts/part3_studies/direction_b.sh check --model "$model"
-  ./scripts/part3_studies/direction_b.sh fit --model "$model"
-  ./scripts/part3_studies/direction_b.sh verify --model "$model"     --run "outputs/part3/direction_b/$model/estimators_fit_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_b_fit.json"
+  ./scripts/part3_b/development.sh fit --model "$model"
+  ./scripts/part3_b/direction_b.sh check --model "$model"
+  ./scripts/part3_b/direction_b.sh fit --model "$model"
+  ./scripts/part3_b/direction_b.sh verify --model "$model"     --run "outputs/part3/direction_b/$model/estimators_fit_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_b_fit.json"
 done
 ```
 
@@ -114,8 +114,8 @@ B_absrel需要对约1.9亿个开发像素比例排序，核验还会重新排序
 
 ```bash
 for model in depth_pro unidepth_v2; do
-  ./scripts/part3_studies/direction_b.sh evaluate --model "$model"
-  ./scripts/part3_studies/direction_b.sh verify --model "$model"     --run "outputs/part3/direction_b/$model/estimators_evaluation_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_b_evaluation.json"
+  ./scripts/part3_b/direction_b.sh evaluate --model "$model"
+  ./scripts/part3_b/direction_b.sh verify --model "$model"     --run "outputs/part3/direction_b/$model/estimators_evaluation_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_b_evaluation.json"
 done
 ```
 
@@ -126,18 +126,18 @@ done
 保留共同开发预测及参考尺度，只重算规则/测试时使用新的空目录；两阶段的核验也指向对应目录，报告文件名同样另取：
 
 ```bash
-./scripts/part3_studies/direction_b.sh fit --model depth_pro   --output-dir outputs/part3/direction_b/depth_pro/estimators_fit_repeat
-./scripts/part3_studies/direction_b.sh verify --model depth_pro   --run outputs/part3/direction_b/depth_pro/estimators_fit_repeat   --report outputs/maintenance/part3_studies_verify/depth_pro_b_fit_repeat.json
-./scripts/part3_studies/direction_b.sh evaluate --model depth_pro   --frozen-dir outputs/part3/direction_b/depth_pro/estimators_fit_repeat   --output-dir outputs/part3/direction_b/depth_pro/estimators_evaluation_repeat
-./scripts/part3_studies/direction_b.sh verify --model depth_pro   --run outputs/part3/direction_b/depth_pro/estimators_evaluation_repeat   --report outputs/maintenance/part3_studies_verify/depth_pro_b_evaluation_repeat.json
+./scripts/part3_b/direction_b.sh fit --model depth_pro   --output-dir outputs/part3/direction_b/depth_pro/estimators_fit_repeat
+./scripts/part3_b/direction_b.sh verify --model depth_pro   --run outputs/part3/direction_b/depth_pro/estimators_fit_repeat   --report outputs/maintenance/part3_studies_verify/depth_pro_b_fit_repeat.json
+./scripts/part3_b/direction_b.sh evaluate --model depth_pro   --frozen-dir outputs/part3/direction_b/depth_pro/estimators_fit_repeat   --output-dir outputs/part3/direction_b/depth_pro/estimators_evaluation_repeat
+./scripts/part3_b/direction_b.sh verify --model depth_pro   --run outputs/part3/direction_b/depth_pro/estimators_evaluation_repeat   --report outputs/maintenance/part3_studies_verify/depth_pro_b_evaluation_repeat.json
 ```
 
 单尺度评价器也可独立生成/核验`evaluation_v1`参考结果，不是三规则测试的前置依赖；当前该目录已有结果，以下仅供完整复现：
 
 ```bash
 for model in depth_pro unidepth_v2; do
-  ./scripts/part3/direction_b.sh evaluate --model "$model"
-  ./scripts/part3/direction_b.sh verify --model "$model"     --run "outputs/part3/direction_b/$model/evaluation_v1"
+  ./scripts/part3_b/development.sh evaluate --model "$model"
+  ./scripts/part3_b/development.sh verify --model "$model"     --run "outputs/part3/direction_b/$model/evaluation_v1"
 done
 ```
 
@@ -184,7 +184,7 @@ done
 
 ### 不同估计目标之间的取舍
 
-`B_absrel`在两模型上得到本次最低平均AbsRel，但相对B_median_log只额外降低约0.1774%/0.5501%。它的“开发未裁剪AbsRel最优”不等于“测试全部指标最优”：Depth Pro最低RMSE来自B_mean_log，UniDepth最低RMSE和最高δ1仍来自B_median_log。
+`B_absrel`在两模型上得到该实验最低平均AbsRel，但相对B_median_log只额外降低约0.1774%/0.5501%。它的“开发未裁剪AbsRel最优”不等于“测试全部指标最优”：Depth Pro最低RMSE来自B_mean_log，UniDepth最低RMSE和最高δ1仍来自B_median_log。
 
 下面以B_median_log为参照直接配对，避免只比较各自与RAW的区间。差值为**比较规则−B_median_log**，误差负值较好；两者使用同一654图/215场景。
 
@@ -197,15 +197,67 @@ done
 
 Depth Pro另外两种规则与中位log规则的这些差值区间都跨零，不能把小幅排名写成稳健胜出。UniDepth平均log规则的AbsRel虽略低，RMSE却略高；AbsRel规则的RMSE比中位log规则增加约0.004889 m，区间完全大于0，而额外AbsRel收益的区间跨零。**三种估计目标具有不同取舍，没有一种规则在全部指标上占优。** 保留三种结果并列报告，不根据这次测试榜单另选尺度。
 
+### 校准对图像、场景与原始偏差的影响
+
+全局尺度只能把整批预测统一放大或缩小，不能同时纠正每张图不同方向的误差。以下从既有654图的完整精度分数配对统计；改善/退化按AbsRel差值判断，数值差不超过1e-12视为不变。场景结果先在scene内对图像等权求均值，再判断改善方向；不改变正式主表的654图等权协议，也不将场景数量当作显著性检验。
+
+| 模型 | 冻结规则 | 改善图数 / 退化图数 | 改善场景 / 退化场景（共215） |
+|---|---|---:|---:|
+| Depth Pro | B_median_log | 395 / 259 | 128 / 87 |
+| Depth Pro | B_mean_log | 398 / 256 | 129 / 86 |
+| Depth Pro | B_absrel | 418 / 236 | 136 / 79 |
+| UniDepthV2-S | B_median_log | 411 / 243 | 147 / 68 |
+| UniDepthV2-S | B_mean_log | 411 / 243 | 147 / 68 |
+| UniDepthV2-S | B_absrel | 395 / 259 | 138 / 77 |
+
+两模型的平均AbsRel改善，仍分别有数百张图退化。UniDepth的B_absrel虽然主表均值最低，但改善图数少于B_median_log（395对411），说明“总体平均误差更低”和“更多图受益”不是同一目标。不能根据这些测试统计重新选择尺度。
+
+为解释方向，使用2A已经保存的RAW逐图`median(prediction/GT)`分为偏浅（<0.95）、接近（0.95–1.05）、偏深（>1.05）三组。这是GT辅助的后验诊断，不输入校准器，不逐图换尺度。下表展示原两层中位log规则；另两规则的完整分组在`scale_groups.csv`。
+
+| 模型 | RAW偏差组 | 图数 | RAW AbsRel | 校准后AbsRel | 差值（校准−RAW） |
+|---|---|---:|---:|---:|---:|
+| Depth Pro | 偏浅 | 299 | 0.12406546 | 0.09546482 | -0.02860065 |
+| Depth Pro | 接近 | 269 | 0.06106329 | 0.07012487 | +0.00906158 |
+| Depth Pro | 偏深 | 86 | 0.14170709 | 0.18339821 | +0.04169113 |
+| UniDepthV2-S | 偏浅 | 99 | 0.13043879 | 0.16398423 | +0.03354544 |
+| UniDepthV2-S | 接近 | 233 | 0.06779264 | 0.07409340 | +0.00630076 |
+| UniDepthV2-S | 偏深 | 322 | 0.14348594 | 0.10321063 | -0.04027531 |
+
+Depth Pro的冻结尺度大于1，主要帮助原本偏浅的299张图；对原本偏深的86张图，平均误差反而增加。UniDepth的尺度小于1，主要帮助原本偏深的322张图，对偏浅的99张图则不利。两模型接近组均有平均退化。这是全局校准的正常限制，不需要用测试GT重新修正个别图。
+
+进一步用`mean(log(GT/RAW))`比较795张开发图与654张测试图：正值表示需要放大RAW，负值表示需要缩小。两模型的开发/测试分布中位数分别为0.03875172/0.04523493和−0.04749522/−0.04853598，方向接近；这是本划分上校准能迁移的支持，不是独立跨域证明。应用冻结尺度后的诊断残差为该量减去`log(scale)`，B_median_log对应测试中位数降至0.00468304/−0.00379169。常数平移能修正分布中心，却不会缩小其四分位距；局部形状和图像间差异仍在。该量未裁剪，不能与课程裁剪后的AbsRel混为一谈。
+
+最不利的场景也有稳定方向：Depth Pro三规则中退化最大的scene均为office_0007；UniDepth均为living_room_0056。两层中位log规则对应场景平均AbsRel增加0.05927454/0.03864662。完整逐图、215场景表和最佳/最差各五场景保留在独立分析中，后验排名用于解释失败，不代表跨场景规律。
+
+Depth Pro尺度分布与逐图变化（`../outputs/part3/direction_b/depth_pro/analysis_v1/scale_generalization.png`，需另行准备或运行生成） · UniDepth尺度分布与逐图变化（`../outputs/part3/direction_b/unidepth_v2/analysis_v1/scale_generalization.png`，需另行准备或运行生成）。直方图比较开发/测试所需log修正；散点图横轴是RAW尺度比，纵轴是AbsRel变化，零线以下表示改善。
+
+### 只读分析复现
+
+独立入口`pipelines/part3_b/analyze.py`只读取既有统计，不重新拟合尺度、不读取新的预测、不改主表。每模型的`analysis_v1/`含`summary.json`、`per_image_changes.csv`、`per_scene_changes.csv`、`scale_groups.csv`、图和来源封存。元数据核对父运行完成状态、父表SHA及2A历史manifest，记录实际命令/环境/源码快照/输入与产物SHA；它不是再次执行795图拟合或654图像素评价。
+
+以下命令对应该实验已完成的分析，现有目录拒绝覆盖；独立复现将analysis_v1替换为新的目录名。仅检查现有结果，运行第二个循环即可。
+
+```bash
+for model in depth_pro unidepth_v2; do
+  conda run --no-capture-output -n aiaa3201 python pipelines/part3_b/analyze.py --model "$model" --output-dir "outputs/part3/direction_b/$model/analysis_v1"
+done
+
+for model in depth_pro unidepth_v2; do
+  conda run --no-capture-output -n aiaa3201 python pipelines/part3_b/analyze.py --model "$model" --output-dir "outputs/part3/direction_b/$model/analysis_v1" --verify
+done
+```
+
+`--verify`只核对分析身份、来源/输入/产物SHA与文件覆盖，不冒充独立数值重放；完整拟合与评价的数值核验仍以本页原fit/evaluation报告为准。
+
 ## 核验与完成范围
 
-每模型795份开发预测、795行开发统计、三个冻结尺度、2616行测试分数及三组各654份校准数组齐全。四份完整核验报告位于`outputs/maintenance/part3_studies_verify/`：
+每模型795份开发预测、795行开发统计、三个冻结尺度、2616行测试分数及三组各654份校准数组齐全。
 
 | 报告 | 核验内容 | 当前记录 |
 |---|---|---|
 | `<model>_b_fit.json` | 从795张开发GT/数组重做三种尺度并核对统计表 | 两模型均passed、formal_complete:true |
 | `<model>_b_evaluation.json` | 654图/1962数组、RAW/校准GT指标、汇总及scene统计 | 两模型均passed、formal_complete:true |
 
-元数据确认尺度冻结先于相应测试评价，`test_images_used_for_fitting=0`。[结果复核记录](../outputs/maintenance/part3_studies_results_20261106/review.json)核对完整来源/产物SHA、表格宏平均和配对统计，并抽查两模型位置21的尺度应用；其中开发像素级加权中位数的全量重算由上述fit报告记录，不将表级复核冒充完整排序。
+元数据确认尺度冻结先于相应测试评价，`test_images_used_for_fitting=0`。
 
-B的静态实验材料与核验已具备。结论限于NYUv2开发到测试划分，不保证所有图改善，也不恢复漏掉的结构；未评价B的边界收益或B+C效果。应用、报告和实际提交见[Step 6](step6.md)。执行时间、版本和命令以各目录真实元数据为准，历史记录见[implemented.md](../implemented.md)。
+B的静态实验材料与核验已具备。结论限于NYUv2开发到测试划分，不保证所有图改善，也不恢复漏掉的结构；未评价B的边界收益或B+C效果。应用、报告和实际提交见[Demo制作](demo.md)。执行时间、版本和命令以各目录真实元数据为准，历史记录见各实验目录的运行记录。

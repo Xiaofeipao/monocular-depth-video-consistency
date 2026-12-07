@@ -1,0 +1,1372 @@
+{
+  "groups": {
+    "300135f032951e51eb93b2c0180fec977c25faa88f465cabca40e756aac36dec": {
+      "src/evaluation/framewise_clip.py": "5a43be6f0b3b718e486627e76af2b6f988307dd73d712e8043d8ccb551e4992e",
+      "src/evaluation/course_video_inputs.py": "bd243eb62409b56d44bd597afeb5afd691050de32fa4c6de82469a3fa7e6143c",
+      "src/metrics/video_diagnostics.py": "720c431342ed6821878d93beef505226e6dd352132b8ec29093d218e600acfc0",
+      "src/visualization/framewise_clip.py": "21f61a87884b2a7a254fa9d73ea421928998f5cdd7bb2750dc5b01a3c9a2eb21",
+      "src/models/depth_anything_v2_adapter.py": "2816c0794a167fddcc39f9edfd41cdace1aab376427f65b74d7704a8fd2596c4",
+      "src/video/common.py": "edcd4c31529c568ac58ddfef697d02dfc0c9dbbc470ed41ab4bdb8ad85392cbb",
+      "src/video/frames.py": "2ab9078d024e868f37abaf133e19cc70d5ea869ac71055c2d0a5806a730adcde",
+      "src/video/report.py": "b2223d1aa1f9b7b573cae8fbc6fc279f3021ddbe790a65eff66bac8737b48393",
+      "src/metrics/temporal.py": "cf23a78a025c825d698230a8b2ce424ab00445655eb62c1854dd7239ae90a527",
+      "pipelines/part1/dav2_video.py": "6a59554f4fdf521a3f80143fd2877854c3e5e0aa92aad679e2c626c85d977b2c",
+      "scripts/part1/run_dav2_video.sh": "ef28093b1c4fb505a1c6fc1e155df80a652c38e829cf60c2d523912ec2a18ef6"
+    },
+    "9a0a1e04389d22bc7badf09d3b43fa151be417523913a25f7a050c0d2c82f73d": {
+      "src/evaluation/relative_nyuv2.py": "4650123133c211b943fcea5302b32924beb187efc341b4fea93d559bf2177af1",
+      "src/metrics/relative_alignment.py": "e5aa762a29bac9c73927349a596ea19003c41b443a05c05a30a5a08206190638",
+      "src/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+      "src/video/common.py": "edcd4c31529c568ac58ddfef697d02dfc0c9dbbc470ed41ab4bdb8ad85392cbb",
+      "src/models/depth_anything_v2_adapter.py": "2816c0794a167fddcc39f9edfd41cdace1aab376427f65b74d7704a8fd2596c4",
+      "src/visualization/nyuv2.py": "671241e406da44928312e1604ca93250199d570487254a655a738e0ab6b9a371",
+      "pipelines/part1/dav2_nyuv2.py": "fa0a4238028478ae5890f1a97707a78af8717073c57cd7ab3f35c71721d461bb"
+    },
+    "91496c716e4f190e7f62ab2658601d27a151f05bf258f01dc7eed8c5819e9d24": {
+      "pipelines/part1/run_middlebury.py": "343044f640464cc9dca79ab6bda5afb811a99d07a0068c7e58dfba7f7f4e02e7",
+      "pipelines/part1/tune_middlebury.py": "c3f12b2cffb20231dc2b0ee2dc1c0ab44c5c8d857a7878026cf9031d19719c07",
+      "scripts/part1/run_middlebury.sh": "fb45e6669efbeedd85f5b02ea685872f0ac41abc4d1e691f6f246a23bce09075",
+      "scripts/part1/tune_middlebury.sh": "19c6529ade3a6d118e840a6fc1ac4849ba3ba9383298457b81b84c6b56eaa405",
+      "src/stereo/__init__.py": "ba4aaf6d66d89b4158500e19d5829fbe6ab8cc9d91476dd11dbd9c5a5a2e8c80",
+      "src/stereo/geometry.py": "40556a45650b615641f4b6a61b7e59d8386ef40b6d3564ec023161576b31bb19",
+      "src/stereo/io.py": "919a85e9df2b24cca7bc846a318585bb2e9b768c39e726a45f5da426616b4570",
+      "src/stereo/matching.py": "e61858825be970221a768d2a17bb57577fd507d6a1fe2ebc89bc1c96f7bdb089",
+      "src/stereo/metrics.py": "3263127c5cc64afc649232bd2802695eae8fc7266ecdd5489bdf8788124091b6",
+      "src/stereo/protocol.py": "f0e8f5a376ba82edec58ff239059e5d2783a0c824c932cc865e6c1e0a6708f45",
+      "src/stereo/sensitivity.py": "84fbc710950e302aae8a6b53c921834201ad3fcffd51990d0e54fab7fa2cd4a0",
+      "src/visualization/stereo.py": "3c0cfdf9c9571c9ccb97a82f3da2fd250d5dce12cf52349fb5ac98ad7f7cc353",
+      "src/analysis/stereo_coverage.py": "58483fa0c1cc592891bc9af10466cd14feb5cc991b06b1feb9942d712146944d",
+      "pipelines/part1/study_middlebury_coverage.py": "e7991ba7cb426bde7cd56ebf2e3bbb6f18c3e9bdaf36cef06fe5f23791b37ead",
+      "scripts/part1/study_middlebury_coverage.sh": "0de51deeda0a477456851cb5d32e3d8d9758757018d523daa69682239b56594f"
+    },
+    "511fefce4adc552dcd8eb97d0048e1da7a72283471eb6582f93b7ca729052730": {
+      "pipelines/part1/run_middlebury.py": "456fb4e1695863110caa7bac90716557ba2f722143020893525d70a0ec5373ca",
+      "scripts/part1/run_middlebury.sh": "fb45e6669efbeedd85f5b02ea685872f0ac41abc4d1e691f6f246a23bce09075",
+      "src/stereo/__init__.py": "ba4aaf6d66d89b4158500e19d5829fbe6ab8cc9d91476dd11dbd9c5a5a2e8c80",
+      "src/stereo/development.py": "7ce4e68b70cf944957a666699423ed4208e51bf9ad390e4902457a6d47cba4b7",
+      "src/stereo/geometry.py": "40556a45650b615641f4b6a61b7e59d8386ef40b6d3564ec023161576b31bb19",
+      "src/stereo/io.py": "919a85e9df2b24cca7bc846a318585bb2e9b768c39e726a45f5da426616b4570",
+      "src/stereo/matching.py": "e61858825be970221a768d2a17bb57577fd507d6a1fe2ebc89bc1c96f7bdb089",
+      "src/stereo/metrics.py": "3263127c5cc64afc649232bd2802695eae8fc7266ecdd5489bdf8788124091b6",
+      "src/stereo/protocol.py": "ee402433f853aebfbc9ca77f9764ed7d3f49fa07d95c651506fda17cfe633275",
+      "src/stereo/sensitivity.py": "84fbc710950e302aae8a6b53c921834201ad3fcffd51990d0e54fab7fa2cd4a0",
+      "src/visualization/stereo.py": "3c0cfdf9c9571c9ccb97a82f3da2fd250d5dce12cf52349fb5ac98ad7f7cc353"
+    },
+    "69da3667af4963b64f8fb75a88ba707d0c7acee1ed96aa51d4727c16c3b6cf8d": {
+      "pipelines/part2/analyze_scale_boundary.py": "e1a97384435cefbb0d7f088d35dfd3c6b2601e215a2dfa40c97074956dfb741f",
+      "src/analysis/scale_boundary.py": "36542b8df6bd8f55d930f23c2c7681977c55813d288ef6cfb89dc7a1ed4b8248",
+      "src/visualization/scale_boundary.py": "1c2033096bf29312c6352244fcf263e8e5332e5eed6709a0f55bbd7b411a6247",
+      "src/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+      "src/metrics/boundary.py": "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5",
+      "scripts/part2/analyze_scale_boundary.sh": "b589496a66ade3511fa5924df627314e51406519e49637761ad556308952877b"
+    },
+    "31925d4f1b19497784cad2caf13e1891bc6e83ecfd78756adb3a156f4a5a1f5e": {
+      "pipelines/part1/dav2_video.py": "6a59554f4fdf521a3f80143fd2877854c3e5e0aa92aad679e2c626c85d977b2c",
+      "pipelines/part2/vda_video.py": "613a0257bbc379bedbc6cfa5be7b401dcf33267eee5499b1ea93779b3da11c25",
+      "scripts/part1/run_dav2_video.sh": "ef28093b1c4fb505a1c6fc1e155df80a652c38e829cf60c2d523912ec2a18ef6",
+      "scripts/part2/run_vda_video.sh": "951519fe0ff966ed43f2e23ebe01b5c60aaee146a2e4ef34f0b6aa05ae16ed47",
+      "src/evaluation/course_video_inputs.py": "bd243eb62409b56d44bd597afeb5afd691050de32fa4c6de82469a3fa7e6143c",
+      "src/evaluation/framewise_clip.py": "5a43be6f0b3b718e486627e76af2b6f988307dd73d712e8043d8ccb551e4992e",
+      "src/evaluation/temporal_clip.py": "7f4d09b8fce72596b961fe26cb26a9d91e4ca8cb561139c81b7d5f747bf355ff",
+      "src/metrics/temporal.py": "cf23a78a025c825d698230a8b2ce424ab00445655eb62c1854dd7239ae90a527",
+      "src/metrics/video_diagnostics.py": "720c431342ed6821878d93beef505226e6dd352132b8ec29093d218e600acfc0",
+      "src/models/depth_anything_v2_adapter.py": "2816c0794a167fddcc39f9edfd41cdace1aab376427f65b74d7704a8fd2596c4",
+      "src/models/video_depth_anything_adapter.py": "1889b188fa949efeb9c079a793a736d1b095ad125d98ab1be3a80fad4faceb76",
+      "src/video/common.py": "edcd4c31529c568ac58ddfef697d02dfc0c9dbbc470ed41ab4bdb8ad85392cbb",
+      "src/video/evaluation.py": "f808af9763b841e9f22d92ceb5a5f5a996068ff765e04ef939712dbb72320f42",
+      "src/video/frames.py": "2ab9078d024e868f37abaf133e19cc70d5ea869ac71055c2d0a5806a730adcde",
+      "src/video/report.py": "b2223d1aa1f9b7b573cae8fbc6fc279f3021ddbe790a65eff66bac8737b48393",
+      "src/visualization/framewise_clip.py": "21f61a87884b2a7a254fa9d73ea421928998f5cdd7bb2750dc5b01a3c9a2eb21",
+      "src/visualization/temporal_clip.py": "90927d948a4af0678e2a289fd8642759caa4d5904ce1e36c406ee4ea4d4393b2"
+    },
+    "e776d1703e3d0f70de807cfefb3c35160246400874829973e559ebbc4ac789a5": {
+      "configs/part2/depth_pro_nyuv2.yaml": "8fa799bf80d6f70051a664b69c4733666c911cf4535d1213ffba7a20f72cc595",
+      "configs/part2/unidepth_v2_nyuv2.yaml": "03cb323ef00f2ba88ef9661f285c4bce660f7fcdf2fae9851ddd81e80c26ee38",
+      "configs/part3/direction_b.yaml": "5a1e7ff8ae9ec587c1ba95195c74246227a4e144a28cfb97009823ed7064a31e",
+      "configs/part3/direction_c.yaml": "d22cb68e02cd881d86b2dadac6a7e49b5b7a97f2ff2d318e2cab532d29b9726d",
+      "configs/versions.yaml": "26f2f7a4941873e915b8e826d3638ab379344889e512ea81bf7f5e6dfd645339",
+      "ml-depth-pro/src/depth_pro/eval/boundary_metrics.py": "b5445fcda6d2e24477d055c0a80de4f97536f1e940cd7f22ac101130e9bf0b48",
+      "pipelines/part3/common.py": "f90074e616aca6ba2f841bff69f1c4e9ca4c8b9d123604cac7ca0f5dfb21f647",
+      "pipelines/part3/direction_b.py": "2a5056b1f9570db05379b78f1cefafd355b2c0a35faedf674f98e778f6b515d7",
+      "pipelines/part3/direction_c.py": "855c4d6ecff3e6372ab5edbafc38c65748447328c9d3f4a0424ab37583f9fb0a",
+      "scripts/part3/direction_b.sh": "70861b9badc51c2dc5ab7f056c032e26cf94cc3a8e8e86ca237560a2ee137b88",
+      "scripts/part3/direction_c.sh": "eef56d5447d504b4b8c2e187e033507fd9a9f3dd5a69ca0c68871f31c0a586ce",
+      "src/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/metrics/boundary.py": "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5",
+      "src/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+      "src/models/depth_pro_adapter.py": "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f",
+      "src/models/unidepth_v2_adapter.py": "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0",
+      "src/refinement/MAIN_LICENSE.txt": "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590",
+      "src/refinement/ORIGIN.json": "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60",
+      "src/refinement/__init__.py": "1d0a61be96d2c2d6b73164755d36c35b191b17c6d28353a2a900a219aaf3373a",
+      "src/refinement/ablation.py": "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533",
+      "src/refinement/edge_aware.py": "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c",
+      "src/refinement/global_scale.py": "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c"
+    },
+    "3f1609afb49bff60822ee3fed1b6f733498f9ff322d7a6ca0a6714a3ba35c0e0": {
+      "configs/part2/depth_pro_nyuv2.yaml": "8fa799bf80d6f70051a664b69c4733666c911cf4535d1213ffba7a20f72cc595",
+      "configs/part2/unidepth_v2_nyuv2.yaml": "03cb323ef00f2ba88ef9661f285c4bce660f7fcdf2fae9851ddd81e80c26ee38",
+      "configs/part3/direction_b.yaml": "5a1e7ff8ae9ec587c1ba95195c74246227a4e144a28cfb97009823ed7064a31e",
+      "configs/part3/direction_c.yaml": "d22cb68e02cd881d86b2dadac6a7e49b5b7a97f2ff2d318e2cab532d29b9726d",
+      "configs/versions.yaml": "26f2f7a4941873e915b8e826d3638ab379344889e512ea81bf7f5e6dfd645339",
+      "ml-depth-pro/src/depth_pro/eval/boundary_metrics.py": "b5445fcda6d2e24477d055c0a80de4f97536f1e940cd7f22ac101130e9bf0b48",
+      "pipelines/part3/common.py": "f90074e616aca6ba2f841bff69f1c4e9ca4c8b9d123604cac7ca0f5dfb21f647",
+      "pipelines/part3/direction_b.py": "2a5056b1f9570db05379b78f1cefafd355b2c0a35faedf674f98e778f6b515d7",
+      "pipelines/part3/direction_c.py": "855c4d6ecff3e6372ab5edbafc38c65748447328c9d3f4a0424ab37583f9fb0a",
+      "scripts/part3/direction_b.sh": "70861b9badc51c2dc5ab7f056c032e26cf94cc3a8e8e86ca237560a2ee137b88",
+      "scripts/part3/direction_c.sh": "eef56d5447d504b4b8c2e187e033507fd9a9f3dd5a69ca0c68871f31c0a586ce",
+      "src/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/metrics/boundary.py": "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5",
+      "src/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+      "src/models/depth_pro_adapter.py": "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f",
+      "src/models/unidepth_v2_adapter.py": "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0",
+      "src/refinement/MAIN_LICENSE.txt": "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590",
+      "src/refinement/ORIGIN.json": "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60",
+      "src/refinement/__init__.py": "1d0a61be96d2c2d6b73164755d36c35b191b17c6d28353a2a900a219aaf3373a",
+      "src/refinement/ablation.py": "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533",
+      "src/refinement/edge_aware.py": "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c",
+      "src/refinement/global_scale.py": "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c",
+      "src/part3_studies/estimators.py": "cc74bb26b094dd39741118daff1924db37b65717c01920882128f3fdd78ae998",
+      "src/part3_studies/classical.py": "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3",
+      "src/part3_studies/diagnostics.py": "b3ec5f85e3596d2fd41701b42788533a0bb5a8820a820be74c8012800cfdd409",
+      "src/part3_studies/__init__.py": "bc0b8930351979faf4834c916d50cfa85cd691fcb98bd895bdc10e7d174ae277",
+      "pipelines/part3_studies/common.py": "5777e922ac91bea90e8e59513f61a24733973b474d7c904778399bf16c8e5449",
+      "pipelines/part3_studies/direction_c.py": "7c1d3becd7d44b2fdcbcc550798ffbd6c324a6a5bcbb85d10ebce072114a40b6",
+      "pipelines/part3_studies/direction_b.py": "1eff47de94743ce518b83f0da3749c5a883eef36069b7e8c02f9041a84c183cc",
+      "pipelines/part3_studies/__init__.py": "4c3a505378fcc816ab1b60951d58346353c7dff4e4fd38e28eb96edd62297e7b",
+      "scripts/part3_studies/direction_b.sh": "e59cf46dc853b2b3d625125cdaec89f7d9f37b1cb81bfefa290faf507fadab2f",
+      "scripts/part3_studies/direction_c.sh": "0c41b1dcfd76b5a73b4174dc16ecdd1e0bcdbb0ba935ff306c2d32c58417c03b",
+      "configs/part3_studies/direction_b.yaml": "4391f27e7f70f62af4089b8779b4211ceeaca1bece48d3290e0264c20518ea18",
+      "configs/part3_studies/direction_c.yaml": "5f023ff39ae8aedab5e48f5e0a1103248ce24f8e996aa1ca18a89c1edcef00a0",
+      "src/analysis/scale_boundary.py": "36542b8df6bd8f55d930f23c2c7681977c55813d288ef6cfb89dc7a1ed4b8248",
+      "configs/part2/scale_boundary.yaml": "5e5cd3bb3f5dac5ca21c9984bd00cb1fd9349acffcf26ffba85b10a0abb63089"
+    },
+    "b8d60b3b544581bf6495063ab27c65fb88bd15795c081cc0a20e7bd9e1412d16": {
+      "configs/part2/depth_pro_nyuv2.yaml": "8fa799bf80d6f70051a664b69c4733666c911cf4535d1213ffba7a20f72cc595",
+      "configs/part2/unidepth_v2_nyuv2.yaml": "03cb323ef00f2ba88ef9661f285c4bce660f7fcdf2fae9851ddd81e80c26ee38",
+      "configs/part3/direction_b.yaml": "5a1e7ff8ae9ec587c1ba95195c74246227a4e144a28cfb97009823ed7064a31e",
+      "configs/part3/direction_c.yaml": "d22cb68e02cd881d86b2dadac6a7e49b5b7a97f2ff2d318e2cab532d29b9726d",
+      "configs/versions.yaml": "26f2f7a4941873e915b8e826d3638ab379344889e512ea81bf7f5e6dfd645339",
+      "ml-depth-pro/src/depth_pro/eval/boundary_metrics.py": "b5445fcda6d2e24477d055c0a80de4f97536f1e940cd7f22ac101130e9bf0b48",
+      "pipelines/part3/common.py": "f90074e616aca6ba2f841bff69f1c4e9ca4c8b9d123604cac7ca0f5dfb21f647",
+      "pipelines/part3/direction_b.py": "2a5056b1f9570db05379b78f1cefafd355b2c0a35faedf674f98e778f6b515d7",
+      "pipelines/part3/direction_c.py": "855c4d6ecff3e6372ab5edbafc38c65748447328c9d3f4a0424ab37583f9fb0a",
+      "scripts/part3/direction_b.sh": "70861b9badc51c2dc5ab7f056c032e26cf94cc3a8e8e86ca237560a2ee137b88",
+      "scripts/part3/direction_c.sh": "eef56d5447d504b4b8c2e187e033507fd9a9f3dd5a69ca0c68871f31c0a586ce",
+      "src/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/metrics/boundary.py": "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5",
+      "src/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+      "src/models/depth_pro_adapter.py": "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f",
+      "src/models/unidepth_v2_adapter.py": "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0",
+      "src/refinement/MAIN_LICENSE.txt": "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590",
+      "src/refinement/ORIGIN.json": "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60",
+      "src/refinement/__init__.py": "1d0a61be96d2c2d6b73164755d36c35b191b17c6d28353a2a900a219aaf3373a",
+      "src/refinement/ablation.py": "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533",
+      "src/refinement/edge_aware.py": "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c",
+      "src/refinement/global_scale.py": "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c",
+      "src/part3_studies/estimators.py": "cc74bb26b094dd39741118daff1924db37b65717c01920882128f3fdd78ae998",
+      "src/part3_studies/classical.py": "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3",
+      "src/part3_studies/diagnostics.py": "b3ec5f85e3596d2fd41701b42788533a0bb5a8820a820be74c8012800cfdd409",
+      "src/part3_studies/__init__.py": "bc0b8930351979faf4834c916d50cfa85cd691fcb98bd895bdc10e7d174ae277",
+      "pipelines/part3_studies/common.py": "5777e922ac91bea90e8e59513f61a24733973b474d7c904778399bf16c8e5449",
+      "pipelines/part3_studies/direction_c.py": "7c1d3becd7d44b2fdcbcc550798ffbd6c324a6a5bcbb85d10ebce072114a40b6",
+      "pipelines/part3_studies/direction_b.py": "1eff47de94743ce518b83f0da3749c5a883eef36069b7e8c02f9041a84c183cc",
+      "pipelines/part3_studies/__init__.py": "4c3a505378fcc816ab1b60951d58346353c7dff4e4fd38e28eb96edd62297e7b",
+      "scripts/part3_studies/direction_b.sh": "e59cf46dc853b2b3d625125cdaec89f7d9f37b1cb81bfefa290faf507fadab2f",
+      "scripts/part3_studies/direction_c.sh": "0c41b1dcfd76b5a73b4174dc16ecdd1e0bcdbb0ba935ff306c2d32c58417c03b",
+      "configs/part3_studies/direction_b.yaml": "4391f27e7f70f62af4089b8779b4211ceeaca1bece48d3290e0264c20518ea18",
+      "configs/part3_studies/direction_c.yaml": "5f023ff39ae8aedab5e48f5e0a1103248ce24f8e996aa1ca18a89c1edcef00a0",
+      "src/analysis/scale_boundary.py": "36542b8df6bd8f55d930f23c2c7681977c55813d288ef6cfb89dc7a1ed4b8248",
+      "configs/part2/scale_boundary.yaml": "5e5cd3bb3f5dac5ca21c9984bd00cb1fd9349acffcf26ffba85b10a0abb63089",
+      "src/part3_c_v2/__init__.py": "ffdfdaf75f66c13cf60cabfbc127afab8d27288f65fe5f186fbf9c88ec7fa17e",
+      "src/part3_c_v2/refine.py": "1be6ba86c1aa08fece3a5e708c7b937087d7fb809a0d1131e55523aec6286262",
+      "pipelines/part3_c_v2/__init__.py": "585a80cf1fb1e834f79b205eea16f3acea2ce2afc2efc61f679309a9a1043cd2",
+      "pipelines/part3_c_v2/common.py": "cbde1363b25797dbe0af467ef27612f3a7c5ce75622236890685b129940d6b7a",
+      "pipelines/part3_c_v2/direction_c.py": "507d8fe5ff201267708af6b188f5a88f34714a506f5473518356d2957ef3b625",
+      "scripts/part3_c_v2/direction_c.sh": "d124fabb1243e5b72b3884dc6c72f358bfdadbe2f54e49c82a4b085b5b389b89",
+      "configs/part3_c_v2/direction_c.yaml": "3a43af2078924039c0115353d23b98a864156f17e2d21742e3f5011a1d9bef22"
+    },
+    "c_revision_b0bd7a45d7531a2885c6fc60b46b7a9842e1280c9a68a5303df243a604c25bb0": {
+      "pipelines/analyze_bc.py": "ad04c913e0b8ec0aa0270c123c1ec9f6fe0ef36103dd62409042ebfa902e197f",
+      "src/common/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/common/metrics/scale_boundary.py": "9aedf9eaaa6af174efed73dff70a4f1bb1a3f2b103b6599304ac12e028b418db"
+    },
+    "c_revision_a181055a38862e888702089bd22cb0a4e22fc2f9b29635f7fb0fb6afb4f320b6": {
+      "configs/part2/depth_pro_nyuv2.yaml": "62a192bb9295abb817f34c2e85b128e0176a1f1b4e14484726c069666163defc",
+      "configs/part2/scale_boundary.yaml": "d511f6fdfb5722aeb687a7e5d248796b3984a56166ffb51abc2a06074f8c837a",
+      "configs/part2/unidepth_v2_nyuv2.yaml": "82e2660cbede37ca4fe04696fe1abbe4aced51fe69b385103776d6ad91b62432",
+      "configs/part3_b/development.yaml": "cdec0bb479314b253435def9c981924a021d80c1b42ddba85471498de93fbfde",
+      "configs/part3_b/direction_b.yaml": "083c37e9b6a08333d1e183c5e91c949b2432dea50ac8dc0cf1ac06b713deaf36",
+      "configs/part3_c/direction_c.yaml": "593705986f9efb076cb695900f9e799f4f4bf418e3d9945c18c2c43af0bf60d0",
+      "configs/part3_c/refinement.yaml": "c376d1ae0708baee74db1b63b38569bbd54caad497fbc0297c3afe7318b7eee8",
+      "configs/provenance/part3_frozen_sources.json": "e2571f26b0147658ab338f7a09e5c978c5876f87d41338be6b0728d1cb926391",
+      "configs/provenance/project_layout.json": "c3b7e8afeae4d2ff3b78d3e66d610b2e50cdd7d846cf54392cd2d65e949f3573",
+      "configs/versions.yaml": "26f2f7a4941873e915b8e826d3638ab379344889e512ea81bf7f5e6dfd645339",
+      "ml-depth-pro/src/depth_pro/eval/boundary_metrics.py": "b5445fcda6d2e24477d055c0a80de4f97536f1e940cd7f22ac101130e9bf0b48",
+      "pipelines/part3_b/__init__.py": "7259fa8a335dca51b65c453b3751005c75f417a6579d5d02455113dd7cfbc44f",
+      "pipelines/part3_b/development.py": "3ddcc2e57fbcac5edde8af2632516fb850f3c2f99660873512c36de017f009ef",
+      "pipelines/part3_b/direction_b.py": "0e0dfe31fd5143e1309b74786eb6d0538dd6e7697b0d4b56f40ecd9165198189",
+      "pipelines/part3_c/__init__.py": "bf0557ff65a07feca37619deb6c21ba62db7db4bfba5ecd2bf45ddebda64e19b",
+      "pipelines/part3_c/direction_c.py": "6e410d6bef6f605f630f7346ee3da67e924fc98c59cef89d4a0ab16d2b1a7250",
+      "pipelines/part3_c/predict.py": "64f2a0bf0c7d7db422204e4617cff772c7bb581a93bca1352fa0f1d13145c06c",
+      "scripts/part3_b/development.sh": "25c31902f6825c7ed0643d46e6a2d671ee56741b58577236c1f05577f3fc83e2",
+      "scripts/part3_b/direction_b.sh": "e9c76b856ae28488128e2bc59a2df43b0e26f46a4aaefd92d55fff225c5351bc",
+      "scripts/part3_c/direction_c.sh": "09e0e19993488f7df08f81d79b70e7f44dc7f03a809362009ba7560e6736f481",
+      "scripts/part3_c/predict.sh": "157e089263241cce9449ec54eb18a98fc17e302f627c7a453969bc8f24ed0263",
+      "src/common/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+      "src/common/metrics/boundary.py": "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5",
+      "src/common/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+      "src/common/metrics/scale_boundary.py": "9aedf9eaaa6af174efed73dff70a4f1bb1a3f2b103b6599304ac12e028b418db",
+      "src/common/models/depth_pro_adapter.py": "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f",
+      "src/common/models/unidepth_v2_adapter.py": "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0",
+      "src/common/provenance/layout.py": "5a15eb3174da145e889c4ae49f200df3d0a1e7a638b19d87fdb958c53261c483",
+      "src/common/provenance/refinement_comparison.py": "02094fe238f40de465075f727b2304f53730e342e2abcbd017fac7d881052cb8",
+      "src/common/provenance/refinement_history.py": "71c792fca63df82c37737f1a326912c10207531de4e6d5e8be4a50b66644501a",
+      "src/common/provenance/refinement_protocol.py": "05e4fe376b202511a44ff3a3c18b9aa43eab3c7bc65a59327ab7d14dc62c73bd",
+      "src/part3_b/__init__.py": "882ed093b6f172b6294f3f36b0bd4f88e55bbbfb943bd32d33bf620a0ff75a62",
+      "src/part3_b/estimators.py": "cc74bb26b094dd39741118daff1924db37b65717c01920882128f3fdd78ae998",
+      "src/part3_b/global_scale.py": "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c",
+      "src/part3_c/MAIN_LICENSE.txt": "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590",
+      "src/part3_c/ORIGIN.json": "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60",
+      "src/part3_c/__init__.py": "ca86c099f2c0427e647abeb35ea9149936cb479f5b236ad391e438a61fc5fd19",
+      "src/part3_c/ablation.py": "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533",
+      "src/part3_c/classical.py": "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3",
+      "src/part3_c/diagnostics.py": "720591a8190ffc7743583e17976c8151cbac2c966d3aefd822244396d76a8c4d",
+      "src/part3_c/edge_aware.py": "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c",
+      "src/part3_c_v2/__init__.py": "611ddedf9c404bfad8ab633434a99851041cb32e412714792afedc185dcaab5a",
+      "src/part3_c_v2/refine.py": "37b71e934c7815c17b7ed4be6f584b20d1786550a2532c31cfb6c881d052bf36",
+      "pipelines/part3_c_v2/__init__.py": "585a80cf1fb1e834f79b205eea16f3acea2ce2afc2efc61f679309a9a1043cd2",
+      "pipelines/part3_c_v2/common.py": "db227bc5c2e66cdce7997401fc844757f9c6d9b53be6caaec2af7d450dd592c6",
+      "pipelines/part3_c_v2/direction_c.py": "c1c767d6b18149cbaff8a16be69a6b9f787e4cdead1beccd788cb7c5d17dc628",
+      "scripts/part3_c_v2/direction_c.sh": "d124fabb1243e5b72b3884dc6c72f358bfdadbe2f54e49c82a4b085b5b389b89",
+      "configs/part3_c_v2/direction_c.yaml": "092cf4c0bfea7334a18cd934cb5fb96ddf36db5e539fba8f9731ea44be6bd807",
+      "src/part3_c_v3/__init__.py": "888a3aa55916828044323af362a458d2b3df57e88ad79ad3416cbb78ef124267",
+      "src/part3_c_v3/refine.py": "dd9280f409ebace8a29641efd5a38df9b13b5506b181f0276d6f49be49e69ae7",
+      "pipelines/part3_c_v3/__init__.py": "0ccb14ab899e2427074eb8b1af5ab20cad48b440efcd11f4c53b3ad1570840d5",
+      "pipelines/part3_c_v3/common.py": "d1d1d063b93d3f989d701365b094e2e87cbb8ace3987f309cca31588fa2b971e",
+      "pipelines/part3_c_v3/direction_c.py": "5cc24b59bdff22086a3e1aabae6cbdd0dacc421ca65914965afc9c83c37035fa",
+      "scripts/part3_c_v3/direction_c.sh": "a8bd3bde4bad27b4611460abcf5fd9388ba086f28f2d30b4f590ca280055bded",
+      "configs/part3_c_v3/direction_c.yaml": "6ddf4efdce545593817f6d3e5cba0273cd271e66303516d116b313034f2a68ef"
+    },
+    "c_revision_8e5916ad82a6b44f334fdc4a267511e369526520a165335f92317e91a66067d8": {
+      "src/background_blur/__init__.py": "897907b5d8d3f9ea04a6be24d0d9a15000a971023cd7efabb6f0d9e4c07ce6c9",
+      "src/background_blur/render.py": "00cc06e0073858f7c38d93dfe034ba80ae1cdf4319e09a2637fa52dfa1744bb4",
+      "pipelines/background_blur/run.py": "75e17b3f7e08aea8be96e959b5dcd33a203c41e149264bcb8a912220ebc18b7a",
+      "scripts/background_blur/run.sh": "3105fa67d10a112bf9228c6511c7ad7456139dbaa734a9a10ef218b16991f3af",
+      "configs/background_blur/static.yaml": "2477bd86beefc37d2b134eef3e99a6c29fa22187f45fdfe2ab3312a2f3112078"
+    }
+  },
+  "individual": {
+    "src/__init__.py": [
+      "71eedc7209a9fa2c7088149776a259c77639fd952278395ea9b727ac8571c773"
+    ],
+    "src/analysis/stereo_coverage.py": [
+      "58483fa0c1cc592891bc9af10466cd14feb5cc991b06b1feb9942d712146944d"
+    ],
+    "src/analysis/scale_boundary.py": [
+      "36542b8df6bd8f55d930f23c2c7681977c55813d288ef6cfb89dc7a1ed4b8248"
+    ],
+    "src/analysis/stereo_history.py": [
+      "4ffdc99b5227cacac5a40f346b84dc4c3de714eee1b27d83f313120b2764de9d"
+    ],
+    "src/analysis/__init__.py": [
+      "3b7326d8d8014d21e4e419f4512cdf3e99f9e270460d4e7b6cd0b21b98ca6dab"
+    ],
+    "src/metrics/video_diagnostics.py": [
+      "720c431342ed6821878d93beef505226e6dd352132b8ec29093d218e600acfc0"
+    ],
+    "src/metrics/temporal.py": [
+      "cf23a78a025c825d698230a8b2ce424ab00445655eb62c1854dd7239ae90a527"
+    ],
+    "src/metrics/boundary.py": [
+      "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5"
+    ],
+    "src/metrics/__init__.py": [
+      "b4a808582ea847219fa122b70182e7dc98421b15d5fb0a2fc457bb2a198c0621"
+    ],
+    "src/metrics/depth.py": [
+      "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5"
+    ],
+    "src/metrics/relative_alignment.py": [
+      "e5aa762a29bac9c73927349a596ea19003c41b443a05c05a30a5a08206190638"
+    ],
+    "src/part3_c_v2/refine.py": [
+      "37b71e934c7815c17b7ed4be6f584b20d1786550a2532c31cfb6c881d052bf36",
+      "1be6ba86c1aa08fece3a5e708c7b937087d7fb809a0d1131e55523aec6286262"
+    ],
+    "src/part3_c_v2/__init__.py": [
+      "611ddedf9c404bfad8ab633434a99851041cb32e412714792afedc185dcaab5a",
+      "ffdfdaf75f66c13cf60cabfbc127afab8d27288f65fe5f186fbf9c88ec7fa17e"
+    ],
+    "src/part3_b/estimators.py": [
+      "cc74bb26b094dd39741118daff1924db37b65717c01920882128f3fdd78ae998"
+    ],
+    "src/part3_b/global_scale.py": [
+      "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c"
+    ],
+    "src/part3_b/__init__.py": [
+      "882ed093b6f172b6294f3f36b0bd4f88e55bbbfb943bd32d33bf620a0ff75a62"
+    ],
+    "src/data/nyuv2.py": [
+      "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9"
+    ],
+    "src/data/output_schema.py": [
+      "0fab51b0dd6b7efab4045d2938adcfca13fff40d9b3cb24aebe2d00200b5d477"
+    ],
+    "src/data/__init__.py": [
+      "7796b6746991664e8e52d870e94421ce1de3c1b7400044f2d192babbf42a303b"
+    ],
+    "src/stereo/io.py": [
+      "919a85e9df2b24cca7bc846a318585bb2e9b768c39e726a45f5da426616b4570"
+    ],
+    "src/stereo/geometry.py": [
+      "40556a45650b615641f4b6a61b7e59d8386ef40b6d3564ec023161576b31bb19"
+    ],
+    "src/stereo/sensitivity.py": [
+      "84fbc710950e302aae8a6b53c921834201ad3fcffd51990d0e54fab7fa2cd4a0"
+    ],
+    "src/stereo/matching.py": [
+      "e61858825be970221a768d2a17bb57577fd507d6a1fe2ebc89bc1c96f7bdb089"
+    ],
+    "src/stereo/metrics.py": [
+      "3263127c5cc64afc649232bd2802695eae8fc7266ecdd5489bdf8788124091b6"
+    ],
+    "src/stereo/__init__.py": [
+      "ba4aaf6d66d89b4158500e19d5829fbe6ab8cc9d91476dd11dbd9c5a5a2e8c80"
+    ],
+    "src/stereo/protocol.py": [
+      "ee402433f853aebfbc9ca77f9764ed7d3f49fa07d95c651506fda17cfe633275",
+      "f0e8f5a376ba82edec58ff239059e5d2783a0c824c932cc865e6c1e0a6708f45"
+    ],
+    "src/stereo/development.py": [
+      "7ce4e68b70cf944957a666699423ed4208e51bf9ad390e4902457a6d47cba4b7"
+    ],
+    "src/visualization/nyuv2.py": [
+      "671241e406da44928312e1604ca93250199d570487254a655a738e0ab6b9a371"
+    ],
+    "src/visualization/temporal_clip.py": [
+      "90927d948a4af0678e2a289fd8642759caa4d5904ce1e36c406ee4ea4d4393b2"
+    ],
+    "src/visualization/stereo.py": [
+      "3c0cfdf9c9571c9ccb97a82f3da2fd250d5dce12cf52349fb5ac98ad7f7cc353"
+    ],
+    "src/visualization/scale_boundary.py": [
+      "1c2033096bf29312c6352244fcf263e8e5332e5eed6709a0f55bbd7b411a6247"
+    ],
+    "src/visualization/framewise_clip.py": [
+      "21f61a87884b2a7a254fa9d73ea421928998f5cdd7bb2750dc5b01a3c9a2eb21"
+    ],
+    "src/visualization/__init__.py": [
+      "327b6908b414f19662f37a32023a9ec55f55767fd052c4cf0dcea265359b1b6d"
+    ],
+    "src/models/depth_pro_adapter.py": [
+      "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f"
+    ],
+    "src/models/depth_anything_v2_adapter.py": [
+      "2816c0794a167fddcc39f9edfd41cdace1aab376427f65b74d7704a8fd2596c4"
+    ],
+    "src/models/unidepth_v2_adapter.py": [
+      "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0"
+    ],
+    "src/models/video_depth_anything_adapter.py": [
+      "1889b188fa949efeb9c079a793a736d1b095ad125d98ab1be3a80fad4faceb76"
+    ],
+    "src/models/__init__.py": [
+      "7e1fef2b98c7c375e77a7f4293b746321bc583f5235940212667519e4deb861e"
+    ],
+    "src/video/frames.py": [
+      "2ab9078d024e868f37abaf133e19cc70d5ea869ac71055c2d0a5806a730adcde"
+    ],
+    "src/video/runner.py": [
+      "3c5e4e7efbde6015a94929611f30300bf904c5b105270adefd8f761f94011764"
+    ],
+    "src/video/common.py": [
+      "edcd4c31529c568ac58ddfef697d02dfc0c9dbbc470ed41ab4bdb8ad85392cbb"
+    ],
+    "src/video/report.py": [
+      "b2223d1aa1f9b7b573cae8fbc6fc279f3021ddbe790a65eff66bac8737b48393"
+    ],
+    "src/video/framewise.py": [
+      "facc5f401ee28cf1f201ce964897abfc85b9f6c2732cf8b33191d8d1ae82f481"
+    ],
+    "src/video/framewise_report.py": [
+      "9d8c5d170ab6aa5738d02e470c4a6338e0bd6463dd22ee90f2aa1f07c6b3eacb"
+    ],
+    "src/video/flow.py": [
+      "2937f8553ef07c81d9a3fa15672219c89fbe27ae773b5299704e2bf6890e93ed"
+    ],
+    "src/video/framewise_roi.py": [
+      "6db84f09c2117524210910f80cbc9164e9a04fe6da4ec3bb2277b821e55b7c36"
+    ],
+    "src/video/__init__.py": [
+      "25d5c438cd6ae88ec8d9171f02060342f0fc2c297f9ee6988c2d0f82a258e3c4"
+    ],
+    "src/video/collection.py": [
+      "52cfa51197d98b4692abbf6465271f503fa3c216e3ca585d5a2e62e3acf0b832"
+    ],
+    "src/video/evaluation.py": [
+      "f808af9763b841e9f22d92ceb5a5f5a996068ff765e04ef939712dbb72320f42"
+    ],
+    "src/part3_c/ablation.py": [
+      "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533"
+    ],
+    "src/part3_c/MAIN_LICENSE.txt": [
+      "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590"
+    ],
+    "src/part3_c/classical.py": [
+      "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3"
+    ],
+    "src/part3_c/diagnostics.py": [
+      "b3ec5f85e3596d2fd41701b42788533a0bb5a8820a820be74c8012800cfdd409",
+      "720591a8190ffc7743583e17976c8151cbac2c966d3aefd822244396d76a8c4d"
+    ],
+    "src/part3_c/__init__.py": [
+      "ca86c099f2c0427e647abeb35ea9149936cb479f5b236ad391e438a61fc5fd19"
+    ],
+    "src/part3_c/edge_aware.py": [
+      "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c"
+    ],
+    "src/part3_c/ORIGIN.json": [
+      "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60"
+    ],
+    "src/evaluation/course_video_inputs.py": [
+      "bd243eb62409b56d44bd597afeb5afd691050de32fa4c6de82469a3fa7e6143c"
+    ],
+    "src/evaluation/relative_nyuv2.py": [
+      "4650123133c211b943fcea5302b32924beb187efc341b4fea93d559bf2177af1"
+    ],
+    "src/evaluation/refinement_protocol.py": [
+      "78c8806855b3757140cb0199224a882903fb2ca35358183af831be12d1cf9bf3"
+    ],
+    "src/evaluation/refinement_history.py": [
+      "c9ea953b39ee61c9fd35978057f56d543f54aa51f11180da09df95a8c3022054"
+    ],
+    "src/evaluation/refinement_comparison.py": [
+      "2a18c897c5125589d149a802cf354589cb8f0c1269cdc5a1b654815da1bf333e"
+    ],
+    "src/evaluation/temporal_clip.py": [
+      "7f4d09b8fce72596b961fe26cb26a9d91e4ca8cb561139c81b7d5f747bf355ff"
+    ],
+    "src/evaluation/framewise_clip.py": [
+      "5a43be6f0b3b718e486627e76af2b6f988307dd73d712e8043d8ccb551e4992e"
+    ],
+    "src/evaluation/__init__.py": [
+      "1579321c19ac39c0b147d2665b6ed1d33ea93068539822b76ea73c6f04ae268f"
+    ],
+    "pipelines/part3_c_v2/common.py": [
+      "20859068b93937a1ec3f7fd48b4b0b44a2a5809762e60267aff43c52ae67a5ea",
+      "cbde1363b25797dbe0af467ef27612f3a7c5ce75622236890685b129940d6b7a",
+      "db227bc5c2e66cdce7997401fc844757f9c6d9b53be6caaec2af7d450dd592c6"
+    ],
+    "pipelines/part3_c_v2/direction_c.py": [
+      "a8cf56f94c7b4535d801ee396140ccb7db0ebb36cf46339b7e8ab6169337b011",
+      "507d8fe5ff201267708af6b188f5a88f34714a506f5473518356d2957ef3b625",
+      "c1c767d6b18149cbaff8a16be69a6b9f787e4cdead1beccd788cb7c5d17dc628"
+    ],
+    "pipelines/part3_c_v2/__init__.py": [
+      "585a80cf1fb1e834f79b205eea16f3acea2ce2afc2efc61f679309a9a1043cd2"
+    ],
+    "pipelines/part3_b/direction_b.py": [
+      "9bdf8582ee3c9bd79655a60c69e695129b6b9468c769af1d3123c68b42dd6f6a",
+      "0e0dfe31fd5143e1309b74786eb6d0538dd6e7697b0d4b56f40ecd9165198189"
+    ],
+    "pipelines/part3_b/__init__.py": [
+      "7259fa8a335dca51b65c453b3751005c75f417a6579d5d02455113dd7cfbc44f"
+    ],
+    "pipelines/part3_b/development.py": [
+      "d2079bea5852a6a0aaa3083c919de04927df9158d4d7601caee5a3ca86cd2697",
+      "3ddcc2e57fbcac5edde8af2632516fb850f3c2f99660873512c36de017f009ef"
+    ],
+    "pipelines/part2/run_depth_pro_nyuv2.py": [
+      "cb2e8f85e5d033051526b07d4cb8c6255b0c254a3b8bcb813ee5e71667ed955d",
+      "d1be2bce1d675f76f690ea2d191bdcf6bd0633faaff3a01d7201505b164e422b"
+    ],
+    "pipelines/part2/run_unidepth_v2_nyuv2.py": [
+      "692cdf05f4e0e7e05463ca69b4e2fa16b04b34dffaf7a1136fb3116aab28465c",
+      "054e517415a93ce101a406f760638c69d30ed0548df3dd48d54a191965f8365b"
+    ],
+    "pipelines/part2/vda_video.py": [
+      "613a0257bbc379bedbc6cfa5be7b401dcf33267eee5499b1ea93779b3da11c25",
+      "b68110dde656bff5c1de9dc46ecf6a9a62039b78f1fa20835d7411cbc268116a"
+    ],
+    "pipelines/part2/analyze_scale_boundary.py": [
+      "e1a97384435cefbb0d7f088d35dfd3c6b2601e215a2dfa40c97074956dfb741f",
+      "4c9fa35f5ac36d917bd07ebc593900048f26ba61bd461261ea5f03eaa567b9e5"
+    ],
+    "pipelines/part2/run_key_analysis.py": [
+      "3734b955ab991f8b4757cf504f2fbf674be67cd44901916122be306308e0b2a1",
+      "7a6bd2d25415ea93b9db1ad3335affec9b5897b0171bb6aed69bf333a170b592"
+    ],
+    "pipelines/video/cli.py": [
+      "d4792a24b3328c008e50c988d04848c717184f3f8f6e36a498298b92543889b1",
+      "c24c5944ce8188c3530bbcf890840cff7112e8943aaf5c37350748bd7afd954f"
+    ],
+    "pipelines/part3_c/predict.py": [
+      "6b2ebdb89dae3ac2837752661ea1ad204e6b82ebbfc771ee7cc4317709f2dfb5",
+      "64f2a0bf0c7d7db422204e4617cff772c7bb581a93bca1352fa0f1d13145c06c"
+    ],
+    "pipelines/part3_c/direction_c.py": [
+      "6d0d310ab3ea18d2fa7a7056379ab2cc7a34b343ccc4c02d8bade52fccadd033",
+      "6e410d6bef6f605f630f7346ee3da67e924fc98c59cef89d4a0ab16d2b1a7250"
+    ],
+    "pipelines/part3_c/__init__.py": [
+      "bf0557ff65a07feca37619deb6c21ba62db7db4bfba5ecd2bf45ddebda64e19b"
+    ],
+    "pipelines/part1/dav2_video.py": [
+      "6a59554f4fdf521a3f80143fd2877854c3e5e0aa92aad679e2c626c85d977b2c",
+      "75fd73c89e1279f6c767fc4c5db2323b1995dc36dee3ad76df543f56a7e51e88"
+    ],
+    "pipelines/part1/study_middlebury_coverage.py": [
+      "94b24b1cc8cce5aac62d296c16700061d274632389d884c820f9bd14d036165e",
+      "e7991ba7cb426bde7cd56ebf2e3bbb6f18c3e9bdaf36cef06fe5f23791b37ead",
+      "41564e139ce423a8be853af791fc76bc389a6329b70ef0bdb266851df3801bad"
+    ],
+    "pipelines/part1/run_middlebury.py": [
+      "456fb4e1695863110caa7bac90716557ba2f722143020893525d70a0ec5373ca",
+      "343044f640464cc9dca79ab6bda5afb811a99d07a0068c7e58dfba7f7f4e02e7",
+      "d9263dd15bf96ce61635636798217f59a3dcfa2efc6b16a8427ea850c6df00ba"
+    ],
+    "pipelines/part1/dav2_nyuv2.py": [
+      "fa0a4238028478ae5890f1a97707a78af8717073c57cd7ab3f35c71721d461bb",
+      "616718a3012bc6896f7907e11e75624976df588117ae35843e8cce3c1f9fe929"
+    ],
+    "scripts/download_checkpoints.sh": [
+      "6a967eceada241be0da45508b38900bce8a2bcfe96800276346d7538de986ed8"
+    ],
+    "scripts/validate_data.py": [
+      "4911f5baba321360b936d62442c66ae9bf085536d1fac74874164384ae5af44d"
+    ],
+    "scripts/prepare_data.sh": [
+      "1b5ae8b19789928a06c066882303678e13536185d58712cecb8cdf9aa246a843"
+    ],
+    "scripts/smoke_models.py": [
+      "3734a04411928496974fb79b98e27eaee3876695d3ed3f1a454ba5bda73631f3"
+    ],
+    "scripts/part3_c_v2/direction_c.sh": [
+      "d124fabb1243e5b72b3884dc6c72f358bfdadbe2f54e49c82a4b085b5b389b89"
+    ],
+    "scripts/part3_b/direction_b.sh": [
+      "e9c76b856ae28488128e2bc59a2df43b0e26f46a4aaefd92d55fff225c5351bc"
+    ],
+    "scripts/part3_b/development.sh": [
+      "25c31902f6825c7ed0643d46e6a2d671ee56741b58577236c1f05577f3fc83e2"
+    ],
+    "scripts/part2/analyze_scale_boundary.sh": [
+      "b589496a66ade3511fa5924df627314e51406519e49637761ad556308952877b"
+    ],
+    "scripts/part2/run_unidepth_v2_nyuv2.sh": [
+      "186cce6e1aa88f2f0eb051d8008bd7cc93e588185134ee1e736099e0c5c693d4"
+    ],
+    "scripts/part2/run_key_analysis.sh": [
+      "da21a1209cb31bae663c66466a720644b1ca69a951268178a132b0e04f1a9932"
+    ],
+    "scripts/part2/run_depth_pro_nyuv2.sh": [
+      "4b95668e01c583c7de53242786aa3a58278af680a8d3758de92c46da182e2a53"
+    ],
+    "scripts/part2/run_vda_video.sh": [
+      "951519fe0ff966ed43f2e23ebe01b5c60aaee146a2e4ef34f0b6aa05ae16ed47"
+    ],
+    "scripts/video/run.sh": [
+      "5ec9b71d281947fb88cf9333c33dc0b66a5655d14d2c2996b46dbd673c6439d3"
+    ],
+    "scripts/part3_c/predict.sh": [
+      "157e089263241cce9449ec54eb18a98fc17e302f627c7a453969bc8f24ed0263"
+    ],
+    "scripts/part3_c/direction_c.sh": [
+      "09e0e19993488f7df08f81d79b70e7f44dc7f03a809362009ba7560e6736f481"
+    ],
+    "scripts/part1/run_middlebury.sh": [
+      "fb45e6669efbeedd85f5b02ea685872f0ac41abc4d1e691f6f246a23bce09075"
+    ],
+    "scripts/part1/run_dav2_video.sh": [
+      "ef28093b1c4fb505a1c6fc1e155df80a652c38e829cf60c2d523912ec2a18ef6"
+    ],
+    "scripts/part1/run_dav2_nyuv2.sh": [
+      "e09ac8c745ec31efc8359478f70c741dcf101ca2ec97aa15c79406752dea3784"
+    ],
+    "scripts/part1/study_middlebury_coverage.sh": [
+      "0de51deeda0a477456851cb5d32e3d8d9758757018d523daa69682239b56594f"
+    ],
+    "configs/output_schema.yaml": [
+      "0bd80e0d9ae00a160bffb04d6795d3515749390ed9c2b26be97d763a2ca9509b"
+    ],
+    "configs/paths.example.yaml": [
+      "2a7981ebfcf917c187fcd2743cabca9a08246850bb73cdc6cb90d4dc69b14bc5"
+    ],
+    "configs/evaluation_protocol.yaml": [
+      "d43c0ea05d9e3007f75a5cd88fdfa9990c3307b23018479a23796d4e893e91f6"
+    ],
+    "configs/versions.yaml": [
+      "26f2f7a4941873e915b8e826d3638ab379344889e512ea81bf7f5e6dfd645339"
+    ],
+    "configs/part3_c_v2/direction_c.yaml": [
+      "092cf4c0bfea7334a18cd934cb5fb96ddf36db5e539fba8f9731ea44be6bd807",
+      "3a43af2078924039c0115353d23b98a864156f17e2d21742e3f5011a1d9bef22"
+    ],
+    "configs/part3_b/direction_b.yaml": [
+      "083c37e9b6a08333d1e183c5e91c949b2432dea50ac8dc0cf1ac06b713deaf36"
+    ],
+    "configs/part3_b/development.yaml": [
+      "5a1e7ff8ae9ec587c1ba95195c74246227a4e144a28cfb97009823ed7064a31e",
+      "cdec0bb479314b253435def9c981924a021d80c1b42ddba85471498de93fbfde"
+    ],
+    "configs/part2/unidepth_v2_nyuv2.yaml": [
+      "03cb323ef00f2ba88ef9661f285c4bce660f7fcdf2fae9851ddd81e80c26ee38",
+      "82e2660cbede37ca4fe04696fe1abbe4aced51fe69b385103776d6ad91b62432"
+    ],
+    "configs/part2/depth_pro_nyuv2.yaml": [
+      "8fa799bf80d6f70051a664b69c4733666c911cf4535d1213ffba7a20f72cc595",
+      "62a192bb9295abb817f34c2e85b128e0176a1f1b4e14484726c069666163defc"
+    ],
+    "configs/part2/key_analysis.yaml": [
+      "f0744e3a20565bb53e35f0455e5c6e0e8125a7c2a6c4e0023bafe4e987abfe37",
+      "ae15103727fa48b0e9943dc9ea5d58205bba4d7ead5d3ff6c53b17382805654b"
+    ],
+    "configs/part2/scale_boundary.yaml": [
+      "5e5cd3bb3f5dac5ca21c9984bd00cb1fd9349acffcf26ffba85b10a0abb63089",
+      "d511f6fdfb5722aeb687a7e5d248796b3984a56166ffb51abc2a06074f8c837a"
+    ],
+    "configs/part2/vda_video.yaml": [
+      "593050b032a3746fe3d9fcfd5c28876967c19698c0933ac84163c0ab2f921113",
+      "1f3dacfd9e785b462b9dbe1df0bed126361e69cf2265319725f2237cab90f7ff"
+    ],
+    "configs/video/public_clips.yaml": [
+      "1d8e3f271fc613b859f716f7ee7202e8e9382ed96174c92dc3f5bf0ee6777eb0"
+    ],
+    "configs/video/relative_video.yaml": [
+      "fbf5f9530b31ac5b7deea7e4381914f558b2fdbd94c737cadc32d028fe9a0857"
+    ],
+    "configs/provenance/part3_frozen_sources.json": [
+      "e2571f26b0147658ab338f7a09e5c978c5876f87d41338be6b0728d1cb926391"
+    ],
+    "configs/part3_c/refinement.yaml": [
+      "d22cb68e02cd881d86b2dadac6a7e49b5b7a97f2ff2d318e2cab532d29b9726d",
+      "c376d1ae0708baee74db1b63b38569bbd54caad497fbc0297c3afe7318b7eee8"
+    ],
+    "configs/part3_c/direction_c.yaml": [
+      "593705986f9efb076cb695900f9e799f4f4bf418e3d9945c18c2c43af0bf60d0"
+    ],
+    "configs/part1/middlebury_coverage.yaml": [
+      "09840e29848721e495466ccd3181a52e0544ef6d944690262113ee085604f79c",
+      "91c1a54db01301b1a23fcc914efa7351c8396346b7e284c33db826d3b7b3a6bd"
+    ],
+    "configs/part1/dav2_video.yaml": [
+      "86b4e1d5c5087a912943073d0dfe900b68e21cb3254b3323295db4c0a5cef9e5",
+      "e6d3644c25978615594e67c7407ec4882012f65bbc693e135cddfcb5546ad34f"
+    ],
+    "configs/part1/dav2_nyuv2.yaml": [
+      "4dcc14d8f8d33151b8eb61021e15d1ec000ac52b8d2d476d0621a7be286fb7f9"
+    ],
+    "configs/part1/middlebury_sgbm.yaml": [
+      "23416a6a32ba1cdfc7c6eff1227da1bc3b4548433ae72aa909b77c75a97a7725",
+      "a231c9b43412054dc3c75925b46f448875a328bcb680b653edca0847718586b9"
+    ],
+    "tests/test_part3_studies.py": [
+      "e85f6765447407f64f3227afe4caf615889bd41d748cce2fbf4b8d396bf6d146"
+    ],
+    "tests/test_part2_failure_selection.py": [
+      "76a83ab0b4d50398b5afff214b7136d4e24924600d7499f513e7a831bf598500"
+    ],
+    "tests/test_stereo_metrics.py": [
+      "563f928f0c2f2f0c85bef2dff07f046e533eda2325a10fe5a2c761444ff3fe69"
+    ],
+    "tests/test_boundary_metrics.py": [
+      "57752d2aadc7be55f07c5bef71adaae8d6e9eabf660d3ed9939f4b59097c985e"
+    ],
+    "tests/test_part2_key_analysis.py": [
+      "c26a50111b4be216b88d52a5265a39201a3401e5daf59b470264d52d09aa8ef3"
+    ],
+    "tests/test_video_frames.py": [
+      "444365e9526d0ff95a4081acfce354e97103b93a3d9def63d20ce6469b2ddb6f"
+    ],
+    "tests/test_depth_metrics.py": [
+      "a2396571c70099ed5c1f86e05ebe0b4a27c6c22b8adc3cd3d1bade3b5717dd69"
+    ],
+    "tests/test_framewise_video.py": [
+      "2a4c6591eaa3e9b64a2a25379957963b58cf487a777ffb8a782738b00047d8cf"
+    ],
+    "tests/test_video_report.py": [
+      "0a43654d2f356313045e8c94cba16d6d961576ad190a9939586d6ed919c676c9"
+    ],
+    "tests/test_video_flow.py": [
+      "0e917c47d8301e56f22271008ab9156d824bada136bc8c99825f3c0045d64375"
+    ],
+    "tests/test_video_cli.py": [
+      "3c8d046db2dcc8f9af5ef05cce14663cc8e35501705083394caaec1bc27eb0f8"
+    ],
+    "tests/test_stereo_coverage_study.py": [
+      "86a6e98148f4c0e50687a8b3ab75d7818424c14b855e319fcf142c21d16765aa"
+    ],
+    "tests/test_video_runner.py": [
+      "eed36d437c8b0937d54208bf9ec8501e0fe874252a168107bcc15803c23f057b"
+    ],
+    "tests/test_course_part2b.py": [
+      "d97ddb33e17532681b3bc20d68997e0fbff4de42a86d5531e87fefaebb68924b"
+    ],
+    "tests/test_video_adapters.py": [
+      "d024106aff966e270802c3b0809b7f52294ead5ad46592dadb5e6878fffe4f8a"
+    ],
+    "tests/test_middlebury_pipeline.py": [
+      "13ebece577d2ec7063bf1d605a0f71e1b6329e25a9079b27746cb862721cd091"
+    ],
+    "tests/test_scale_boundary_analysis.py": [
+      "9e6a7b03fbbe4e97233a5850e6ae0c7cdacc9cd965ffd23a6167d273201437f9"
+    ],
+    "tests/test_dav2_nyuv2.py": [
+      "2cd75bc86ac46aae6d65f2f9ffbe7c98fb99c4bebe257deabb69caeb949f16c5"
+    ],
+    "tests/test_configs.py": [
+      "9365c11c8d0e0b036b2253c96cf637177fb48b18d2d30518a50005b317d0be65"
+    ],
+    "tests/test_stereo_matching.py": [
+      "14863bb63dcbbca8e40c7487c5c72d79506128fb495390126c1b554eafc31ff8"
+    ],
+    "tests/test_geometry.py": [
+      "444429d3c7de78a478eff8e6c20ea6d16147eba466fccb9a160aa844f2297b26"
+    ],
+    "tests/test_stereo_sensitivity.py": [
+      "36ccd0b7373e6a7d1c6c796551ef5f5551b36e098d340c3beb869f2fda532e2d"
+    ],
+    "tests/test_temporal_metrics.py": [
+      "723d4922464a6ab527918cb47d0e622a72dcb78853ac0d29787bde5b49278080"
+    ],
+    "tests/test_nyuv2_data.py": [
+      "b753253445c972143bcd90de877826edda7cb7ae05de3b5b129a07ca1849a58b"
+    ],
+    "tests/test_video_collection.py": [
+      "b0e25567ab03742076e754658b1b040ada3d1c69bd5ce10095c80517bc554be9"
+    ],
+    "tests/test_output_schema.py": [
+      "b724d812fcbc544ca9df3f287f1a04167e161aa6017f9f05ecfac2fecea98a94"
+    ],
+    "tests/test_video_evaluation.py": [
+      "e164af8e3c2a9e67b589539b17b7d9d012f57cd2323e74069f84084547d832cd"
+    ],
+    "tests/test_relative_alignment.py": [
+      "40b2aabb8ca860d685a909313be908529a0a34254cb51f5aa6e13f82e977830e"
+    ],
+    "tests/test_course_part1b.py": [
+      "34bbfd02d6d15eed3da654697e97a3b7152c92494753238cd21069ce2db4c012"
+    ],
+    "tests/test_part3_layout.py": [
+      "91beac2fcfb14811d046b5e1c3736bbf5f91c0320f490a7ae14602b0514fd09b"
+    ],
+    "tests/test_part3_c_v2.py": [
+      "648840864663a26c0c94c497bd7f5150adf7e2af95ecf97c52170dceb2cd3ce7"
+    ],
+    "tests/test_part3_bc.py": [
+      "763a7700d2dfe54da7f995d217035e7cebdb011e7f9322589bbc1afba13941a9"
+    ],
+    "tests/test_stereo_io.py": [
+      "4de257225733bbbbd93b046e13c9bf5931fecdd0ba560065079f5461bc048491"
+    ],
+    "tests/test_data_validation.py": [
+      "158db4d972fe0580313c285b0e23c6c3dbf72e0cf6bd565e3f6849c288a0a87b"
+    ],
+    "pipelines/part1/tune_middlebury.py": [
+      "c3f12b2cffb20231dc2b0ee2dc1c0ab44c5c8d857a7878026cf9031d19719c07"
+    ],
+    "scripts/part1/tune_middlebury.sh": [
+      "19c6529ade3a6d118e840a6fc1ac4849ba3ba9383298457b81b84c6b56eaa405"
+    ],
+    "configs/part3/direction_b.yaml": [
+      "5a1e7ff8ae9ec587c1ba95195c74246227a4e144a28cfb97009823ed7064a31e"
+    ],
+    "configs/part3/direction_c.yaml": [
+      "d22cb68e02cd881d86b2dadac6a7e49b5b7a97f2ff2d318e2cab532d29b9726d"
+    ],
+    "ml-depth-pro/src/depth_pro/eval/boundary_metrics.py": [
+      "b5445fcda6d2e24477d055c0a80de4f97536f1e940cd7f22ac101130e9bf0b48"
+    ],
+    "pipelines/part3/common.py": [
+      "f90074e616aca6ba2f841bff69f1c4e9ca4c8b9d123604cac7ca0f5dfb21f647"
+    ],
+    "pipelines/part3/direction_b.py": [
+      "2a5056b1f9570db05379b78f1cefafd355b2c0a35faedf674f98e778f6b515d7"
+    ],
+    "pipelines/part3/direction_c.py": [
+      "855c4d6ecff3e6372ab5edbafc38c65748447328c9d3f4a0424ab37583f9fb0a"
+    ],
+    "scripts/part3/direction_b.sh": [
+      "70861b9badc51c2dc5ab7f056c032e26cf94cc3a8e8e86ca237560a2ee137b88"
+    ],
+    "scripts/part3/direction_c.sh": [
+      "eef56d5447d504b4b8c2e187e033507fd9a9f3dd5a69ca0c68871f31c0a586ce"
+    ],
+    "src/refinement/MAIN_LICENSE.txt": [
+      "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590"
+    ],
+    "src/refinement/ORIGIN.json": [
+      "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60"
+    ],
+    "src/refinement/__init__.py": [
+      "1d0a61be96d2c2d6b73164755d36c35b191b17c6d28353a2a900a219aaf3373a"
+    ],
+    "src/refinement/ablation.py": [
+      "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533"
+    ],
+    "src/refinement/edge_aware.py": [
+      "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c"
+    ],
+    "src/refinement/global_scale.py": [
+      "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c"
+    ],
+    "src/part3_studies/estimators.py": [
+      "cc74bb26b094dd39741118daff1924db37b65717c01920882128f3fdd78ae998"
+    ],
+    "src/part3_studies/classical.py": [
+      "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3"
+    ],
+    "src/part3_studies/diagnostics.py": [
+      "b3ec5f85e3596d2fd41701b42788533a0bb5a8820a820be74c8012800cfdd409"
+    ],
+    "src/part3_studies/__init__.py": [
+      "bc0b8930351979faf4834c916d50cfa85cd691fcb98bd895bdc10e7d174ae277"
+    ],
+    "pipelines/part3_studies/common.py": [
+      "5777e922ac91bea90e8e59513f61a24733973b474d7c904778399bf16c8e5449"
+    ],
+    "pipelines/part3_studies/direction_c.py": [
+      "7c1d3becd7d44b2fdcbcc550798ffbd6c324a6a5bcbb85d10ebce072114a40b6"
+    ],
+    "pipelines/part3_studies/direction_b.py": [
+      "1eff47de94743ce518b83f0da3749c5a883eef36069b7e8c02f9041a84c183cc"
+    ],
+    "pipelines/part3_studies/__init__.py": [
+      "4c3a505378fcc816ab1b60951d58346353c7dff4e4fd38e28eb96edd62297e7b"
+    ],
+    "scripts/part3_studies/direction_b.sh": [
+      "e59cf46dc853b2b3d625125cdaec89f7d9f37b1cb81bfefa290faf507fadab2f"
+    ],
+    "scripts/part3_studies/direction_c.sh": [
+      "0c41b1dcfd76b5a73b4174dc16ecdd1e0bcdbb0ba935ff306c2d32c58417c03b"
+    ],
+    "configs/part3_studies/direction_b.yaml": [
+      "4391f27e7f70f62af4089b8779b4211ceeaca1bece48d3290e0264c20518ea18"
+    ],
+    "configs/part3_studies/direction_c.yaml": [
+      "5f023ff39ae8aedab5e48f5e0a1103248ce24f8e996aa1ca18a89c1edcef00a0"
+    ],
+    "pipelines/analyze_bc.py": [
+      "ad04c913e0b8ec0aa0270c123c1ec9f6fe0ef36103dd62409042ebfa902e197f"
+    ],
+    "src/common/data/nyuv2.py": [
+      "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9"
+    ],
+    "src/common/metrics/scale_boundary.py": [
+      "9aedf9eaaa6af174efed73dff70a4f1bb1a3f2b103b6599304ac12e028b418db"
+    ],
+    "configs/provenance/project_layout.json": [
+      "c3b7e8afeae4d2ff3b78d3e66d610b2e50cdd7d846cf54392cd2d65e949f3573"
+    ],
+    "src/common/metrics/boundary.py": [
+      "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5"
+    ],
+    "src/common/metrics/depth.py": [
+      "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5"
+    ],
+    "src/common/models/depth_pro_adapter.py": [
+      "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f"
+    ],
+    "src/common/models/unidepth_v2_adapter.py": [
+      "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0"
+    ],
+    "src/common/provenance/layout.py": [
+      "5a15eb3174da145e889c4ae49f200df3d0a1e7a638b19d87fdb958c53261c483"
+    ],
+    "src/common/provenance/refinement_comparison.py": [
+      "02094fe238f40de465075f727b2304f53730e342e2abcbd017fac7d881052cb8"
+    ],
+    "src/common/provenance/refinement_history.py": [
+      "71c792fca63df82c37737f1a326912c10207531de4e6d5e8be4a50b66644501a"
+    ],
+    "src/common/provenance/refinement_protocol.py": [
+      "05e4fe376b202511a44ff3a3c18b9aa43eab3c7bc65a59327ab7d14dc62c73bd"
+    ],
+    "src/part3_c_v3/__init__.py": [
+      "888a3aa55916828044323af362a458d2b3df57e88ad79ad3416cbb78ef124267"
+    ],
+    "src/part3_c_v3/refine.py": [
+      "dd9280f409ebace8a29641efd5a38df9b13b5506b181f0276d6f49be49e69ae7"
+    ],
+    "pipelines/part3_c_v3/__init__.py": [
+      "0ccb14ab899e2427074eb8b1af5ab20cad48b440efcd11f4c53b3ad1570840d5"
+    ],
+    "pipelines/part3_c_v3/common.py": [
+      "d1d1d063b93d3f989d701365b094e2e87cbb8ace3987f309cca31588fa2b971e"
+    ],
+    "pipelines/part3_c_v3/direction_c.py": [
+      "5cc24b59bdff22086a3e1aabae6cbdd0dacc421ca65914965afc9c83c37035fa"
+    ],
+    "scripts/part3_c_v3/direction_c.sh": [
+      "a8bd3bde4bad27b4611460abcf5fd9388ba086f28f2d30b4f590ca280055bded"
+    ],
+    "configs/part3_c_v3/direction_c.yaml": [
+      "6ddf4efdce545593817f6d3e5cba0273cd271e66303516d116b313034f2a68ef"
+    ],
+    "src/background_blur/__init__.py": [
+      "897907b5d8d3f9ea04a6be24d0d9a15000a971023cd7efabb6f0d9e4c07ce6c9"
+    ],
+    "src/background_blur/render.py": [
+      "00cc06e0073858f7c38d93dfe034ba80ae1cdf4319e09a2637fa52dfa1744bb4"
+    ],
+    "pipelines/background_blur/run.py": [
+      "75e17b3f7e08aea8be96e959b5dcd33a203c41e149264bcb8a912220ebc18b7a"
+    ],
+    "scripts/background_blur/run.sh": [
+      "3105fa67d10a112bf9228c6511c7ad7456139dbaa734a9a10ef218b16991f3af"
+    ],
+    "configs/background_blur/static.yaml": [
+      "2477bd86beefc37d2b134eef3e99a6c29fa22187f45fdfe2ab3312a2f3112078"
+    ],
+    "src/README.md": [
+      "2642e06af5ed4565411011d668909bce86a91de74539cd20ed87336af96be84d"
+    ],
+    "configs/README.md": [
+      "e99e9c133257aa07f69920efc630440779f7bb633b7245ee5c68d348ab1727ec"
+    ],
+    "pipelines/README.md": [
+      "c45e11e087d86aa3db43b1844290f9aca4a91adca354cd2e6874dfaecfdebdeb"
+    ],
+    "pipelines/background_blur/prepare_all.py": [
+      "6be3b00cd6ad71d6f3efd25c4ac6830e7b78ec0a40122776d31950c2fb69f46c"
+    ],
+    "configs/part3_b/README.md": [
+      "c757f0d5e61ba329b437375b66b7da04aa4cbc9637be530d7c0d339f65c4f650"
+    ],
+    "configs/part3_c_v3/README.md": [
+      "9c4eec28af760ca0b3afa590444b5d611e5ce141e511c60d744aa1dcec2ec9e0"
+    ],
+    "configs/part2/README.md": [
+      "ebbbe82ae229770c9c407ce23eba6b40827b40b0ba8f12869c61e6dd505d3741"
+    ],
+    "configs/video/README.md": [
+      "163cbf7aa272a6e3913671cf99d3ed11d99ada8a98eaeaddceebc19907e6c29c"
+    ],
+    "configs/part3_c/README.md": [
+      "cbc71b582d32cc0f59392423e0176ac96628c723ff8cd9f05f04537b880416fe"
+    ],
+    "configs/part1/README.md": [
+      "a45abee0e933626b39cf0020f370028efd1bbdfc28df0e4f9f021852f6997c44"
+    ],
+    "src/part2_a/unidepth_v2.py": [
+      "7b96d51477a7f0bb6d6a0570529fc247f849954ca42fef54d10f714b2f97c6a0"
+    ],
+    "src/part2_a/depth_pro.py": [
+      "1154dde37fe80e280d99b3b7b7616e68cf907542af90cc2f687ac9744dd9f41b"
+    ],
+    "src/part2_a/scale_boundary.py": [
+      "f8bbc033cabf078440c963297577c8c4c6332637c6f7fee2a1facdac62e1fbb6"
+    ],
+    "src/part2_a/__init__.py": [
+      "4d03b7d7f2ff20edd94764c8ec9a0807f568ee43bd61af952d5889917c6a9140"
+    ],
+    "src/part2_a/key_analysis.py": [
+      "a6b3cd24c36d9e40f95e67a74d936d064f0b93c390c0bf8e08f710ff71679b44"
+    ],
+    "src/part1_b/relative_nyuv2.py": [
+      "cd31e64a2236dd2d0f28c5c2f34cdfb95b540d555ea56a0fcb16dc7de27f7bcf"
+    ],
+    "src/part1_b/framewise_clip.py": [
+      "82c6efa4d0960578a3cadb5176a7911739b2f6efd6033207fb47ac5f3b25b892"
+    ],
+    "src/part1_b/__init__.py": [
+      "14872c217fba8adfad61069f3916ad4825003876329819b14d7414d9b67ad002"
+    ],
+    "src/part2_b/temporal_clip.py": [
+      "fd251f68c4db2573bc6afb8400a4ee424972c05eba020a6485c55ef1be018f1e"
+    ],
+    "src/part2_b/__init__.py": [
+      "ff7838bea1c31c7121f3ef74641abdfc913ab7b9db215530673b60dcf92f75d8"
+    ],
+    "src/part1_a/io.py": [
+      "919a85e9df2b24cca7bc846a318585bb2e9b768c39e726a45f5da426616b4570"
+    ],
+    "src/part1_a/geometry.py": [
+      "40556a45650b615641f4b6a61b7e59d8386ef40b6d3564ec023161576b31bb19"
+    ],
+    "src/part1_a/coverage_study.py": [
+      "7f0bcd995a5c085541528efa040c84056d09c5b98966d00c2fcbbe44713c2b7c"
+    ],
+    "src/part1_a/sensitivity.py": [
+      "84fbc710950e302aae8a6b53c921834201ad3fcffd51990d0e54fab7fa2cd4a0"
+    ],
+    "src/part1_a/baseline.py": [
+      "bbe07cb656a7425c5afaac91b4fce0261aa8f4d6835bba9d49a5fee757958d0c"
+    ],
+    "src/part1_a/history.py": [
+      "95dd8203038a791f0a9f5cb7f287f63765852fe20088d25cb83378c5c5675675"
+    ],
+    "src/part1_a/coverage.py": [
+      "231d69ca846fee27e2848320b4100d936a2f267549ad8a6ab7270b5534bf617b"
+    ],
+    "src/part1_a/matching.py": [
+      "e61858825be970221a768d2a17bb57577fd507d6a1fe2ebc89bc1c96f7bdb089"
+    ],
+    "src/part1_a/metrics.py": [
+      "3263127c5cc64afc649232bd2802695eae8fc7266ecdd5489bdf8788124091b6"
+    ],
+    "src/part1_a/__init__.py": [
+      "ba4aaf6d66d89b4158500e19d5829fbe6ab8cc9d91476dd11dbd9c5a5a2e8c80"
+    ],
+    "src/part1_a/protocol.py": [
+      "f366c0ab1a5ab225be8cb86b18fc9f9624b3c34a76b1b4922cc1b10521f520a5"
+    ],
+    "src/part1_a/development.py": [
+      "734a378f4d1db4a143d7da78c778dcd4b76a40f958e983e5e9187062adbd5669"
+    ],
+    "src/common/__init__.py": [
+      "5818a66d84b1ed293b7e60e524fdfea300bec3b841ae1901678a950654dd5d48"
+    ],
+    "src/common/metrics/video_diagnostics.py": [
+      "720c431342ed6821878d93beef505226e6dd352132b8ec29093d218e600acfc0"
+    ],
+    "src/common/metrics/temporal.py": [
+      "cf23a78a025c825d698230a8b2ce424ab00445655eb62c1854dd7239ae90a527"
+    ],
+    "src/common/metrics/__init__.py": [
+      "b4a808582ea847219fa122b70182e7dc98421b15d5fb0a2fc457bb2a198c0621"
+    ],
+    "src/common/metrics/relative_alignment.py": [
+      "e5aa762a29bac9c73927349a596ea19003c41b443a05c05a30a5a08206190638"
+    ],
+    "src/common/data/output_schema.py": [
+      "0fab51b0dd6b7efab4045d2938adcfca13fff40d9b3cb24aebe2d00200b5d477"
+    ],
+    "src/common/data/__init__.py": [
+      "7796b6746991664e8e52d870e94421ce1de3c1b7400044f2d192babbf42a303b"
+    ],
+    "src/common/visualization/nyuv2.py": [
+      "671241e406da44928312e1604ca93250199d570487254a655a738e0ab6b9a371"
+    ],
+    "src/common/visualization/temporal_clip.py": [
+      "a94b35e9884ae74e3024683a0380586cd3369e876e7b9ab78c38df1f47f39189"
+    ],
+    "src/common/visualization/stereo.py": [
+      "3c0cfdf9c9571c9ccb97a82f3da2fd250d5dce12cf52349fb5ac98ad7f7cc353"
+    ],
+    "src/common/visualization/scale_boundary.py": [
+      "4634149d298ddfa15a197b07da49a5fed3e13416262b99007ad0ccd7fe668667"
+    ],
+    "src/common/visualization/framewise_clip.py": [
+      "0fc226f392ca655603b6669f5732ad699d34272930c6e8d2b4be3b181bee55e7"
+    ],
+    "src/common/visualization/__init__.py": [
+      "327b6908b414f19662f37a32023a9ec55f55767fd052c4cf0dcea265359b1b6d"
+    ],
+    "src/common/models/depth_anything_v2_adapter.py": [
+      "2816c0794a167fddcc39f9edfd41cdace1aab376427f65b74d7704a8fd2596c4"
+    ],
+    "src/common/models/video_depth_anything_adapter.py": [
+      "1889b188fa949efeb9c079a793a736d1b095ad125d98ab1be3a80fad4faceb76"
+    ],
+    "src/common/models/__init__.py": [
+      "7e1fef2b98c7c375e77a7f4293b746321bc583f5235940212667519e4deb861e"
+    ],
+    "src/common/video/frames.py": [
+      "7e4c187e143f87b615ddb996e1f755c485065ab1d725b12bec0ef7cd104f72d8"
+    ],
+    "src/common/video/course_inputs.py": [
+      "e8bf9d84914c20e97ab8a1a0ce640131a58edcb2789d6292e19b4e8dd4b45e6d"
+    ],
+    "src/common/video/runner.py": [
+      "8a7746c9dbf3b6edad7767fedfea76617b5efa04b42ddc03ded7edaf3c9c693c"
+    ],
+    "src/common/video/common.py": [
+      "92e03e6a52a872a5be0ad57432f7f5e47753e951cfd52832c4d5c5c2f6485e07"
+    ],
+    "src/common/video/report.py": [
+      "b2223d1aa1f9b7b573cae8fbc6fc279f3021ddbe790a65eff66bac8737b48393"
+    ],
+    "src/common/video/framewise.py": [
+      "acd6bc3fe0eed604c0b3fd6bb5eda70e7e8eef9c86e96cb3fe194d90100b7e7f"
+    ],
+    "src/common/video/framewise_report.py": [
+      "9d8c5d170ab6aa5738d02e470c4a6338e0bd6463dd22ee90f2aa1f07c6b3eacb"
+    ],
+    "src/common/video/flow.py": [
+      "d4f56b5b90ba129d4f62604cef699243ee41492a3b577e1956004dc109401dc5"
+    ],
+    "src/common/video/framewise_roi.py": [
+      "6db84f09c2117524210910f80cbc9164e9a04fe6da4ec3bb2277b821e55b7c36"
+    ],
+    "src/common/video/__init__.py": [
+      "25d5c438cd6ae88ec8d9171f02060342f0fc2c297f9ee6988c2d0f82a258e3c4"
+    ],
+    "src/common/video/collection.py": [
+      "52cfa51197d98b4692abbf6465271f503fa3c216e3ca585d5a2e62e3acf0b832"
+    ],
+    "src/common/video/evaluation.py": [
+      "7c7dacc1bac0cc9bf152a6260d4d900bb6c233c6422eccf990052f5289aae3aa"
+    ],
+    "src/common/provenance/__init__.py": [
+      "9f81357eebbda4c84e117c8ad92c16d5752bdc1f996c4a01b11310070a570b5f"
+    ]
+  },
+  "snapshot_root": "outputs/maintenance/full_layout_20261203/source_snapshots",
+  "schema": "project_layout_20261203_v1",
+  "file_moves": {
+    "src/data/nyuv2.py": "src/common/data/nyuv2.py",
+    "src/data/output_schema.py": "src/common/data/output_schema.py",
+    "src/data/__init__.py": "src/common/data/__init__.py",
+    "src/models/depth_pro_adapter.py": "src/common/models/depth_pro_adapter.py",
+    "src/models/depth_anything_v2_adapter.py": "src/common/models/depth_anything_v2_adapter.py",
+    "src/models/unidepth_v2_adapter.py": "src/common/models/unidepth_v2_adapter.py",
+    "src/models/video_depth_anything_adapter.py": "src/common/models/video_depth_anything_adapter.py",
+    "src/models/__init__.py": "src/common/models/__init__.py",
+    "src/metrics/video_diagnostics.py": "src/common/metrics/video_diagnostics.py",
+    "src/metrics/temporal.py": "src/common/metrics/temporal.py",
+    "src/metrics/boundary.py": "src/common/metrics/boundary.py",
+    "src/metrics/__init__.py": "src/common/metrics/__init__.py",
+    "src/metrics/depth.py": "src/common/metrics/depth.py",
+    "src/metrics/relative_alignment.py": "src/common/metrics/relative_alignment.py",
+    "src/video/frames.py": "src/common/video/frames.py",
+    "src/video/runner.py": "src/common/video/runner.py",
+    "src/video/common.py": "src/common/video/common.py",
+    "src/video/report.py": "src/common/video/report.py",
+    "src/video/framewise.py": "src/common/video/framewise.py",
+    "src/video/framewise_report.py": "src/common/video/framewise_report.py",
+    "src/video/flow.py": "src/common/video/flow.py",
+    "src/video/framewise_roi.py": "src/common/video/framewise_roi.py",
+    "src/video/__init__.py": "src/common/video/__init__.py",
+    "src/video/collection.py": "src/common/video/collection.py",
+    "src/video/evaluation.py": "src/common/video/evaluation.py",
+    "src/visualization/nyuv2.py": "src/common/visualization/nyuv2.py",
+    "src/visualization/temporal_clip.py": "src/common/visualization/temporal_clip.py",
+    "src/visualization/stereo.py": "src/common/visualization/stereo.py",
+    "src/visualization/scale_boundary.py": "src/common/visualization/scale_boundary.py",
+    "src/visualization/framewise_clip.py": "src/common/visualization/framewise_clip.py",
+    "src/visualization/__init__.py": "src/common/visualization/__init__.py",
+    "src/stereo/io.py": "src/part1_a/io.py",
+    "src/stereo/geometry.py": "src/part1_a/geometry.py",
+    "src/stereo/sensitivity.py": "src/part1_a/sensitivity.py",
+    "src/stereo/matching.py": "src/part1_a/matching.py",
+    "src/stereo/metrics.py": "src/part1_a/metrics.py",
+    "src/stereo/__init__.py": "src/part1_a/__init__.py",
+    "src/stereo/protocol.py": "src/part1_a/protocol.py",
+    "src/stereo/development.py": "src/part1_a/development.py",
+    "src/analysis/stereo_coverage.py": "src/part1_a/coverage.py",
+    "src/analysis/stereo_history.py": "src/part1_a/history.py",
+    "src/analysis/scale_boundary.py": "src/common/metrics/scale_boundary.py",
+    "src/evaluation/__init__.py": "src/part1_b/__init__.py",
+    "src/evaluation/framewise_clip.py": "src/part1_b/framewise_clip.py",
+    "src/evaluation/relative_nyuv2.py": "src/part1_b/relative_nyuv2.py",
+    "src/evaluation/temporal_clip.py": "src/part2_b/temporal_clip.py",
+    "src/evaluation/course_video_inputs.py": "src/common/video/course_inputs.py",
+    "src/evaluation/refinement_protocol.py": "src/common/provenance/refinement_protocol.py",
+    "src/evaluation/refinement_comparison.py": "src/common/provenance/refinement_comparison.py",
+    "src/evaluation/refinement_history.py": "src/common/provenance/refinement_history.py",
+    "pipelines/part1/run_middlebury.py": "src/part1_a/baseline.py",
+    "pipelines/part1/study_middlebury_coverage.py": "src/part1_a/coverage_study.py",
+    "pipelines/part2/run_depth_pro_nyuv2.py": "src/part2_a/depth_pro.py",
+    "pipelines/part2/run_unidepth_v2_nyuv2.py": "src/part2_a/unidepth_v2.py",
+    "pipelines/part2/run_key_analysis.py": "src/part2_a/key_analysis.py",
+    "pipelines/part2/analyze_scale_boundary.py": "src/part2_a/scale_boundary.py",
+    "src/part3_c_v3/refine.py": "src/part3_c_v2/refine.py",
+    "src/part3_c_v3/__init__.py": "src/part3_c_v2/__init__.py",
+    "pipelines/part3_c_v3/common.py": "pipelines/part3_c_v2/common.py",
+    "pipelines/part3_c_v3/direction_c.py": "pipelines/part3_c_v2/direction_c.py",
+    "pipelines/part3_c_v3/__init__.py": "pipelines/part3_c_v2/__init__.py",
+    "scripts/part3_c_v3/direction_c.sh": "scripts/part3_c_v2/direction_c.sh",
+    "configs/part3_c_v3/direction_c.yaml": "configs/part3_c_v2/direction_c.yaml"
+  },
+  "output_moves": {
+    "outputs/part1/middlebury": "outputs/part1/part1A/middlebury",
+    "outputs/part1/dav2_nyuv2": "outputs/part1/part1B/dav2_nyuv2",
+    "outputs/part1/dav2_video": "outputs/part1/part1B/dav2_video",
+    "outputs/part2/depth_pro_nyuv2": "outputs/part2/part2A/depth_pro_nyuv2",
+    "outputs/part2/unidepth_v2_nyuv2": "outputs/part2/part2A/unidepth_v2_nyuv2",
+    "outputs/part2/key_analysis_v1": "outputs/part2/part2A/key_analysis_v1",
+    "outputs/part2/scale_boundary_v1": "outputs/part2/part2A/scale_boundary_v1",
+    "outputs/part2/vda_video": "outputs/part2/part2B/vda_video",
+    "outputs/part2/video_comparison": "outputs/part2/part2B/video_comparison",
+    "outputs/part3/direction_c_v3": "outputs/part3/direction_c_v2"
+  },
+  "approved_current": {
+    "src/__init__.py": "71eedc7209a9fa2c7088149776a259c77639fd952278395ea9b727ac8571c773",
+    "src/common/__init__.py": "5818a66d84b1ed293b7e60e524fdfea300bec3b841ae1901678a950654dd5d48",
+    "src/common/data/__init__.py": "7796b6746991664e8e52d870e94421ce1de3c1b7400044f2d192babbf42a303b",
+    "src/common/data/nyuv2.py": "3b7f68b420b8431356a78e1ba41b61736fec5bf576ac862ad435700e63c78cd9",
+    "src/common/data/output_schema.py": "0fab51b0dd6b7efab4045d2938adcfca13fff40d9b3cb24aebe2d00200b5d477",
+    "src/common/metrics/__init__.py": "b4a808582ea847219fa122b70182e7dc98421b15d5fb0a2fc457bb2a198c0621",
+    "src/common/metrics/boundary.py": "fe9857b23ba7f8e60dd8ad5e61174010a30cc7fd01a0ee6066abd2205bd0eec5",
+    "src/common/metrics/depth.py": "8f5dba174f690ca4bac87255c3f32d651f8552a852f97f7120c9861a0ccf7ee5",
+    "src/common/metrics/relative_alignment.py": "e5aa762a29bac9c73927349a596ea19003c41b443a05c05a30a5a08206190638",
+    "src/common/metrics/scale_boundary.py": "9aedf9eaaa6af174efed73dff70a4f1bb1a3f2b103b6599304ac12e028b418db",
+    "src/common/metrics/temporal.py": "cf23a78a025c825d698230a8b2ce424ab00445655eb62c1854dd7239ae90a527",
+    "src/common/metrics/video_diagnostics.py": "720c431342ed6821878d93beef505226e6dd352132b8ec29093d218e600acfc0",
+    "src/common/models/__init__.py": "7e1fef2b98c7c375e77a7f4293b746321bc583f5235940212667519e4deb861e",
+    "src/common/models/depth_anything_v2_adapter.py": "2816c0794a167fddcc39f9edfd41cdace1aab376427f65b74d7704a8fd2596c4",
+    "src/common/models/depth_pro_adapter.py": "1b0076384605b5d2b2aafd9f1dee65b8e46e0cae7571a97fdceddbd46124d32f",
+    "src/common/models/unidepth_v2_adapter.py": "1039edd3e2773cc22976d2ecd669e303fc3afe234f4cb24116591ae640dad3d0",
+    "src/common/models/video_depth_anything_adapter.py": "1889b188fa949efeb9c079a793a736d1b095ad125d98ab1be3a80fad4faceb76",
+    "src/common/provenance/__init__.py": "9f81357eebbda4c84e117c8ad92c16d5752bdc1f996c4a01b11310070a570b5f",
+    "src/common/provenance/layout.py": "5a15eb3174da145e889c4ae49f200df3d0a1e7a638b19d87fdb958c53261c483",
+    "src/common/provenance/refinement_comparison.py": "02094fe238f40de465075f727b2304f53730e342e2abcbd017fac7d881052cb8",
+    "src/common/provenance/refinement_history.py": "71c792fca63df82c37737f1a326912c10207531de4e6d5e8be4a50b66644501a",
+    "src/common/provenance/refinement_protocol.py": "05e4fe376b202511a44ff3a3c18b9aa43eab3c7bc65a59327ab7d14dc62c73bd",
+    "src/common/video/__init__.py": "25d5c438cd6ae88ec8d9171f02060342f0fc2c297f9ee6988c2d0f82a258e3c4",
+    "src/common/video/collection.py": "52cfa51197d98b4692abbf6465271f503fa3c216e3ca585d5a2e62e3acf0b832",
+    "src/common/video/common.py": "92e03e6a52a872a5be0ad57432f7f5e47753e951cfd52832c4d5c5c2f6485e07",
+    "src/common/video/course_inputs.py": "e8bf9d84914c20e97ab8a1a0ce640131a58edcb2789d6292e19b4e8dd4b45e6d",
+    "src/common/video/evaluation.py": "7c7dacc1bac0cc9bf152a6260d4d900bb6c233c6422eccf990052f5289aae3aa",
+    "src/common/video/flow.py": "d4f56b5b90ba129d4f62604cef699243ee41492a3b577e1956004dc109401dc5",
+    "src/common/video/frames.py": "7e4c187e143f87b615ddb996e1f755c485065ab1d725b12bec0ef7cd104f72d8",
+    "src/common/video/framewise.py": "acd6bc3fe0eed604c0b3fd6bb5eda70e7e8eef9c86e96cb3fe194d90100b7e7f",
+    "src/common/video/framewise_report.py": "9d8c5d170ab6aa5738d02e470c4a6338e0bd6463dd22ee90f2aa1f07c6b3eacb",
+    "src/common/video/framewise_roi.py": "6db84f09c2117524210910f80cbc9164e9a04fe6da4ec3bb2277b821e55b7c36",
+    "src/common/video/report.py": "b2223d1aa1f9b7b573cae8fbc6fc279f3021ddbe790a65eff66bac8737b48393",
+    "src/common/video/runner.py": "8a7746c9dbf3b6edad7767fedfea76617b5efa04b42ddc03ded7edaf3c9c693c",
+    "src/common/visualization/__init__.py": "327b6908b414f19662f37a32023a9ec55f55767fd052c4cf0dcea265359b1b6d",
+    "src/common/visualization/framewise_clip.py": "0fc226f392ca655603b6669f5732ad699d34272930c6e8d2b4be3b181bee55e7",
+    "src/common/visualization/nyuv2.py": "671241e406da44928312e1604ca93250199d570487254a655a738e0ab6b9a371",
+    "src/common/visualization/scale_boundary.py": "4634149d298ddfa15a197b07da49a5fed3e13416262b99007ad0ccd7fe668667",
+    "src/common/visualization/stereo.py": "3c0cfdf9c9571c9ccb97a82f3da2fd250d5dce12cf52349fb5ac98ad7f7cc353",
+    "src/common/visualization/temporal_clip.py": "a94b35e9884ae74e3024683a0380586cd3369e876e7b9ab78c38df1f47f39189",
+    "src/part1_a/__init__.py": "ba4aaf6d66d89b4158500e19d5829fbe6ab8cc9d91476dd11dbd9c5a5a2e8c80",
+    "src/part1_a/baseline.py": "bbe07cb656a7425c5afaac91b4fce0261aa8f4d6835bba9d49a5fee757958d0c",
+    "src/part1_a/coverage.py": "231d69ca846fee27e2848320b4100d936a2f267549ad8a6ab7270b5534bf617b",
+    "src/part1_a/coverage_study.py": "7f0bcd995a5c085541528efa040c84056d09c5b98966d00c2fcbbe44713c2b7c",
+    "src/part1_a/development.py": "734a378f4d1db4a143d7da78c778dcd4b76a40f958e983e5e9187062adbd5669",
+    "src/part1_a/geometry.py": "40556a45650b615641f4b6a61b7e59d8386ef40b6d3564ec023161576b31bb19",
+    "src/part1_a/history.py": "95dd8203038a791f0a9f5cb7f287f63765852fe20088d25cb83378c5c5675675",
+    "src/part1_a/io.py": "919a85e9df2b24cca7bc846a318585bb2e9b768c39e726a45f5da426616b4570",
+    "src/part1_a/matching.py": "e61858825be970221a768d2a17bb57577fd507d6a1fe2ebc89bc1c96f7bdb089",
+    "src/part1_a/metrics.py": "3263127c5cc64afc649232bd2802695eae8fc7266ecdd5489bdf8788124091b6",
+    "src/part1_a/protocol.py": "f366c0ab1a5ab225be8cb86b18fc9f9624b3c34a76b1b4922cc1b10521f520a5",
+    "src/part1_a/sensitivity.py": "84fbc710950e302aae8a6b53c921834201ad3fcffd51990d0e54fab7fa2cd4a0",
+    "src/part1_b/__init__.py": "14872c217fba8adfad61069f3916ad4825003876329819b14d7414d9b67ad002",
+    "src/part1_b/framewise_clip.py": "82c6efa4d0960578a3cadb5176a7911739b2f6efd6033207fb47ac5f3b25b892",
+    "src/part1_b/relative_nyuv2.py": "cd31e64a2236dd2d0f28c5c2f34cdfb95b540d555ea56a0fcb16dc7de27f7bcf",
+    "src/part2_a/__init__.py": "4d03b7d7f2ff20edd94764c8ec9a0807f568ee43bd61af952d5889917c6a9140",
+    "src/part2_a/depth_pro.py": "1154dde37fe80e280d99b3b7b7616e68cf907542af90cc2f687ac9744dd9f41b",
+    "src/part2_a/key_analysis.py": "a6b3cd24c36d9e40f95e67a74d936d064f0b93c390c0bf8e08f710ff71679b44",
+    "src/part2_a/scale_boundary.py": "f8bbc033cabf078440c963297577c8c4c6332637c6f7fee2a1facdac62e1fbb6",
+    "src/part2_a/unidepth_v2.py": "7b96d51477a7f0bb6d6a0570529fc247f849954ca42fef54d10f714b2f97c6a0",
+    "src/part2_b/__init__.py": "ff7838bea1c31c7121f3ef74641abdfc913ab7b9db215530673b60dcf92f75d8",
+    "src/part2_b/temporal_clip.py": "fd251f68c4db2573bc6afb8400a4ee424972c05eba020a6485c55ef1be018f1e",
+    "src/part3_b/__init__.py": "882ed093b6f172b6294f3f36b0bd4f88e55bbbfb943bd32d33bf620a0ff75a62",
+    "src/part3_b/estimators.py": "cc74bb26b094dd39741118daff1924db37b65717c01920882128f3fdd78ae998",
+    "src/part3_b/global_scale.py": "70b16ea38a47bf921c92f36ecd528c8eeaede7fabcadde3005b082c67ddd6c1c",
+    "src/part3_c/MAIN_LICENSE.txt": "fff7c8ad114d2b538174a5a0939f2295d84cb5715e5a02a82404e0db82289590",
+    "src/part3_c/ORIGIN.json": "10f396844269f76340dcf20a5b129676e7db65365e01e6c69a1c5a30fec8ee60",
+    "src/part3_c/__init__.py": "ca86c099f2c0427e647abeb35ea9149936cb479f5b236ad391e438a61fc5fd19",
+    "src/part3_c/ablation.py": "4975265e719afa03791314311422fbd66c19ab1f186bcd2debdc471bbd25e533",
+    "src/part3_c/classical.py": "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3",
+    "src/part3_c/diagnostics.py": "720591a8190ffc7743583e17976c8151cbac2c966d3aefd822244396d76a8c4d",
+    "src/part3_c/edge_aware.py": "ec3faa33e73b11aebccbaf00b63c763ca3461d7fb51d2758d07ae866e426216c",
+    "src/part3_c_v2/__init__.py": "130fea328940bf6d845ce3df90e985aaa71b5d28758f5afc4a5cacb268833414",
+    "src/part3_c_v2/refine.py": "9cd8136b8426d39f34345cad5a2f70a90faa525df079d097483c92f4d7f08ead",
+    "pipelines/part1/dav2_nyuv2.py": "616718a3012bc6896f7907e11e75624976df588117ae35843e8cce3c1f9fe929",
+    "pipelines/part1/dav2_video.py": "75fd73c89e1279f6c767fc4c5db2323b1995dc36dee3ad76df543f56a7e51e88",
+    "pipelines/part1/run_middlebury.py": "d9263dd15bf96ce61635636798217f59a3dcfa2efc6b16a8427ea850c6df00ba",
+    "pipelines/part1/study_middlebury_coverage.py": "41564e139ce423a8be853af791fc76bc389a6329b70ef0bdb266851df3801bad",
+    "pipelines/part2/analyze_scale_boundary.py": "4c9fa35f5ac36d917bd07ebc593900048f26ba61bd461261ea5f03eaa567b9e5",
+    "pipelines/part2/run_depth_pro_nyuv2.py": "d1be2bce1d675f76f690ea2d191bdcf6bd0633faaff3a01d7201505b164e422b",
+    "pipelines/part2/run_key_analysis.py": "7a6bd2d25415ea93b9db1ad3335affec9b5897b0171bb6aed69bf333a170b592",
+    "pipelines/part2/run_unidepth_v2_nyuv2.py": "054e517415a93ce101a406f760638c69d30ed0548df3dd48d54a191965f8365b",
+    "pipelines/part2/vda_video.py": "b68110dde656bff5c1de9dc46ecf6a9a62039b78f1fa20835d7411cbc268116a",
+    "pipelines/part3_b/__init__.py": "7259fa8a335dca51b65c453b3751005c75f417a6579d5d02455113dd7cfbc44f",
+    "pipelines/part3_b/development.py": "3ddcc2e57fbcac5edde8af2632516fb850f3c2f99660873512c36de017f009ef",
+    "pipelines/part3_b/direction_b.py": "0e0dfe31fd5143e1309b74786eb6d0538dd6e7697b0d4b56f40ecd9165198189",
+    "pipelines/part3_c/__init__.py": "bf0557ff65a07feca37619deb6c21ba62db7db4bfba5ecd2bf45ddebda64e19b",
+    "pipelines/part3_c/direction_c.py": "6e410d6bef6f605f630f7346ee3da67e924fc98c59cef89d4a0ab16d2b1a7250",
+    "pipelines/part3_c/predict.py": "64f2a0bf0c7d7db422204e4617cff772c7bb581a93bca1352fa0f1d13145c06c",
+    "pipelines/part3_c_v2/__init__.py": "aaf1668e43bd233600050bfbdb8ece2d858cf1675b8053460f530395c50f8e63",
+    "pipelines/part3_c_v2/common.py": "ef58997c5cb4db8bdbb4256a656387d20449667b531614e01aec5d3dd259ab3d",
+    "pipelines/part3_c_v2/direction_c.py": "59d81406267e44b89402acc58a7f732dd2f8626119bf2fb405c5ccb6a9c2913c",
+    "pipelines/video/cli.py": "c24c5944ce8188c3530bbcf890840cff7112e8943aaf5c37350748bd7afd954f",
+    "scripts/download_checkpoints.sh": "6a967eceada241be0da45508b38900bce8a2bcfe96800276346d7538de986ed8",
+    "scripts/part1/run_dav2_nyuv2.sh": "e09ac8c745ec31efc8359478f70c741dcf101ca2ec97aa15c79406752dea3784",
+    "scripts/part1/run_dav2_video.sh": "ef28093b1c4fb505a1c6fc1e155df80a652c38e829cf60c2d523912ec2a18ef6",
+    "scripts/part1/run_middlebury.sh": "fb45e6669efbeedd85f5b02ea685872f0ac41abc4d1e691f6f246a23bce09075",
+    "scripts/part1/study_middlebury_coverage.sh": "0de51deeda0a477456851cb5d32e3d8d9758757018d523daa69682239b56594f",
+    "scripts/part2/analyze_scale_boundary.sh": "b589496a66ade3511fa5924df627314e51406519e49637761ad556308952877b",
+    "scripts/part2/run_depth_pro_nyuv2.sh": "4b95668e01c583c7de53242786aa3a58278af680a8d3758de92c46da182e2a53",
+    "scripts/part2/run_key_analysis.sh": "da21a1209cb31bae663c66466a720644b1ca69a951268178a132b0e04f1a9932",
+    "scripts/part2/run_unidepth_v2_nyuv2.sh": "186cce6e1aa88f2f0eb051d8008bd7cc93e588185134ee1e736099e0c5c693d4",
+    "scripts/part2/run_vda_video.sh": "951519fe0ff966ed43f2e23ebe01b5c60aaee146a2e4ef34f0b6aa05ae16ed47",
+    "scripts/part3_b/development.sh": "25c31902f6825c7ed0643d46e6a2d671ee56741b58577236c1f05577f3fc83e2",
+    "scripts/part3_b/direction_b.sh": "e9c76b856ae28488128e2bc59a2df43b0e26f46a4aaefd92d55fff225c5351bc",
+    "scripts/part3_c/direction_c.sh": "09e0e19993488f7df08f81d79b70e7f44dc7f03a809362009ba7560e6736f481",
+    "scripts/part3_c/predict.sh": "157e089263241cce9449ec54eb18a98fc17e302f627c7a453969bc8f24ed0263",
+    "scripts/part3_c_v2/direction_c.sh": "d124fabb1243e5b72b3884dc6c72f358bfdadbe2f54e49c82a4b085b5b389b89",
+    "scripts/prepare_data.sh": "1b5ae8b19789928a06c066882303678e13536185d58712cecb8cdf9aa246a843",
+    "scripts/smoke_models.py": "3734a04411928496974fb79b98e27eaee3876695d3ed3f1a454ba5bda73631f3",
+    "scripts/validate_data.py": "4911f5baba321360b936d62442c66ae9bf085536d1fac74874164384ae5af44d",
+    "scripts/video/run.sh": "5ec9b71d281947fb88cf9333c33dc0b66a5655d14d2c2996b46dbd673c6439d3",
+    "configs/evaluation_protocol.yaml": "d43c0ea05d9e3007f75a5cd88fdfa9990c3307b23018479a23796d4e893e91f6",
+    "configs/output_schema.yaml": "0bd80e0d9ae00a160bffb04d6795d3515749390ed9c2b26be97d763a2ca9509b",
+    "configs/part1/dav2_nyuv2.yaml": "4dcc14d8f8d33151b8eb61021e15d1ec000ac52b8d2d476d0621a7be286fb7f9",
+    "configs/part1/dav2_video.yaml": "e6d3644c25978615594e67c7407ec4882012f65bbc693e135cddfcb5546ad34f",
+    "configs/part1/middlebury_coverage.yaml": "91c1a54db01301b1a23fcc914efa7351c8396346b7e284c33db826d3b7b3a6bd",
+    "configs/part1/middlebury_sgbm.yaml": "a231c9b43412054dc3c75925b46f448875a328bcb680b653edca0847718586b9",
+    "configs/part2/depth_pro_nyuv2.yaml": "62a192bb9295abb817f34c2e85b128e0176a1f1b4e14484726c069666163defc",
+    "configs/part2/key_analysis.yaml": "ae15103727fa48b0e9943dc9ea5d58205bba4d7ead5d3ff6c53b17382805654b",
+    "configs/part2/scale_boundary.yaml": "d511f6fdfb5722aeb687a7e5d248796b3984a56166ffb51abc2a06074f8c837a",
+    "configs/part2/unidepth_v2_nyuv2.yaml": "82e2660cbede37ca4fe04696fe1abbe4aced51fe69b385103776d6ad91b62432",
+    "configs/part2/vda_video.yaml": "1f3dacfd9e785b462b9dbe1df0bed126361e69cf2265319725f2237cab90f7ff",
+    "configs/part3_b/development.yaml": "cdec0bb479314b253435def9c981924a021d80c1b42ddba85471498de93fbfde",
+    "configs/part3_b/direction_b.yaml": "083c37e9b6a08333d1e183c5e91c949b2432dea50ac8dc0cf1ac06b713deaf36",
+    "configs/part3_c/direction_c.yaml": "593705986f9efb076cb695900f9e799f4f4bf418e3d9945c18c2c43af0bf60d0",
+    "configs/part3_c/refinement.yaml": "c376d1ae0708baee74db1b63b38569bbd54caad497fbc0297c3afe7318b7eee8",
+    "configs/part3_c_v2/direction_c.yaml": "efa3169a500464a783f22b9dab0801178001ef550c3ed987a707d51d8c515ada",
+    "configs/paths.example.yaml": "2a7981ebfcf917c187fcd2743cabca9a08246850bb73cdc6cb90d4dc69b14bc5",
+    "configs/provenance/part3_frozen_sources.json": "e2571f26b0147658ab338f7a09e5c978c5876f87d41338be6b0728d1cb926391",
+    "configs/versions.yaml": "26f2f7a4941873e915b8e826d3638ab379344889e512ea81bf7f5e6dfd645339",
+    "configs/video/public_clips.yaml": "1d8e3f271fc613b859f716f7ee7202e8e9382ed96174c92dc3f5bf0ee6777eb0",
+    "configs/video/relative_video.yaml": "fbf5f9530b31ac5b7deea7e4381914f558b2fdbd94c737cadc32d028fe9a0857",
+    "src/background_blur/render.py": "00cc06e0073858f7c38d93dfe034ba80ae1cdf4319e09a2637fa52dfa1744bb4",
+    "src/background_blur/__init__.py": "897907b5d8d3f9ea04a6be24d0d9a15000a971023cd7efabb6f0d9e4c07ce6c9",
+    "src/common/provenance/c_revision.py": "d5e79c99521f5736543d10546461eec33b2b8f0ea177729dac19ff96e693a8b8",
+    "pipelines/analyze_bc.py": "eadd29a87645aeaa81f6c6507cd3e7edb7d58b23da5f5988021f707b8bbf8508",
+    "pipelines/background_blur/run.py": "fab6f988ee4903919e6d6e582a6956c8f45166709a92dc113205301685973cf8",
+    "pipelines/background_blur/prepare_all.py": "7ff4fb8a2c83e77fa157fd2b89293d2a9a729386633b4046158e9ae4cc848d54",
+    "scripts/background_blur/run.sh": "3105fa67d10a112bf9228c6511c7ad7456139dbaa734a9a10ef218b16991f3af",
+    "configs/background_blur/static.yaml": "3a2086a28db3f50248f48f988c0d6e4ae23c3b25be72fcac88839b2b37fdb9c1",
+    "tests/test_part3_studies.py": "0cf25aff693af04e6dadf5e14d0d3e1ed3d881017d22062f943eb51465037198",
+    "tests/test_part2_failure_selection.py": "bd998054aff8feb47d2ba1331181c6b0fe7332ba482665cddbf3249c5d624096",
+    "tests/test_stereo_metrics.py": "ad3131e2d3fd435a8a7848a1c2c824804fd2383cebc3eb0b3fbc2025f49038bf",
+    "tests/test_boundary_metrics.py": "01bc858e24a4d03cdc1c88d2ec6dba779a964d5687decfbce4bbdf4b4367aeeb",
+    "tests/test_part2_key_analysis.py": "2c225bfd4baaf268664bf2ba225a5d794e7d0b786aff0a7d6fc0f6c8b77c9f8b",
+    "tests/test_video_frames.py": "6750e39129320cdcc5e83caa9539ecd161d91dbe81998da429890f6a1cc24c1e",
+    "tests/test_depth_metrics.py": "3057eb9da07fecabe01b10edb890c08c9fc9f7b94682ff179dd8975b1857644d",
+    "tests/test_framewise_video.py": "d8dc6f224ca840b0fc688bcd3fa332f3747a580cd0e59b10ac42989ee1dd9f73",
+    "tests/test_video_report.py": "520e08dac57b1855dfd0fb6245a2a1c17bd2d33438406742d686f54d4fe9c43f",
+    "tests/test_video_flow.py": "91c8ce57b78e8e7a46d4b99964e7242840241d8abf90d278c222945c8e49f576",
+    "tests/test_video_cli.py": "5d15f63b0680678fc4925c6e93218877fe296a77aa8984b520b175f0c45028a9",
+    "tests/test_stereo_coverage_study.py": "53204934b0b05003444d4796d47f635e76eda1e76741ea99f1a4bb1531c3948f",
+    "tests/test_video_runner.py": "52f9557a19c478148bb82fa88e12f82cc3f8ef97cdf3621229d03be214355b82",
+    "tests/test_course_part2b.py": "b4d98aa98d204b5918cb75105422960590215e0b621b806e8670dfb6c94cce99",
+    "tests/test_video_adapters.py": "1258ca934cc6e8c25934b2da09084bbf56f7485712966bf202b0e3788e8958fe",
+    "tests/test_middlebury_pipeline.py": "631de90b22cbf5eb06ffdb81fc17d56ec51bbedbc12e6e9f98da0bca2acb572e",
+    "tests/test_background_blur.py": "80fb5ebfccfdc4bd198ace2268842021476d43c7e8d4aead23e5c4d17e0bb23e",
+    "tests/test_scale_boundary_analysis.py": "e72c356d92bd2bf7403db340f465b5eb59558a16ae5e2755dce1a2c89ab827e5",
+    "tests/test_dav2_nyuv2.py": "acfa7bdc94946df9dc1f8f53fcc450ef78eeff1e007d804287c15c3246951127",
+    "tests/test_configs.py": "48e50fc5ffcb5449b4a5681d19c2a8a7932d364e8186c07c0d1135078c6841e0",
+    "tests/test_stereo_matching.py": "2687586d98af2b823ff104e376337bab90e0742f1933dff8f0b7630a6d9c7af6",
+    "tests/test_background_blur_batch.py": "f76b6ce2bc7938f067bd13c43cf00a1354ad7223d487b6bc0d91d39ba0ece953",
+    "tests/test_geometry.py": "9ab7217ae00f80b16f2a4975f67473d34ece237fa11cf265e2abd28cd9f44f9d",
+    "tests/test_stereo_sensitivity.py": "ec4ea42e7e6b206e29bb6d8cfaa0c352fc10b83b0037615262e8c009a2e58184",
+    "tests/test_project_layout.py": "45ef8c8783f3367d46d0d4a05152fe960ab9b57c1ee602ffb349c62dd90b10d2",
+    "tests/test_bc_analysis.py": "57b1c1fe88e1dc30004dcdfeb2770a5f60f05d354bc558be86c882e7e77a698d",
+    "tests/test_temporal_metrics.py": "f14bd16075a28edccd1bdbabec0d73c13ef27e7bcfc89a8c3de148d1781d03e5",
+    "tests/test_nyuv2_data.py": "441c864e7c0e223c1f93891c507f9bdeb584ac1927799723364cd26721f1e335",
+    "tests/test_video_collection.py": "755dc6b3386d7be4f767f026641dc7ffbf41af2a171e1483a3a95f227f759f7e",
+    "tests/test_output_schema.py": "0e9cdc8b681ceb539f742d8446796b3aa89a0ad5e830626d9405d8bfc50005d2",
+    "tests/test_video_evaluation.py": "e551e8190158c8f0fe6a20c004cb4c6739aa2ee18e4fbc4358fca23054770132",
+    "tests/test_relative_alignment.py": "56196ca5527119de2b4f8d1c3e572b1d1398c0b9699dcab6da0c6cd91bcc8208",
+    "tests/test_course_part1b.py": "5708bb0c39ffca83cfd6cc7df31800dc016436506c07ddbe22cf31d9852cf760",
+    "tests/test_part3_layout.py": "f29aebd854fdea976a4bb0e0dac1717035db2b809ea774ca4a6299a1978d69a9",
+    "tests/test_part3_c_v2.py": "893dcd2c6bc5115d319ec95996e74972cd6adf61d6bbf44878065e5cdb1aab85",
+    "tests/test_part3_bc.py": "f259211ed7d3fbe0c4d361657489f567a514472f188fd2908b4df81320f74580",
+    "tests/test_stereo_io.py": "1cfcd17ee4320e1b26433a316944091cbff17859a6a1337a23f5b5698b8d879f",
+    "tests/test_data_validation.py": "158db4d972fe0580313c285b0e23c6c3dbf72e0cf6bd565e3f6849c288a0a87b",
+    "tests/test_c_revision.py": "ed2a83b0a6eeaa2b3c7fde599ed338b67439c4be54fb6ddab5afc8a85616b25e",
+    "src/part3_c_v2/reporting.py": "b57e3ab3e54ca14e58b899414015b23f8f41509b953f5e794d1de9c253b9e89c",
+    "src/part3_c_v2/controls.py": "41492257d7bdbd110b3cbdbe2ef96f03f0d770298973625f84f2687d49832cf3",
+    "src/part3_c_v2/diagnostics.py": "720591a8190ffc7743583e17976c8151cbac2c966d3aefd822244396d76a8c4d"
+  }
+}

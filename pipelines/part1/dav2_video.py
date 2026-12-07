@@ -3,8 +3,8 @@
 from pathlib import Path
 import argparse,json,sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-from src.evaluation import framewise_clip as task
-from src.video.common import write_json
+from src.part1_b import framewise_clip as task
+from src.common.video.common import write_json
 
 
 def main(argv=None):

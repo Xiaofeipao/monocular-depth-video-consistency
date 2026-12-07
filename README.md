@@ -1,122 +1,55 @@
-# AIAA 3201 Project 3
+# 单目度量深度与视频一致性
 
-## Report and visual results
+项目比较经典双目、单帧相对深度、原生米制深度与视频深度，并研究全局尺度校准和边缘感知细化。代码按任务组织，评价协议、运行命令和结果分析见下列说明。
 
-The CVPR-format report by **Fei GAO and Jiongxu CHEN** is available as [PDF](reports/project3/report.pdf) and [editable LaTeX](reports/project3/report.tex). [Compilation instructions](reports/project3/README.md) and the figure assets are included.
+## 任务与运行入口
 
-Representative stereo results:
-
-![Fixed SGBM on Teddy](reports/project3/figures/stereo.png)
-
-NYUv2 native metric prediction and error visualization:
-
-![Depth Pro on NYUv2](reports/project3/figures/depthpro.png)
-
-![UniDepthV2-S on NYUv2](reports/project3/figures/unidepth.png)
-
-Synchronized relative-video example:
-
-![RGB, DA-V2-S and VDA-S](reports/project3/figures/video.jpg)
-
-
-项目研究经典双目、单目米制深度和视频时序一致性。课程要求以[课程PDF](Project_3__Monocular_Metric_Depth_Estimation_and_Video_Consistency.pdf)为准，中文说明见[Project3_CN_final.md](Project3_CN_final.md)。Part 3采用 **B：开发集全局尺度校准**与 **C：固定边缘感知细化**，两项独立评价。
-
-## 当前状态与操作入口
-
-| 内容 | 当前状态 | 文档 |
+| 任务 | 内容 | 说明 |
 |---|---|---|
-| 公共环境与资源 | 两个推理环境、数据/权重、协议与测试已具备 | [Step 0](docs/step0.md) |
-| Part 1A：Middlebury BM/SGBM | 两组fixed各15场景及误差—覆盖率研究完成；30/60份预测重算通过 | [Step 1](docs/step1.md) |
-| Part 1B：DA-V2-S逐帧relative | 指定片段70帧运行/分析/重算完成；保留NYUv2对齐扩展 | [Step 2](docs/step2.md) |
-| Part 2A：Depth Pro / UniDepthV2-S | 两条654图原生米制基线及尺度/物体边界分析完成 | [Step 3](docs/step3.md) |
-| Part 2B：VDA-S offline relative | 当前70帧独立及DA/VDA同帧比较/双方raw重算完成 | [Step 4](docs/step4.md) |
-| Part 3 B：开发集全局尺度 | 两模型三规则完整拟合/评价/核验完成，收益与目标取舍已分析 | [Step B](docs/stepB.md) |
-| Part 3 C：固定联合滤波 | 两模型六方法完整诊断/核验完成，官方指标与定位/宽度/纹理取舍已分析 | [Step C](docs/stepC.md) |
-| 应用、报告与交付 | 待完成，不能以方法实现替代最终交付 | [Step 6](docs/step6.md) |
+| 环境与资源 | 固定上游版本、两个隔离环境、数据与权重 | [Step 0](docs/step0.md) |
+| Part 1A | Middlebury BM/SGBM、误差与有效覆盖率 | [Step 1](docs/step1.md) |
+| Part 1B | DA-V2-S逐帧相对深度、视频诊断、NYUv2尺度对齐 | [Step 2](docs/step2.md) |
+| Part 2A | Depth Pro/UniDepthV2-S米制深度及尺度/边界分析 | [Step 3](docs/step3.md) |
+| Part 2B | VDA离线相对深度及与逐帧模型的同帧比较 | [Step 4](docs/step4.md) |
+| Direction B | 开发集拟合三种全局尺度规则，冻结后测试 | [Step B](docs/stepB.md) |
+| Direction C | 固定联合滤波、经典对照与组件消融 | [Step C](docs/stepC.md) |
+| Direction C v2 | 局部过渡压缩、RGB定位、开发选参与消融 | [Step C v2](docs/stepC_v2.md) |
+| 背景虚化 | 同焦点、同渲染器的RAW/细化深度应用对照 | [应用说明](docs/background_blur.md) |
+| 展示素材 | 对比布局、字幕、视频导出与报告素材 | [Demo说明](docs/demo.md) |
 
-指定`data/davis_rollercoaster.mp4`实际为70帧、24 FPS，未重复/插帧补足100。需课程确认接受现有完整素材或提供更长版本；已完成70帧实验不等于该门禁通过。DA/VDA颜色均是relative，不代表共享米制尺度。
+## 快速开始
 
-## 环境与基本用法
-
-命令从项目根目录执行。先按[Step 0](docs/step0.md)准备固定版本上游，再创建Conda环境，不安装到base：
+所有命令从仓库根目录执行。先按[Step 0](docs/step0.md)取得`configs/versions.yaml`指定的四个上游仓库，再创建环境：
 
 ```bash
 conda env create -f environment.yml
 conda env create -f environment-unidepth.yml
+./scripts/prepare_data.sh
+./scripts/download_checkpoints.sh
+conda run -n aiaa3201 python -m pytest -q -p no:cacheprovider
 ```
 
-主流水线和B/C评价使用`aiaa3201`，UniDepth原生推理使用`aiaa3201-unidepth`。B shell会自动为UniDepth开发推理选择独立环境；C直接读取现有预测，不再推理基础模型。
+主环境为`aiaa3201`；UniDepth推理使用`aiaa3201-unidepth`。数据、权重、视频、第三方仓库和运行输出不随源码发布，须按各任务说明准备。完整测试依赖上游源码；已有正式输出时，核验入口可检查其身份、数值和覆盖。运行禁止覆盖，重复实验应指定新输出目录。
 
-```bash
-./scripts/part3/direction_b.sh check --model depth_pro
-./scripts/part3/direction_b.sh check --model unidepth_v2
-./scripts/part3/direction_c.sh check --model depth_pro
-./scripts/part3/direction_c.sh check --model unidepth_v2
-```
+指定视频为`data/davis_rollercoaster.mp4`，处理全部70个真实帧、24 FPS。视频输出为relative depth，不以颜色表示共享米制距离。
 
-完整运行顺序、默认目录与独立重跑命令分别见Step B/C。正式训练和长时间运行由用户启动。输出不覆盖；小子集检查明确为`smoke_complete`，不能用于冻结正式尺度或标记全量完成。
+## 评价协议与结果
 
-## 固定协议与结果来源
+NYUv2使用官方795张开发/654张测试，预测480×640，crop为`[45:471,41:601]`，有效GT范围`0.001 < GT < 10 m`，逐图等权。原生米制主表保持`alignment:none`；GT辅助对齐、oracle和外部标定仅作为诊断。
 
-NYUv2使用官方654张test、480×640、crop `[45:471,41:601]`、`0.001 < GT < 10 m`，仅评分时裁剪预测，逐图等权平均。Part 2原生米制轨道保持`alignment:none`、RGB-only，不接受测试GT拟合尺度或额外相机输入。
-
-| Part 2模型 | AbsRel↓ | RMSE↓（m） | δ1↑ |
+| 原生米制模型 | AbsRel↓ | RMSE(m)↓ | δ1↑ |
 |---|---:|---:|---:|
 | Depth Pro | 0.10047157 | 0.39221681 | 0.91517394 |
 | UniDepthV2-S | 0.11454373 | 0.39884996 | 0.89217973 |
 
-完整精度、来源和现有结果见[当前结果](docs/current_results.md)。Middlebury按全有限正GT域联合报告视差MAE与有效预测比例；视频proxy不当作深度准确率或真实尺度漂移真值。
+B只用开发GT拟合每模型每规则一个全局尺度。C与C v2分别运行；C v2只在636张tune选择参数，在159张validation和654张test固定评价。已查看测试划分，方法结论保留探索性范围，不宣称新的独立盲测。
 
-Part 3以两个独立问题组织：B比较三种开发集全局尺度估计，C比较完整法、消融和经典对照，并用定位、宽度与纹理诊断解释边界效果。B每模型每规则只有一个尺度，使用795张开发GT；C六方法固定参数，不训练、不按test调参，也不组合B+C。
+C v2两模型的官方SI F1增加0.02313144/0.01661394，共同可测宽度减少20.10%/15.22%；同时米制误差、纹理伪边及不可测剖面增加。完整结果与限制见各Step和[结果汇总](docs/current_results.md)。耗时是原实验参考，不代表其他设备上的性能。
 
-| 模型 | B_median_log AbsRel↓ | B_mean_log AbsRel↓ | B_absrel AbsRel↓ | 官方SI F1：RAW → C↑ |
-|---|---:|---:|---:|---:|
-| Depth Pro | 0.09660522 | 0.09650993 | 0.09643386 | 0.15927408 → 0.17111979 |
-| UniDepthV2-S | 0.10203673 | 0.10194122 | 0.10147545 | 0.11300740 → 0.12257544 |
+## 目录与来源
 
-三种尺度规则均降低平均AbsRel，但B_absrel相对中位log规则的额外收益小，UniDepth RMSE还更差，不选为全面赢家。完整C提高官方SI，却降低低阈值召回，并在六法共同可测剖面上加宽约0.55996/0.58970 px；Depth Pro纹理伪边代理有下降证据，UniDepth完整C差值区间跨零，不能称全面锐化。
+`src/`放任务实现与公共组件，`pipelines/`放编排入口，`scripts/`提供Shell入口，`configs/`保存固定协议和版本，`tests/`提供单元与集成检查，`docs/`提供操作和结果说明，`reports/`保存报告材料。完整职责见[项目架构](docs/project_structure.md)。
 
-B流程为“开发预测→参考尺度与三规则冻结→四方法评价/核验”；C流程为“联合滤波/消融预测→经典对照与六法统一评价→定位/宽度/纹理及核验”。完整命令从头到尾分别见Step B/C。当前结果已存在，无需重跑，检查入口包括：
+B与C v2的只读分析分别由`pipelines/part3_b/analyze.py`和`pipelines/part3_c_v2/analyze.py`进入，公共封存工具位于`src/common/analysis/`。
 
-```bash
-./scripts/part3_studies/direction_b.sh check --model depth_pro
-./scripts/part3_studies/direction_c.sh check --model depth_pro
-```
-
-两模型六份完整尺度/诊断核验报告均passed、formal_complete:true；[结果复核](outputs/maintenance/part3_studies_results_20261106/review.json)记录15,135份SHA、全表/scene统计和实际图抽查。联合滤波CPU同公式全量重放的报告留存范围单列在Step C。测试阶段349项通过记录、小型检查和实际实验互相区分，历史见implemented。
-
-官方开发/测试各249/215个scene，无场景交集；尺度仍仅用开发GT拟合。方法比较属于已查看测试结果后的探索性结论，不把该654图称为独立首次确认，也不按分数再选参数。B校准结果与C处理结果都不改写Part 2原生基线。
-
-## Direction C v2：受控边界收窄
-
-独立改进版见[Step C v2](docs/stepC_v2.md)，现有B/C的代码、配置和正式产物保持原位。v2以原C去噪为初值，通过双侧深度结构与RGB支持，受控收窄边界；复用已有795张开发预测，按scene划为636张tune与159张validation，两模型同六候选、同选参规则、各自冻结参数。正式比较RAW、原C、两个经典对照、完整v2及两个消融，联合报告SI、定位、宽度、纹理和米制误差。
-
-两模型完整开发、冻结、654图七方法评价及四份重放报告均已完成并通过。Depth Pro的SI为RAW/C/v2：0.15927408/0.17111979/0.17388612，UniDepth为0.11300740/0.12257544/0.12035916。v2相对原C宽度减少0.42494/0.46976像素，但相对RAW仍宽0.13382/0.12143像素，未实现比RAW更锐的双目标；正式分析、消融、纹理/定位代价及完整命令见Step C v2。实现阶段359项测试通过，本轮不重跑长实验，不组合B+C或覆盖原有结果。新入口`./scripts/part3_c_v2/direction_c.sh`，新产物独立放在`outputs/part3/direction_c_v2/`。
-
-## 项目架构
-
-```text
-configs/part1/、part2/、part3/   # 科学协议与任务设置
-scripts/part1/、part2/、part3/   # Conda命令入口
-pipelines/                      # 推理、评价、来源与核验编排
-src/                            # 公共数据/模型/指标/几何、B/C算子
-src/refinement/                 # 全局尺度、固定C、消融与main来源/许可
-src/part3_studies/              # 尺度估计、经典对照、共同GT诊断
-pipelines/part3_studies/        # 三规则/六方法统一评价与来源核验
-configs/part3_studies/          # 三尺度规则与六方法诊断的预声明设置
-scripts/part3_studies/          # 统一比较Conda入口（aiaa3201）
-src/part3_c_v2/                 # 受控边界收窄，独立于现有C
-pipelines/part3_c_v2/           # 开发选参/验证、冻结、七方法评价与重放
-configs/part3_c_v2/             # v2固定设置、六候选与场景划分
-scripts/part3_c_v2/             # v2 CPU后处理入口（aiaa3201）
-data/                          # 数据与指定视频（不上传）
-checkpoints/                    # 基础模型权重（不上传）
-outputs/part1/、part2/           # 已有只读科学产物
-outputs/part3/                  # B/C完整正式结果、尺度、消融与案例
-outputs/maintenance/            # 小型核验、保护与删除审计
-```
-
-
-
-Part 1A入口为`./scripts/part1/run_middlebury.sh`（两组fixed）和`./scripts/part1/study_middlebury_coverage.sh`（matched_coverage/matched_error开发选择）；输出分别为`fixed_v1/`和`coverage_study_v1/`。fixed从已有数组原样整理并重算，研究原始记录与源码快照保留；当前无需重新匹配。完整协议与指令见[Step 1](docs/step1.md)。
-
+第三方来源见`configs/versions.yaml`，借用实现的来源和许可见`src/part3_c/ORIGIN.json`及`MAIN_LICENSE.txt`。保持相应许可，不对其他代码额外授予统一授权。

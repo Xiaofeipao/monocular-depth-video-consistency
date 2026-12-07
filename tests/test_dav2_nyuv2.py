@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 import torch
 
-from src.data.nyuv2 import NYUv2Sample
-from src.evaluation import relative_nyuv2 as bench
-from src.video.common import read_json, write_json
+from src.common.data.nyuv2 import NYUv2Sample
+from src.part1_b import relative_nyuv2 as bench
+from src.common.video.common import read_json, write_json
 
 
 @pytest.fixture
@@ -21,8 +21,8 @@ def config():
 
 @pytest.fixture
 def fake(monkeypatch, config, tmp_path):
-    from src.models import depth_anything_v2_adapter as adapter
-    from src.visualization import nyuv2
+    from src.common.models import depth_anything_v2_adapter as adapter
+    from src.common.visualization import nyuv2
     raw = np.broadcast_to(np.linspace(0, 2, 640, dtype=np.float32), (480, 640)).copy()
     gt = (1 / (0.4 * raw.astype(np.float64) + 0.2)).astype(np.float32)
     class Dataset:

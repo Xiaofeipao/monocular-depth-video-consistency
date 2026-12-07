@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.data.output_schema import validate_depth_output
+from src.common.data.output_schema import validate_depth_output
 
 
 def test_native_metric_output_is_valid() -> None:

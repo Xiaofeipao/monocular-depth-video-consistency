@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 import pytest
 
-from src.video.evaluation import _sha, evaluate_pair, verify_evaluation
+from src.common.video.evaluation import _sha, evaluate_pair, verify_evaluation
 
 
 def read_json(path):

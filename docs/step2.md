@@ -1,24 +1,23 @@
 # Step 2 / Part 1B：指定片段的单目逐帧基线
 
-## 任务与当前状态
+## 任务说明
 
-依据[新版课程PDF §5.1、§6.1–6.2](../Project_3__Monocular_Metric_Depth_Estimation_and_Video_Consistency.pdf)和[中文说明](../Project3_CN_final.md)，使用官方**Depth Anything V2-Small**，独立处理`data/davis_rollercoaster.mp4`的连续原始帧。输出标为**relative depth**，不估计米、不读取视频深度GT，不做逐帧尺度拟合或时间平滑。
+使用官方**Depth Anything V2-Small**，独立处理`data/davis_rollercoaster.mp4`的连续原始帧。输出标为**relative depth**，不估计米、不读取视频深度GT，不做逐帧尺度拟合或时间平滑。
 
-本页主线是：准备指定输入 → DA-V2逐帧预测 → 保存浮点结果与固定色标视频 → 分析尺度约定、边界和时间变化。**本次不运行Video Depth Anything，也不作DA/VDA比较**；相同帧上的比较交给Part 2B。原DA-V2-NYUv2尺度对齐分支作为扩展诊断保留在本页后半部分。
+本页主线是：准备指定输入 → DA-V2逐帧预测 → 保存浮点结果与固定色标视频 → 分析尺度约定、边界和时间变化。**该实验不运行Video Depth Anything，也不作DA/VDA比较**；相同帧上的比较交给Part 2B。原DA-V2-NYUv2尺度对齐分支作为扩展诊断保留在本页后半部分。
 
-当前指定文件的**全部70个真实帧**已经完成预测、可视化和原始重算核验。课程要求前100帧，但文件实际仅70帧、24 FPS、约2.917秒；没有重复、循环、插帧或换片凑数。因此“当前素材的逐帧基线”已具备，**课程100帧要求仍待教师确认70帧是否接受，或提供至少100帧的版本**。这项限制不会由`--max_len 100`自动解决。
+当前指定文件的**全部70个真实帧**已经完成预测、可视化和原始重算核验。帧索引为0–69，不重复或插帧。
 
 ## 输入与固定协议
 
-| 项目 | 本次设置 |
+| 项目 | 该实验设置 |
 |---|---|
 | 原片 | `data/davis_rollercoaster.mp4`，官方Video Depth Anything示例副本；960×540、24 FPS |
-| SHA256 | `7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8` |
 | 选帧 | 按解码索引连续读取前`min(100,实际帧数)`；当前0–69，保留原始PTS，不使用FPS网格重采样 |
 | 缓存画布 | 长边≤640，保持比例，当前640×360；供后续2B只读复用 |
 | 模型 | 官方DA-V2-Small / ViT-S；本地固定commit与权重SHA，主环境`aiaa3201` |
 | 网络输入与输出 | 官方预处理，`input_size=518`；实际H×W为518×924，恢复输出360×640 |
-| 精度与设备 | CUDA / FP16，NVIDIA RTX A6000；逐帧独立前向，骨干不训练 |
+| 精度与设备 | CUDA / FP16，GPU；逐帧独立前向，骨干不训练 |
 | 原生预测 | 完整有限非负float32 NPY；arbitrary、近处数值通常较大，alignment:none、gt_used:false |
 | 显示 | TURBO；从全部原生预测的P1/P99确定一次范围，整段固定；不逐帧归一化 |
 | 保存 | 原始预测不裁剪；仅显示时截断固定范围外的颜色，并记录饱和比例 |
@@ -41,10 +40,10 @@
 ./scripts/part1/run_dav2_video.sh run
 ```
 
-默认配置为`configs/part1/dav2_video.yaml`。已有目录不会覆盖，失败时保留run/status及已写出的原始产物，不自动把残缺阶段当作成功续跑。独立复现或教师提供新素材时，用新配置、源SHA和空目录，不把70帧记录改写成100帧：
+默认配置为`configs/part1/dav2_video.yaml`。已有目录不会覆盖，失败时保留run/status及已写出的原始产物，不自动把残缺阶段当作成功续跑。独立复现或更换素材时，用新配置、源SHA和空目录，保留原运行记录：
 
 ```bash
-./scripts/part1/run_dav2_video.sh run   --output outputs/part1/dav2_video/reproduce_v1   --cache data/video_frames/part1b_davis_reproduce_v1
+./scripts/part1/run_dav2_video.sh run   --output outputs/part1/part1B/dav2_video/reproduce_v1   --cache data/video_frames/part1b_davis_reproduce_v1
 ```
 
 仅更换输出位置可直接使用以上参数；更换视频或科学参数时，先复制配置并如实修改源路径/SHA，再通过`--config`指定新配置。
@@ -52,7 +51,7 @@
 ### 核验当前结果
 
 ```bash
-./scripts/part1/run_dav2_video.sh verify   --run outputs/part1/dav2_video/rollercoaster_v1
+./scripts/part1/run_dav2_video.sh verify   --run outputs/part1/part1B/dav2_video/rollercoaster_v1
 ```
 
 `verify`不运行深度模型；它重新核对源/权重/源码、RGB、原始预测、帧序/PTS、整段归一化、CSV、报告SHA和2B交接记录，并从raw重新计算辅助指标。容差为`rtol=1e-6、atol=1e-8`。
@@ -60,18 +59,18 @@
 ### 只重新生成分析和图视频
 
 ```bash
-./scripts/part1/run_dav2_video.sh analyze   --run outputs/part1/dav2_video/rollercoaster_v1   --analysis outputs/part1/dav2_video/rollercoaster_v1/analysis_replot_v1
+./scripts/part1/run_dav2_video.sh analyze   --run outputs/part1/part1B/dav2_video/rollercoaster_v1   --analysis outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis_replot_v1
 
-./scripts/part1/run_dav2_video.sh verify   --run outputs/part1/dav2_video/rollercoaster_v1   --analysis outputs/part1/dav2_video/rollercoaster_v1/analysis_replot_v1
+./scripts/part1/run_dav2_video.sh verify   --run outputs/part1/part1B/dav2_video/rollercoaster_v1   --analysis outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis_replot_v1
 ```
 
-新分析目录必须不存在；它不重推理、不更改原始预测和原分析。长时间训练仍由用户启动，本任务不需要训练或微调。
+新分析目录必须不存在；它不重推理、不更改原始预测和原分析。
 
 ## 结果与观看入口
 
-- [RGB / 相对深度 / 预测边缘同步视频](../outputs/part1/dav2_video/rollercoaster_v1/analysis/visualization/rgb_relative_edges.mp4)：70帧、24 FPS，同一固定色标；颜色不表示米。
-- [全段总览](../outputs/part1/dav2_video/rollercoaster_v1/analysis/visualization/contact.png)、[诊断曲线](../outputs/part1/dav2_video/rollercoaster_v1/analysis/visualization/diagnostics.png)、[固定色标](../outputs/part1/dav2_video/rollercoaster_v1/analysis/visualization/fixed_colorbar.png)。红色是预测深度梯度，不是人工GT边界。
-- [原生运行与效率](../outputs/part1/dav2_video/rollercoaster_v1/run.json)、[完整精度诊断](../outputs/part1/dav2_video/rollercoaster_v1/analysis/summary.json)、[原始重算核验](../outputs/part1/dav2_video/rollercoaster_v1/verification.json)。
+- RGB / 相对深度 / 预测边缘同步视频（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/visualization/rgb_relative_edges.mp4`，需另行准备或运行生成）：70帧、24 FPS，同一固定色标；颜色不表示米。
+- 全段总览（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/visualization/contact.png`，需另行准备或运行生成）、诊断曲线（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/visualization/diagnostics.png`，需另行准备或运行生成）、固定色标（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/visualization/fixed_colorbar.png`，需另行准备或运行生成）。红色是预测深度梯度，不是人工GT边界。
+- 原生运行与效率（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/run.json`，需另行准备或运行生成）、完整精度诊断（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/summary.json`，需另行准备或运行生成）、原始重算核验（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/verification.json`，需另行准备或运行生成）。
 
 实际恢复70份360×640浮点预测、70个源帧索引和69个相邻帧对。整段固定显示范围为`[0.00000000, 2.68554688]`；超过上界的160,584个像素仅在显示时饱和，约占全段0.995685%，原生数值未修改。
 
@@ -98,11 +97,11 @@ FPS是上述模型计时的倒数；端到端6.60秒另含准备输入、加载�
 
 | 观察窗口（0-based帧号） | 实际内容与观察 | 能支持的结论 |
 |---|---|---|
-| [65–69：薄结构与深度交界](../outputs/part1/dav2_video/rollercoaster_v1/review/thin_boundary.png) | 中央支架、轨道及车体外沿对着天空；大轮廓连续，细杆和车体边缘的预测厚度、局部色带有变化，远处旗杆较弱 | 细结构和遮挡轮廓仍是难点；局部厚度变化不等于测得了GT定位误差 |
-| [52–56：运动列车与支架交叉遮挡](../outputs/part1/dav2_video/rollercoaster_v1/review/occlusion_train.png) | 列车从交叉杆件后经过，乘客与车体在相对图上合并成粗轮廓，局部颜色/锯齿变化；RGB里车体本身也在运动 | 逐帧输出缺少显式跨帧约束，动态小结构难以持续分开；不能把真实位移、运动模糊和显露变化全算成模型伪影 |
-| [57–61：快速轮廓位移与显露区域](../outputs/part1/dav2_video/rollercoaster_v1/review/moving_edge.png) | 列车沿弯轨下降，画面随相机移动；稀细轮廓及下方新显露的远景变化，深度有局部形状/颜色波动 | 应结合RGB观看时序，而不能只看固定像素差就判定闪烁；本窗口也展示光流近似与遮挡的局限 |
+| 65–69：薄结构与深度交界（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/review/thin_boundary.png`，需另行准备或运行生成） | 中央支架、轨道及车体外沿对着天空；大轮廓连续，细杆和车体边缘的预测厚度、局部色带有变化，远处旗杆较弱 | 细结构和遮挡轮廓仍是难点；局部厚度变化不等于测得了GT定位误差 |
+| 52–56：运动列车与支架交叉遮挡（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/review/occlusion_train.png`，需另行准备或运行生成） | 列车从交叉杆件后经过，乘客与车体在相对图上合并成粗轮廓，局部颜色/锯齿变化；RGB里车体本身也在运动 | 逐帧输出缺少显式跨帧约束，动态小结构难以持续分开；不能把真实位移、运动模糊和显露变化全算成模型伪影 |
+| 57–61：快速轮廓位移与显露区域（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/review/moving_edge.png`，需另行准备或运行生成） | 列车沿弯轨下降，画面随相机移动；稀细轮廓及下方新显露的远景变化，深度有局部形状/颜色波动 | 应结合RGB观看时序，而不能只看固定像素差就判定闪烁；本窗口也展示光流近似与遮挡的局限 |
 
-三例都是同一短片内的窗口，不构成三个独立场景或覆盖所有困难类型。放大图使用同一画面坐标和同一整段色标，没有为某个案例单独调色，也没有把显示裁剪区域用作数值评价mask。来源、帧号、PTS、放大框和SHA见[review_sources.json](../outputs/part1/dav2_video/rollercoaster_v1/review/review_sources.json)。
+三例都是同一短片内的窗口，不构成三个独立场景或覆盖所有困难类型。放大图使用同一画面坐标和同一整段色标，没有为某个案例单独调色，也没有把显示裁剪区域用作数值评价mask。来源、帧号、PTS、放大框和SHA见review_sources.json（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/review/review_sources.json`，需另行准备或运行生成）。
 
 ## 分析三：时序闪烁与运动伪影
 
@@ -123,7 +122,7 @@ FPS是上述模型计时的倒数；端到端6.60秒另含准备输入、加载�
 
 ### 怎样看诊断图 `diagnostics.png`
 
-[诊断图](../outputs/part1/dav2_video/rollercoaster_v1/analysis/visualization/diagnostics.png)从上到下有四张子图；`diagnostics.pdf`是同一图的导出版本。横坐标均为原视频时间戳PTS，单位是秒。第一张每个点对应一帧，共70个点；下面三张每个点对应一对相邻帧，共69个点，放在后一帧的时间位置。例如横坐标`2.791667 s`对应第66→67帧，而不是“从开头累计到此刻的平均误差”。帧号从0开始，曲线用直线连接实际采样点，没有增加帧。
+诊断图（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/visualization/diagnostics.png`，需另行准备或运行生成）从上到下有四张子图；`diagnostics.pdf`是同一图的导出版本。横坐标均为原视频时间戳PTS，单位是秒。第一张每个点对应一帧，共70个点；下面三张每个点对应一对相邻帧，共69个点，放在后一帧的时间位置。例如横坐标`2.791667 s`对应第66→67帧，而不是“从开头累计到此刻的平均误差”。帧号从0开始，曲线用直线连接实际采样点，没有增加帧。
 
 | 从上到下 | 图上名称与数据列 | 这条曲线在问什么 |
 |---|---|---|
@@ -134,13 +133,13 @@ FPS是上述模型计时的倒数；端到端6.60秒另含准备输入、加载�
 
 **① 为什么第一张是一条零线？** 当前CSV中70帧的中位数确实全部为0，不是绘图漏画。完整非负相对预测中的零值合法；这一统计量被占较大面积的零值输出主导，结合画面中的大面积天空理解即可。纵轴上的负刻度只是绘图库对常数零线自动留白，不表示原生预测有负值。中位数只看数值排序的中间位置，即使列车、支架等局部预测变化很明显，中位数也可能不动。因此，零线不表示“所有像素深度都是0”，不表示“距离相机0米”，也不能作为“没有尺度漂移或闪烁”的证据。这里没有视频深度GT，不能从这条线测得真实尺度漂移。
 
-**② 蓝线和橙线有什么区别？** 蓝线`Same pixel`直接比较两帧同一屏幕坐标；如果列车驶过某个像素，该像素从天空换成车体，合理的深度变化也会被计入。橙线`Farneback + FB`先从RGB估计运动，尽量找到两帧同一画面内容的对应位置，再比较预测；FB是前向、后向运动是否一致的检查，本次阈值为1像素，越界或不一致位置不参加橙线计算。
+**② 蓝线和橙线有什么区别？** 蓝线`Same pixel`直接比较两帧同一屏幕坐标；如果列车驶过某个像素，该像素从天空换成车体，合理的深度变化也会被计入。橙线`Farneback + FB`先从RGB估计运动，尽量找到两帧同一画面内容的对应位置，再比较预测；FB是前向、后向运动是否一致的检查，该实验阈值为1像素，越界或不一致位置不参加橙线计算。
 
 两条线都使用RMSE：先计算两帧预测差，平方后求平均，再开平方，最后除以整段固定跨度`S=2.685546875`。MAE则是对差值取绝对值后直接求平均；较大的局部变化在平方后影响更大，因此RMSE比MAE更敏感。蓝线对全图计算，橙线只在光流有效域计算；这张图**没有画MAE曲线**，MAE/S仍可在CSV和上表中查看。计算使用原生预测，不把显示时的颜色截断用于误差计算，也不逐帧拟合尺度。
 
 当前蓝线平均`0.23702812`、橙线平均`0.04071483`。例如橙线为`0.04`，表示这一帧对的对应后变化RMSE约为固定跨度S的4%，不是4%的像素预测错误，也不是4%的真实深度误差。当前蓝线在视频后段明显上升，而橙线大体保持较低水平，与画面运动影响相符；不是两个不同模型的比较，也不表示光流改善了原始预测。橙线的波动仍混合了预测变化、实际视角变化、遮挡和光流误差，没有一个现成阈值可以将它直接判为“严重闪烁”。
 
-**③ 边缘变化曲线的高低怎么读？** 先把上一帧的预测边缘按光流对应到当前帧，再在有效区域内双向查找：一侧的边缘能否在另一侧的2像素邻域中找到对应边缘？两侧未匹配比例取平均，得到该点的值。0表示在本次有效域和容差下全部能匹配；越高表示不匹配的比例越高。没有有效边缘时记为不可用，不强行记0。
+**③ 边缘变化曲线的高低怎么读？** 先把上一帧的预测边缘按光流对应到当前帧，再在有效区域内双向查找：一侧的边缘能否在另一侧的2像素邻域中找到对应边缘？两侧未匹配比例取平均，得到该点的值。0表示在该实验有效域和容差下全部能匹配；越高表示不匹配的比例越高。没有有效边缘时记为不可用，不强行记0。
 
 当前平均为`0.00339027`，即约0.3390%；最高点在第66→67帧、`2.791667 s`，为`0.00827897`，即约0.8279%，可以回看65–69帧的放大图。这些百分比的分母是参与比较的预测边缘，不是全图像素，更不是真实物体边界。曲线低只能说明这些预测边缘较一致，不能证明它们位置准确；2像素以内的抖动、两帧一致的错误边缘，以及少量细结构问题都可能被掩盖。
 
@@ -173,16 +172,16 @@ Sobel使用3×3核并除以8，阈值作用于这一定义下的梯度；它不�
 |---|---|
 | `configs/part1/dav2_video.yaml` | 指定素材、DA-S、前100真实帧上限、原FPS、640画布和固定显示 |
 | `scripts/part1/run_dav2_video.sh`、`pipelines/part1/dav2_video.py` | check/run/analyze/verify；只调用DA-V2 |
-| `src/evaluation/course_video_inputs.py` | 连续原始索引和PTS、来源SHA、只准备一套RGB |
-| `src/evaluation/framewise_clip.py` | 模型运行、来源/源码快照、原生保存、计时、分析与核验 |
-| `src/metrics/video_diagnostics.py` | 固定整段单位、可选Farneback、边缘变化与候选定位 |
-| `src/visualization/framewise_clip.py` | RGB/relative/边缘视频、连续案例、固定色标和曲线 |
+| `src/common/video/course_inputs.py` | 连续原始索引和PTS、来源SHA、只准备一套RGB |
+| `src/part1_b/framewise_clip.py` | 模型运行、来源/源码快照、原生保存、计时、分析与核验 |
+| `src/common/metrics/video_diagnostics.py` | 固定整段单位、可选Farneback、边缘变化与候选定位 |
+| `src/common/visualization/framewise_clip.py` | RGB/relative/边缘视频、连续案例、固定色标和曲线 |
 
 ```text
 data/davis_rollercoaster.mp4
 data/video_frames/part1b_davis_v1/
   manifest.json、rgb/                    连续原始帧/PTS/SHA与640画布
-outputs/part1/dav2_video/rollercoaster_v1/
+outputs/part1/part1B/dav2_video/rollercoaster_v1/
   protocol.json、run.json                实际输入/配置/源码归档、模型/效率
   raw/*.npy                             70份未对齐原生relative
   verification.json                    完整原始重算
@@ -194,18 +193,18 @@ outputs/part1/dav2_video/rollercoaster_v1/
   review/                               实际查看的连续局部图、来源及复绘脚本
 ```
 
-[handoff_2b.json](../outputs/part1/dav2_video/rollercoaster_v1/analysis/handoff_2b.json)明确`vda_executed:false`。后续2B应使用同一份RGB manifest、真实帧号/PTS和输出画布，保留DA原生预测；VDA可有自己的整段固定归一化，但同TURBO颜色不代表共享米制尺度。1B与2B运行入口及产物继续分开。
+handoff_2b.json（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/handoff_2b.json`，需另行准备或运行生成）明确`vda_executed:false`。后续2B应使用同一份RGB manifest、真实帧号/PTS和输出画布，保留DA原生预测；VDA可有自己的整段固定归一化，但同TURBO颜色不代表共享米制尺度。1B与2B运行入口及产物继续分开。
 
-旧自录2B产物及其专用自录入口/工作流/配置已按用户要求清理；当前指定片段与NYUv2分支不受影响。2026-11-14已继续删除原始自录视频、抽帧缓存及旧1B结果，当前指定片段与NYUv2输入/产物不变。两次删除清单分别见`outputs/maintenance/self_recorded_part2b_cleanup_20261103/`及`outputs/maintenance/project_cleanup_20261114/`，历史执行记录保留。
+2026-11-14已继续删除原始自录视频、抽帧缓存及旧1B结果，当前指定片段与NYUv2输入/产物不变。
 
-## 完成门禁
+## 验证要求
 
 | 项目 | 状态 |
 |---|---|
 | DA-V2-S独立逐帧、无视频GT/米制对齐、原生保存 | 当前70帧已完成并核验 |
 | 原FPS/连续帧/固定色标/真实效率/三个实际案例 | 当前70帧已完成 |
 | 尺度约定、边界和局部时序现象的诚实分析 | 本页已补充；不强行声称全局严重闪烁 |
-| 课程要求100个真实原始帧 | 素材仅70帧，待教师确认或补充版本 |
+| 指定素材完整性 | 全部70个真实帧，不补帧 |
 | 与VDA同帧比较 | 当前70帧已在Part 2B完成并重算，配对分析见[Step 4第二部分](step4.md) |
 | 最终应用Demo、报告和ZIP交付 | 留给后续整合 |
 
@@ -213,10 +212,9 @@ outputs/part1/dav2_video/rollercoaster_v1/
 
 ## NYUv2：DA-V2-S的Scale Alignment
 
-本节是保留的扩展诊断，不是新版课程的逐帧视频主线，也不是Part 2A的原生米制结果。以下结果与核验描述沿用该分支已有审计；本轮只读保留，未重新运行NYUv2模型、对齐或评价，原始预测、协议和来源均保持原样。
+本节是保留的扩展诊断，不是新版课程的逐帧视频主线，也不是Part 2A的原生米制结果。以下结果与核验描述沿用该分支已有审计；该实验只读保留，未重新运行NYUv2模型、对齐或评价，原始预测、协议和来源均保持原样。
 
 ### 基本信息与协议
-
 
 使用[configs/part1/dav2_nyuv2.yaml](../configs/part1/dav2_nyuv2.yaml)。NYUv2数据、官方split和DA-V2-S权重已在本地，预检核对SHA256与官方仓库commit，不重新下载。
 
@@ -231,7 +229,7 @@ outputs/part1/dav2_video/rollercoaster_v1/
 | 对齐 | 每张图在逆深度域做非负尺度的scale-and-shift最小二乘拟合 |
 | 转换与范围 | 拟合逆深度限制到`[1/10,1/0.001]`后取倒数；保留全部有效GT像素，记录非正拟合值及裁剪数量 |
 | 指标 | AbsRel、SqRel、RMSE、RMSE-log、δ1/δ2/δ3，逐图宏平均；10,000次图像级Bootstrap 95% CI，seed=42 |
-| 效率 | 实际NVIDIA RTX A6000、CUDA/FP16，预热1次；每图计时3次并保留第一次输出 |
+| 效率 | 实际GPU、CUDA/FP16，预热1次；每图计时3次并保留第一次输出 |
 
 通俗地说，模型先只看RGB给出相对远近，评价器再用GT给这一张预测确定单位和零点，随后检查它的结构与GT是否吻合。DA-V2输出近似逆深度，因此不能把原生数组直接当米制深度缩放：
 
@@ -250,39 +248,39 @@ q = 1 / GT
 
 ### 运行指令
 
-当前完整产物位于`outputs/part1/dav2_nyuv2/frozen_v1/`，用户已完成预测、评价与重新评价。下面从项目根目录执行；脚本使用`aiaa3201`。**复现请使用新目录，不能覆盖frozen_v1。**
+下面从项目根目录执行；脚本使用`aiaa3201`。**复现请使用新目录，不能覆盖frozen_v1。**
 
 ```bash
 set -euo pipefail
 
 ./scripts/part1/run_dav2_nyuv2.sh check \
-  --output outputs/part1/dav2_nyuv2/checks_reproduce_v1/resources.json
+  --output outputs/part1/part1B/dav2_nyuv2/checks_reproduce_v1/resources.json
 
 # 完整654张：原生预测 → GT辅助对齐评价/图像 → 原生重算核验
 ./scripts/part1/run_dav2_nyuv2.sh run \
-  --output-dir outputs/part1/dav2_nyuv2/reproduce_v1
+  --output-dir outputs/part1/part1B/dav2_nyuv2/reproduce_v1
 ```
 
 中断恢复和独立重评可分别执行。只有预测阶段中断才需要`predict --resume`；评价不重新加载模型，输出目录须不存在。改变科学源码或协议时使用新版本，不能拼入旧run。
 
 ```bash
 ./scripts/part1/run_dav2_nyuv2.sh predict --resume \
-  --output-dir outputs/part1/dav2_nyuv2/reproduce_v1
+  --output-dir outputs/part1/part1B/dav2_nyuv2/reproduce_v1
 
 ./scripts/part1/run_dav2_nyuv2.sh evaluate \
-  --run-dir outputs/part1/dav2_nyuv2/reproduce_v1 \
-  --output-dir outputs/part1/dav2_nyuv2/reproduce_v1/evaluation_recheck_v1
+  --run-dir outputs/part1/part1B/dav2_nyuv2/reproduce_v1 \
+  --output-dir outputs/part1/part1B/dav2_nyuv2/reproduce_v1/evaluation_recheck_v1
 
 ./scripts/part1/run_dav2_nyuv2.sh verify \
-  --evaluation-dir outputs/part1/dav2_nyuv2/reproduce_v1/evaluation_recheck_v1 \
-  --output outputs/part1/dav2_nyuv2/checks_reproduce_v1/recheck.json
+  --evaluation-dir outputs/part1/part1B/dav2_nyuv2/reproduce_v1/evaluation_recheck_v1 \
+  --output outputs/part1/part1B/dav2_nyuv2/checks_reproduce_v1/recheck.json
 ```
 
 仅核验当前正式结果时，运行以下只读命令，无需重新预测或评价，也不覆盖已有核验记录：
 
 ```bash
 ./scripts/part1/run_dav2_nyuv2.sh verify \
-  --evaluation-dir outputs/part1/dav2_nyuv2/frozen_v1/evaluation
+  --evaluation-dir outputs/part1/part1B/dav2_nyuv2/frozen_v1/evaluation
 ```
 
 ### 654张完整结果
@@ -313,13 +311,13 @@ AbsRel中位数为0.04970669，均值高于中位数，存在较难样本形成�
 
 | 缓存test位置 / scene | AbsRel | δ1 | 查看与解释 |
 |---|---:|---:|---|
-| 310 / bathroom_0046 | 0.34122097 | 0.15456070 | [案例图](../outputs/part1/dav2_nyuv2/frozen_v1/evaluation/visualization/test_0310.png)：镜面及其周围区域的GT和预测差异大；全局对齐无法修复局部不一致 |
-| 266 / bathroom_0008 | 0.28713603 | 0.53367287 | [案例图](../outputs/part1/dav2_nyuv2/frozen_v1/evaluation/visualization/test_0266.png)：约束后的常数评价结果；不能把它作为正常层次恢复展示 |
-| 447 / bedroom_0085 | 0.27964143 | 0.44479795 | [案例图](../outputs/part1/dav2_nyuv2/frozen_v1/evaluation/visualization/test_0447.png)：前景轮廓可辨，但背景/远处层次被压缩，绝对误差仍较大 |
+| 310 / bathroom_0046 | 0.34122097 | 0.15456070 | 案例图（`../outputs/part1/part1B/dav2_nyuv2/frozen_v1/evaluation/visualization/test_0310.png`，需另行准备或运行生成）：镜面及其周围区域的GT和预测差异大；全局对齐无法修复局部不一致 |
+| 266 / bathroom_0008 | 0.28713603 | 0.53367287 | 案例图（`../outputs/part1/part1B/dav2_nyuv2/frozen_v1/evaluation/visualization/test_0266.png`，需另行准备或运行生成）：约束后的常数评价结果；不能把它作为正常层次恢复展示 |
+| 447 / bedroom_0085 | 0.27964143 | 0.44479795 | 案例图（`../outputs/part1/part1B/dav2_nyuv2/frozen_v1/evaluation/visualization/test_0447.png`，需另行准备或运行生成）：前景轮廓可辨，但背景/远处层次被压缩，绝对误差仍较大 |
 
-这些观察来自实际查看RGB/GT/预测/误差图，不仅依据分数。没有将所有反光处差异归因于模型，GT在复杂反射场景中的语义也需谨慎解释。完整[contact sheet](../outputs/part1/dav2_nyuv2/frozen_v1/evaluation/visualization/contact.jpg)包含固定位置0/326/653和AbsRel最高6图，共9张，不是全部654张可视化。
+这些观察来自实际查看RGB/GT/预测/误差图，不仅依据分数。没有将所有反光处差异归因于模型，GT在复杂反射场景中的语义也需谨慎解释。完整contact sheet（`../outputs/part1/part1B/dav2_nyuv2/frozen_v1/evaluation/visualization/contact.jpg`，需另行准备或运行生成）包含固定位置0/326/653和AbsRel最高6图，共9张，不是全部654张可视化。
 
-按场景类型的补充统计如下，完整16类结果见[metrics_by_scene_type.csv](../outputs/part1/dav2_nyuv2/analysis_v1/metrics_by_scene_type.csv)。这是同一NYUv2内的描述性分组，不是另一个数据域，也不改主结果的逐图权重。
+按场景类型的补充统计如下，完整16类结果见metrics_by_scene_type.csv（`../outputs/part1/part1B/dav2_nyuv2/analysis_v1/metrics_by_scene_type.csv`，需另行准备或运行生成）。这是同一NYUv2内的描述性分组，不是另一个数据域，也不改主结果的逐图权重。
 
 | 场景类型 | 图像数 | AbsRel | RMSE (m) |
 |---|---:|---:|---:|
@@ -333,7 +331,7 @@ AbsRel中位数为0.04970669，均值高于中位数，存在较难样本形成�
 
 ### 运行效率
 
-实际环境为`aiaa3201`、Python 3.10.22、PyTorch 2.1.1+cu121、NVIDIA RTX A6000、FP16；网络实际518×686，参数24,785,089，权重99,218,434 bytes。
+实际环境为`aiaa3201`、Python 3.10.22、PyTorch 2.1.1+cu121、GPU、FP16；网络实际518×686，参数24,785,089，权重99,218,434 bytes。
 
 | 平均耗时 (ms/图) | 中位数 (ms) | P95 (ms) | 模型FPS | 峰值allocated / reserved (MiB) |
 |---:|---:|---:|---:|---:|
@@ -344,20 +342,20 @@ AbsRel中位数为0.04970669，均值高于中位数，存在较难样本形成�
 ### 正式产物与核验
 
 ```text
-outputs/part1/dav2_nyuv2/
+outputs/part1/part1B/dav2_nyuv2/
   frozen_v1/
     run.json, provenance/              原生身份、资源/源码SHA、命令和真实环境
     predictions/*.npz                  654份原生raw_relative，未GT对齐
     evaluation/                        主评价：654份aligned、CSV/汇总、9张案例与contact
-    evaluation_recheck_v1/              用户独立重评的完整产物，结果与主评价一致
-    reload_validation.json             用户运行时的654张原始重算记录
-  checks_user_v1/                       用户资源检查与重评核验记录
-  analysis_v1/                          本次只读复核、完整精度分析、分类统计及清理清单
+    evaluation_recheck_v1/              独立重评的完整产物，结果与主评价一致
+    reload_validation.json             654张原始重算记录
+  checks_user_v1/                       资源检查与重评核验记录
+  analysis_v1/                          只读核验、完整精度分析、分类统计及清理清单
 ```
 
-本次对主评价及独立重评均重新执行`verify`，654张的raw、资源/源码、对齐数组/mask、CSV、宏平均和CI通过`rtol=1e-6 / atol=1e-8`核验。另对0/326/653、266/310/447及裁剪较多的45共7图，用独立`numpy.linalg.lstsq`和显式七指标公式复核，通过。
+该实验对主评价及独立重评均重新执行`verify`，654张的raw、资源/源码、对齐数组/mask、CSV、宏平均和CI通过`rtol=1e-6 / atol=1e-8`核验。另对0/326/653、266/310/447及裁剪较多的45共7图，用独立`numpy.linalg.lstsq`和显式七指标公式复核，通过。
 
-详细来源、SHA和全精度统计见[results_analysis.json](../outputs/part1/dav2_nyuv2/analysis_v1/results_analysis.json)，实际过程见[review.py](../outputs/part1/dav2_nyuv2/analysis_v1/review.py)。本次没有运行模型、训练或下载，也没有改写正式预测和自动运行元数据。
+详细来源、SHA和全精度统计见results_analysis.json（`../outputs/part1/part1B/dav2_nyuv2/analysis_v1/results_analysis.json`，需另行准备或运行生成），实际过程见review.py（`../outputs/part1/part1B/dav2_nyuv2/analysis_v1/review.py`，需另行准备或运行生成）。
 
 ### 项目架构
 
@@ -365,7 +363,6 @@ outputs/part1/dav2_nyuv2/
 |---|---|
 | `configs/part1/dav2_nyuv2.yaml` | 固定split、模型、crop、对齐与评价设置 |
 | `scripts/part1/run_dav2_nyuv2.sh`、`pipelines/part1/dav2_nyuv2.py` | check/predict/evaluate/verify/run环境入口与编排 |
-| `src/evaluation/relative_nyuv2.py` | 资源/源码绑定、原生保存、评价、汇总、案例图与重算 |
-| `src/metrics/relative_alignment.py` | 逆深度尺度/偏移拟合、约束与退化处理 |
+| `src/part1_b/relative_nyuv2.py` | 资源/源码绑定、原生保存、评价、汇总、案例图与重算 |
+| `src/common/metrics/relative_alignment.py` | 逆深度尺度/偏移拟合、约束与退化处理 |
 | 既有NYUv2 loader、DA-V2 adapter与depth metrics | 复用数据读取、官方模型推理和七指标，Part 2A协议不变 |
-

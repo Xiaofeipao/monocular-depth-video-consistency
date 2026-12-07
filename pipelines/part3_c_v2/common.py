@@ -2,18 +2,21 @@
 from datetime import datetime, timezone
 from dataclasses import asdict
 import hashlib
+import os
+import platform
 from pathlib import Path
 import shutil
 import sys
 import numpy as np
 import yaml
-from pipelines.part3 import common as c
-from pipelines.part3_studies import common as study
+import cv2
+from src.common.provenance import refinement_protocol as c
+from src.common.provenance import refinement_comparison as study
 from src.part3_c_v2.refine import Parameters
 
 ROOT = c.ROOT
-METHODS = ['RAW', 'C', 'Gaussian_log', 'RGB_guided_log',
-           'C_v2', 'C_v2_no_sharpen', 'C_v2_no_RGB_support']
+METHODS = ['RAW', 'Gaussian_log', 'RGB_guided_log',
+           'C_v2', 'C_v2_no_sharpen', 'C_v2_no_RGB']
 
 
 def equivalent(actual, expected, path='summary'):
@@ -38,19 +41,36 @@ def equivalent(actual, expected, path='summary'):
 
 def configuration(path, model):
     cfg = yaml.safe_load(Path(path).read_text())
-    if cfg['protocol'] != 'part3_c_bounded_shock_v2' or cfg['methods'] != METHODS:
+    if cfg['protocol'] != 'part3_c_local_compression_v2' or cfg['methods'] != METHODS:
         raise ValueError('Wrong v2 protocol/method coverage')
-    base, mc = c.load_config(ROOT/cfg['base_config'], model, 'c')
-    diagnostic, _, _ = study.config('c', model, ROOT/cfg['diagnostics_reference'])
+    if model not in cfg['models']:raise ValueError('Unknown metric model')
+    base=dict(models=cfg['models'])
+    mc=yaml.safe_load((ROOT/cfg['models'][model]['config']).read_text())
+    ev=mc['evaluation']
+    if (mc['dataset']['split_variable']!='testNdxs' or mc['dataset']['expected_test_images']!=654
+        or mc['model']['depth_type']!='metric' or mc['model']['alignment']!='none'
+        or ev['test_time_alignment']!='none' or ev['native_scale']!='metric'
+        or [ev['crop'][k] for k in ('top','bottom','left','right')]!=[45,471,41,601]
+        or ev['valid_depth_m']!=dict(minimum=.001,maximum=10.,bounds='exclusive')
+        or not ev['clip_prediction_to_valid_range'] or ev['aggregation']!='per_image_macro_mean'):
+        raise ValueError('Frozen RGB-only native metric course protocol required')
+    diagnostic={k:cfg[k] for k in ('classical','texture','diagnostic_config')}
+    if cfg['classical']!=dict(gaussian=dict(radius=2,sigma=1.5),guided=dict(radius=2,epsilon=.01)):
+        raise ValueError('Classical controls must keep their fixed settings')
+    if cfg['texture']!=dict(radius=3,maximum_gt_ratio=1.02,minimum_rgb_gradient=.05,maximum_control_gradient=.01,prediction_edge_ratio=1.05):
+        raise ValueError('Texture diagnostic protocol must remain fixed')
+    settings=yaml.safe_load((ROOT/cfg['diagnostic_config']).read_text())
+    if settings['evaluation']!=dict(crop=[45,471,41,601],minimum_m=.001,maximum_m=10.,alignment='none',aggregation='per_image_macro_mean'):
+        raise ValueError('Diagnostic evaluation protocol differs')
     if not 0 < cfg['development_scene_fraction'] < 1:
         raise ValueError('Scene fraction must be strictly between zero and one')
-    if cfg['selection'] != 'equal_rank_sum_SI_width_primaryF1_texture_then_SI_then_id':
+    if cfg['selection'] != 'dual_target_then_equal_rank_SI_width_F1_texture':
         raise ValueError('Unrecognized development-only selection rule')
     ids = [row['id'] for row in cfg['candidates']]
     if not ids or len(ids) != len(set(ids)) or 'RAW' in ids:
         raise ValueError('Distinct non-RAW candidate identities required')
     for row in cfg['candidates']:
-        if set(row) != {'id', 'denoise_blend', 'iterations'}:
+        if set(row) != {'id', 'gain', 'max_log_change'}:
             raise ValueError('Unexpected candidate field')
         parameters(cfg, row['id'])
     if cfg['bootstrap_resamples'] < 1:
@@ -60,7 +80,7 @@ def configuration(path, model):
 
 def parameters(cfg, identity):
     row = next(r for r in cfg['candidates'] if r['id'] == identity)
-    return Parameters(**cfg['fixed'], **{k: row[k] for k in ('denoise_blend', 'iterations')})
+    return Parameters(**cfg['fixed'], **{k: row[k] for k in ('gain', 'max_log_change')})
 
 
 def partition(samples, cfg):
@@ -80,7 +100,7 @@ def partition(samples, cfg):
 
 
 def sources():
-    result = study.sources()
+    result={name:digest for name,digest in study.sources().items() if not name.startswith(('src/part3_c/','pipelines/part3_c/','scripts/part3_c/','configs/part3_c/'))}
     for directory in ('src/part3_c_v2', 'pipelines/part3_c_v2',
                       'scripts/part3_c_v2', 'configs/part3_c_v2'):
         for p in sorted((ROOT/directory).rglob('*')):
@@ -100,8 +120,13 @@ def begin(output, kind, cfg, model, inputs, parents=(), **extra):
                   created_at_utc=datetime.now(timezone.utc).isoformat(), command=sys.argv,
                   environment=c.environment(), backend='cpu_float64_to_float32',
                   depth_type='metric', unit='meter', alignment='none',
-                  native_metric=False, postprocess='RGB-supported bounded log-depth shock',
+                  native_metric=False, postprocess='RAW-based two-plateau compression and RGB localization',
                   formal_training_run=False, test_results_previously_inspected=True, **extra)
+    cpu = platform.processor()
+    if Path('/proc/cpuinfo').exists():
+        cpu = next((line.split(':', 1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines()
+                    if line.startswith('model name')), cpu)
+    record['cpu'] = dict(model=cpu, logical_cpus=os.cpu_count(), opencv_threads=cv2.getNumThreads())
     for name in record['source_sha256']:
         dest = output/'provenance/source'/name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -125,8 +150,8 @@ def seal(output, record, full):
 
 
 def checked(output, kind=None, full=True):
-    output = Path(output).resolve()
-    record = c.read_json(output/'run_metadata.json')
+    output=Path(output).resolve()
+    record=c.read_json(output/'run_metadata.json')
     if not record['kind'].startswith('c_v2_'):
         return study.checked(output, kind, full=full)
     status = c.read_json(output/'status.json')
@@ -137,8 +162,16 @@ def checked(output, kind=None, full=True):
         raise ValueError('Wrong C v2 parent kind')
     if full and not record['formal_complete']:
         raise ValueError('Subset cannot supply formal C v2 parameters')
-    if record['source_sha256'] != sources():
-        raise ValueError('C v2 scientific source changed')
+    current = sources()
+    if record['source_sha256'] == current:
+        c.validate_sources(output, record, current)
+    else:
+        from src.common.provenance import c_revision
+        registered = c_revision.settings().get('analysis_source_reorganizations', [])
+        if not any(record['source_sha256'] == item['original'] and current == item['current']
+                   for item in registered):
+            raise ValueError('C v2 scientific sources changed; use a new run')
+        c_revision.validate_sources(record['source_sha256'], output/'provenance/source')
     actual = {str(p.relative_to(output)) for p in output.rglob('*') if p.is_file()}
     if actual != set(record['artifacts']) | {'status.json', 'run_metadata.json'}:
         raise ValueError('Unexpected/missing C v2 artifact')
@@ -185,7 +218,13 @@ def rank_candidates(rows, profiles, identities):
             row[field+'_rank'] = values.index(row[field])+1 if row[field] is not None else len(identities)+1
     for row in table:
         row['rank_sum'] = sum(value for key, value in row.items() if key.endswith('_rank'))
-    table.sort(key=lambda r: (r['rank_sum'], -r['si_boundary_f1'], r['candidate']))
+    raw_si = study.describe([r for r in rows if r['method'] == 'RAW'], 'si_boundary_f1')['mean']
+    raw_width = study.describe([r for r in common['rows'] if r['method'] == 'RAW'], 'width_10_90_px')['mean']
+    for row in table:
+        row['dual_target'] = bool(row['si_boundary_f1'] > raw_si and row['width_10_90_px'] < raw_width)
+    table.sort(key=lambda r: (not r['dual_target'], r['rank_sum'], -r['si_boundary_f1'], r['candidate']))
     return dict(selected=table[0]['candidate'], ranking=table,
+                any_dual_target_candidate=any(r['dual_target'] for r in table),
+                raw_reference=dict(si_boundary_f1=raw_si, width_10_90_px=raw_width),
                 common_profiles=common['profiles'], common_images=common['images'],
-                policy='Four equal dense ranks; ties use SI then candidate id; never fallback to RAW')
+                policy='Prioritize SI>RAW and width<RAW, then four equal dense ranks, SI, id; actual method retained even if no dual-target candidate')

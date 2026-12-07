@@ -7,64 +7,84 @@ import json
 import cv2
 import numpy as np
 import pytest
-from src.part3_c_v2.refine import Parameters, refine, denoise
+from src.part3_c_v2.refine import Parameters, refine
 from pipelines.part3_c_v2 import common as v, direction_c as pipeline
-from pipelines.part3 import common as c
-from pipelines.part3_studies import common as study
-from src.analysis.scale_boundary import profile_shape
+from src.common.provenance import refinement_protocol as c
+from src.common.provenance import refinement_comparison as study
+from src.common.metrics.scale_boundary import profile_shape
 
 
-def test_constant_depth_cannot_copy_texture_and_scale_equivariance():
+def test_constant_depth_and_texture_cannot_create_a_depth_step():
     rng = np.random.default_rng(9)
-    image = rng.integers(0, 256, (35, 57, 3), dtype=np.uint8)
-    z = np.full(image.shape[:2], 2., np.float32)
-    for method in ('C_v2', 'C_v2_no_sharpen', 'C_v2_no_RGB_support'):
-        out = refine(z, image, method=method)
-        np.testing.assert_allclose(out, z, atol=1e-6)
-    depth = rng.uniform(1, 4, z.shape).astype(np.float32)
-    a = refine(depth, image)
-    b = refine(3*depth, image)
-    np.testing.assert_allclose(b, 3*a, rtol=2e-5, atol=2e-6)
+    rgb = rng.integers(0, 256, (43, 59, 3), dtype=np.uint8)
+    z = np.full(rgb.shape[:2], 2., np.float32)
+    for method in ('C_v2', 'C_v2_no_sharpen', 'C_v2_no_RGB'):
+        out, maps = refine(z, rgb, method=method, return_diagnostics=True)
+        np.testing.assert_array_equal(out, z)
+        assert not maps['gate'].any()
 
 
-def test_actual_blurred_step_narrows_without_overshoot_or_shift():
-    gt = np.full((81, 121), 2., np.float32); gt[:, 61:] = 4.
-    rgb = np.zeros((*gt.shape, 3), np.uint8); rgb[:, 61:] = 255
-    z = np.exp(cv2.GaussianBlur(np.log(gt), (15, 15), 2))
-    p = Parameters(denoise_blend=.5, iterations=5)
-    output, diagnostics = refine(z, rgb, p, return_diagnostics=True)
-    a = profile_shape(z[40], 10, 1.05)
-    b = profile_shape(output[40], 10, 1.05)
-    assert a['status'] == b['status'] == 'measurable'
-    assert b['width_10_90_px'] < a['width_10_90_px']
-    assert abs(b['midpoint_index']-a['midpoint_index']) < .4
-    assert output.min() >= z.min()-1e-6 and output.max() <= z.max()+1e-6
-    assert abs(diagnostics['log_change']).max() <= p.max_log_change+1e-6
-    assert diagnostics['gate'].max() > 0
-    absent = np.full_like(rgb, 127)
-    full = refine(z, absent, p)
-    no_shock = refine(z, absent, p, method='C_v2_no_sharpen')
-    np.testing.assert_array_equal(full, no_shock)
+def test_blurred_step_narrows_including_without_rgb_and_respects_raw_bounds():
+    gt = np.full((81, 121), 2., np.float32);gt[:, 61:] = 4.
+    rgb = np.zeros((*gt.shape, 3), np.uint8);rgb[:, 61:] = 255
+    z = np.exp(cv2.GaussianBlur(np.log(gt), (15, 15), 2)).astype(np.float32)
+    baseline = profile_shape(z[40], 10, 1.05)
+    for method in ('C_v2', 'C_v2_no_RGB'):
+        out, maps = refine(z, rgb, return_diagnostics=True, method=method)
+        shape = profile_shape(out[40], 10, 1.05)
+        assert shape['width_10_90_px'] < baseline['width_10_90_px']-.5
+        assert abs(shape['midpoint_index']-baseline['midpoint_index']) < .4
+        assert out.min() >= z.min()-1e-6 and out.max() <= z.max()+1e-6
+        assert abs(maps['log_change']).max() <= .04+1e-6
+        no_sharpen = refine(z, rgb, method='C_v2_no_sharpen')
+        assert shape['width_10_90_px'] < profile_shape(no_sharpen[40], 10, 1.05)['width_10_90_px']
+    # RGB is auxiliary location evidence, not a mandatory hard gate.
+    flat_rgb = np.full_like(rgb, 127)
+    out = refine(z, flat_rgb)
+    assert profile_shape(out[40], 10, 1.05)['width_10_90_px'] < baseline['width_10_90_px']
 
 
-def test_log_affine_ramp_is_not_mistaken_for_a_sharp_step():
-    x = np.linspace(0, .5, 101)
-    z = np.tile(np.exp(x), (61, 1)).astype(np.float32)
-    rgb = np.zeros((*z.shape, 3), np.uint8);rgb[:, 51:] = 255
-    # Isolate the shock operator from the denoising stage.
-    p = Parameters(denoise_blend=0, iterations=5)
-    out = refine(z, rgb, p, smoothed=z)
-    np.testing.assert_allclose(out[10:-10, 10:-10], z[10:-10, 10:-10], rtol=2e-6)
+def test_weak_depth_step_is_not_excluded_by_the_old_ten_percent_support():
+    z = np.full((71, 111), 2., np.float32);z[:, 56:] = 2.16
+    z = np.exp(cv2.GaussianBlur(np.log(z), (15, 15), 2)).astype(np.float32)
+    rgb = np.zeros((*z.shape, 3), np.uint8);rgb[:, 56:] = 255
+    out, maps = refine(z, rgb, return_diagnostics=True)
+    assert maps['gate'].max() > .1
+    assert profile_shape(out[35], 10, 1.02)['width_10_90_px'] < profile_shape(z[35], 10, 1.02)['width_10_90_px']
 
 
-def test_invalid_inputs_and_iteration_parameters_rejected():
-    z = np.ones((8, 9), np.float32);rgb = np.zeros((8, 9, 3), np.uint8)
-    for value in (np.nan, np.inf, 0., -1.):
-        bad = z.copy();bad[1, 1] = value
+def test_ramp_and_sharp_step_are_preserved_and_geometry_is_scale_equivariant():
+    ramp = np.tile(np.exp(np.linspace(0, .7, 121)), (81, 1)).astype(np.float32)
+    rgb = np.zeros((*ramp.shape, 3), np.uint8);rgb[:, 61:] = 255
+    out, maps = refine(ramp, rgb, return_diagnostics=True)
+    np.testing.assert_allclose(out[14:-14, 14:-14], ramp[14:-14, 14:-14], rtol=2e-6)
+    assert maps['gate'][14:-14, 14:-14].max() < 1e-5
+    z = np.ones_like(ramp)*2;z[:, 61:] = 4
+    np.testing.assert_array_equal(refine(z, rgb), z)
+    z = np.exp(cv2.GaussianBlur(np.log(z), (15, 15), 2)).astype(np.float32)
+    np.testing.assert_allclose(refine(3*z, rgb), 3*refine(z, rgb), rtol=3e-5, atol=2e-6)
+
+
+def test_rgb_alignment_is_bounded_and_non_rgb_ablation_really_removes_it():
+    z = np.full((81, 121), 2., np.float32);z[:, 63:] = 4
+    z = np.exp(cv2.GaussianBlur(np.log(z), (15, 15), 2)).astype(np.float32)
+    rgb = np.zeros((*z.shape, 3), np.uint8);rgb[:, 61:] = 255
+    _, full = refine(z, rgb, return_diagnostics=True)
+    _, absent = refine(z, rgb, method='C_v2_no_RGB', return_diagnostics=True)
+    assert abs(full['rgb_shift_px']).max() <= .35+1e-6
+    assert abs(full['rgb_shift_px']).max() > .01
+    assert not absent['rgb_shift_px'].any()
+
+
+def test_invalid_inputs_and_parameters_are_rejected():
+    z = np.ones((31, 41), np.float32);rgb = np.zeros((*z.shape, 3), np.uint8)
+    for value in (0., -1., np.nan, np.inf):
+        bad = z.copy();bad[0, 0] = value
         with pytest.raises(ValueError):refine(bad, rgb)
-    with pytest.raises(ValueError):Parameters(iterations=1.5)
-    with pytest.raises(ValueError):Parameters(step=2)
+    for args in [dict(gain=1), dict(max_log_change=0), dict(support_radius=2.5), dict(rgb_alignment_weight=2)]:
+        with pytest.raises(ValueError):Parameters(**args)
     with pytest.raises(ValueError):refine(z, rgb.astype(float))
+    with pytest.raises(ValueError):refine(z, rgb, method='RAW')
 
 
 def test_scene_partition_is_shared_and_disjoint_not_random_images():
@@ -100,14 +120,10 @@ def test_summary_comparison_allows_small_float_changes_but_not_wrong_method():
     with pytest.raises(ValueError):v.equivalent(dict(status=True), dict(status=1))
 
 
-def test_old_B_and_C_source_fingerprints_unchanged():
-    for name in ('direction_b/depth_pro/development_v1', 'direction_c/depth_pro/evaluation_v1'):
-        path = c.ROOT/'outputs/part3'/name/'run_metadata.json'
-        if path.exists():assert c.read_json(path)['source_sha256'] == c.sources()
-    path = c.ROOT/'outputs/part3/direction_c/depth_pro/diagnostics_v1/run_metadata.json'
-    if path.exists():assert c.read_json(path)['source_sha256'] == study.sources()
-    assert not any('part3_c_v2' in name for name in study.sources())
+def test_sources_do_not_require_the_removed_algorithm():
+    assert not any('part3_c_v3' in name for name in v.sources())
     assert any('part3_c_v2' in name for name in v.sources())
+    assert 'v2_root' not in v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')[0]
 
 
 def test_provenance_no_overwrite_subset_rejected_and_tampering_detected(tmp_path):
@@ -183,34 +199,18 @@ def test_full_synthetic_development_freeze_evaluation_replay(mini, tmp_path, mon
     assert pipeline.verify(dev, cfg, base, mc, diagnostic, 'depth_pro')['passed']
     frozen = tmp_path/'frozen';pipeline.freeze(frozen, dev, cfg, 'depth_pro')
     assert c.read_json(frozen/'frozen_parameters.json')['test_images_used_for_selection'] == 0
-    ref = tmp_path/'ref';classics = tmp_path/'classics'
-    base['output_root'] = str(tmp_path/'old_output')
-    target_classics = Path(base['output_root'])/'depth_pro'/diagnostic['output_name']
-    target_classics.mkdir(parents=True)
-    oldrows = []
-    for i in range(2):
-        sample = Dataset().get_test_sample(i);key = c.stem(sample)
-        for method in ('RAW', 'C', 'Gaussian_log', 'RGB_guided_log'):
-            z = raw if method == 'RAW' else denoise(raw, rgb) if method == 'C' else pipeline.classical(method, raw, rgb, diagnostic['classical'])
-            folder = ref if method == 'C' else target_classics
-            path = folder/'predictions'/method/(key+'.npz');path.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(path, depth_m=z)
-            oldrows.append(dict(sample_id=key, method=method, source_prediction_sha256=c.sha(source/'predictions'/(key+'.npz')),
-                postprocess_seconds=0., postprocess_backend='synthetic_cpu', peak_gpu_memory_bytes='', **c.score(z, sample.depth_m)))
-    c.write_csv(target_classics/'per_image.csv', oldrows)
+    assert pipeline.verify(frozen, cfg, base, mc, diagnostic, 'depth_pro')['passed']
     monkeypatch.setattr(c, 'baseline_files', lambda *a: (source, {}, {}))
-    monkeypatch.setattr(pipeline.original, 'reference', lambda *a: (ref, {}))
-    real_checked = study.checked
-    monkeypatch.setattr(study, 'checked', lambda path,*a,**kw: dict(model='depth_pro', config=diagnostic) if Path(path) == target_classics else real_checked(path,*a,**kw))
-    real_v_checked = v.checked
-    monkeypatch.setattr(v, 'checked', lambda path,*a,**kw: {} if Path(path) in (ref, target_classics) else real_v_checked(path,*a,**kw))
+    assert not (tmp_path/'v1_results').exists()
     out = tmp_path/'evaluation'
     pipeline.evaluate(out, frozen, cfg, base, mc, diagnostic, 'depth_pro', 2)
     assert pipeline.verify(out, cfg, base, mc, diagnostic, 'depth_pro')['passed']
-    assert len(c.read_csv(out/'per_image.csv')) == 14
+    assert len(c.read_csv(out/'per_image.csv')) == 12
     assert not c.read_json(out/'run_metadata.json')['formal_complete']
-    for method in ('C_v2', 'C_v2_no_sharpen', 'C_v2_no_RGB_support'):
+    for method in ('Gaussian_log','RGB_guided_log','C_v2','C_v2_no_sharpen','C_v2_no_RGB'):
         assert len(list((out/'predictions'/method).glob('*.npz'))) == 2
+    assert set(r['method'] for r in c.read_csv(out/'per_image.csv'))==set(v.METHODS)
+    assert 'C' not in v.METHODS
     # Re-sealing a forged array does not bypass numerical replay.
     path = out/'predictions/C_v2/test_0000_mat_0001.npz'
     np.savez_compressed(path, depth_m=np.full((61, 101), 5., np.float32))
@@ -219,3 +219,45 @@ def test_full_synthetic_development_freeze_evaluation_replay(mini, tmp_path, mon
     c.write_json(out/'run_metadata.json', record)
     c.write_json(out/'status.json', dict(status='subset_complete', metadata_sha256=c.sha(out/'run_metadata.json')))
     with pytest.raises(AssertionError):pipeline.verify(out, cfg, base, mc, diagnostic, 'depth_pro')
+    # Re-sealing a changed parameter cannot bypass the tune-selection binding.
+    path = frozen/'frozen_parameters.json'
+    chosen = c.read_json(path);chosen['parameters']['gain'] = 2.7;c.write_json(path, chosen)
+    record = c.read_json(frozen/'run_metadata.json');record['artifacts']['frozen_parameters.json'] = c.sha(path)
+    c.write_json(frozen/'run_metadata.json', record)
+    c.write_json(frozen/'status.json', dict(status='complete', metadata_sha256=c.sha(frozen/'run_metadata.json')))
+    with pytest.raises(ValueError, match='Frozen parameters'):
+        pipeline.verify(frozen, cfg, base, mc, diagnostic, 'depth_pro')
+
+
+def test_dual_target_priority_is_declared_and_does_not_hide_failed_candidates():
+    rows=[];profiles=[]
+    for method, si, width, f1, texture in [('RAW',.4,4.,.5,.01),('a',.5,3.,.3,.1),('b',.6,5.,.9,.001)]:
+        rows.append(dict(sample_id='one',method=method,si_boundary_f1=si,primary_f1=f1,texture_spurious_fraction=texture))
+        profiles.append(dict(sample_id='one',profile_id=0,method=method,scene='s',status='measurable',width_10_90_px=width))
+    result=v.rank_candidates(rows,profiles,['a','b'])
+    assert result['selected']=='a' and result['any_dual_target_candidate']
+    assert {r['candidate'] for r in result['ranking']}=={'a','b'}
+
+
+def test_configuration_and_source_graph_have_no_v1_task_dependency():
+    cfg,base,mc,diagnostic=v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml','depth_pro')
+    assert 'base_config' not in cfg and 'diagnostics_reference' not in cfg
+    assert 'C' not in cfg['methods'] and len(cfg['methods'])==6
+    assert not any(name.startswith(('src/part3_c/','pipelines/part3_c/','configs/part3_c/','scripts/part3_c/')) for name in v.sources())
+    for folder in ['src/part3_c_v2','pipelines/part3_c_v2']:
+        for path in (c.ROOT/folder).glob('*.py'):
+            text=path.read_text()
+            assert 'from src.part3_c.' not in text and 'from pipelines.part3_c ' not in text
+            assert "'outputs/part3/direction_c/'" not in text
+
+
+def test_unregistered_source_change_is_not_accepted_as_analysis_reorganization(tmp_path, monkeypatch):
+    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')
+    output=tmp_path/'source_guard'
+    record=v.begin(output,'c_v2_prepared',cfg,'depth_pro',{})
+    v.seal(output,record,True)
+    changed=dict(v.sources())
+    changed['src/part3_c_v2/unregistered.py']='0'*64
+    monkeypatch.setattr(v,'sources',lambda:changed)
+    with pytest.raises(ValueError,match='scientific sources changed'):
+        v.checked(output)

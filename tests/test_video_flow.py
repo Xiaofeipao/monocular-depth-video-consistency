@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch
 
-from src.video.flow import FlowEstimator
+from src.common.video.flow import FlowEstimator
 
 
 def test_explicit_cpu_farneback_identical_frames_are_zero():

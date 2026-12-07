@@ -1,1 +1,1 @@
-"""Direction C v2：受控去噪与RGB支持的边界收窄；v1保持只读。"""
+"""Direction C v2：从RAW出发的局部过渡压缩与RGB定位。"""

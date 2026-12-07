@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.stereo.matching import (
+from src.part1_a.matching import (
     decode_opencv_disparity,
     left_right_consistency_mask,
     round_num_disparities,

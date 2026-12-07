@@ -6,8 +6,8 @@ import cv2
 import numpy as np
 import pytest
 
-from src.video.evaluation import _sha, verify_evaluation
-from src.video.report import colorize_relative, generate_report
+from src.common.video.evaluation import _sha, verify_evaluation
+from src.common.video.report import colorize_relative, generate_report
 from test_video_evaluation import grid, make_case, read_json, run_case, write_json
 
 

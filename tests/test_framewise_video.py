@@ -8,9 +8,9 @@ import cv2
 import numpy as np
 import pytest
 
-from src.video.common import read_json, sha256_file, write_json
-from src.video import framewise, runner
-from src.video.framewise_roi import derive_background_roi
+from src.common.video.common import read_json, sha256_file, write_json
+from src.common.video import framewise, runner
+from src.common.video.framewise_roi import derive_background_roi
 
 
 ROOT = Path(__file__).resolve().parents[1]

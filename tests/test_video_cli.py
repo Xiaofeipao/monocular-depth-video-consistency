@@ -8,8 +8,8 @@ import sys
 import pytest
 
 from pipelines.video import cli
-from src.video.common import read_json, sha256_file, write_json
-from src.video.runner import load_config
+from src.common.video.common import read_json, sha256_file, write_json
+from src.common.video.runner import load_config
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -53,7 +53,7 @@ def test_shell_entry_changes_to_project_root_and_selects_the_project_conda_env(t
 
 @pytest.mark.parametrize("kind,extra", [("self_recorded", []), ("public", []), ("mandatory", ["--split", "test"])])
 def test_custom_input_requires_real_provenance_before_any_decoder_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str, extra: list[str]) -> None:
-    from src.video import frames
+    from src.common.video import frames
     called = []
     monkeypatch.setattr(frames, "prepare_frames", lambda *args, **kwargs: called.append((args, kwargs)))
     with pytest.raises(ValueError):
@@ -63,7 +63,7 @@ def test_custom_input_requires_real_provenance_before_any_decoder_call(tmp_path:
 
 
 def test_self_recorded_session_is_passed_to_the_real_preparation_contract(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.video import frames
+    from src.common.video import frames
     captured = []
 
     def prepare(source, output, **kwargs):
@@ -84,7 +84,7 @@ def test_self_recorded_session_is_passed_to_the_real_preparation_contract(tmp_pa
 
 
 def test_public_provenance_json_can_supply_the_source_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.video import frames
+    from src.common.video import frames
     provenance = tmp_path / "provenance.json"
     write_json(provenance, {"source_url": "https://example.test/clip.mp4", "license": "fixture"})
     captured = []
@@ -122,7 +122,7 @@ def test_invalid_runtime_overrides_are_rejected_before_freezing_or_model_checks(
 
 @pytest.mark.parametrize("mismatched", ["dav2", "vda", "flow"])
 def test_evaluation_refuses_a_different_protocol_before_loading_models_or_scoring(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mismatched: str) -> None:
-    from src.video import evaluation
+    from src.common.video import evaluation
     protocol_path = tmp_path / "protocol.json"
     write_json(protocol_path, {"fixture": "frozen protocol"})
     digest = sha256_file(protocol_path)

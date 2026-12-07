@@ -1,0 +1,58 @@
+"""只读诊断的配对、权重、失败归类及来源保护。"""
+import hashlib
+import json
+from pathlib import Path
+import pandas as pd
+import pytest
+from pipelines import analyze_bc as a
+
+
+def test_pairing_rejects_missing_and_duplicate():
+    rows=pd.DataFrame([dict(sample_id='a',method='RAW',scene='s'),dict(sample_id='a',method='C',scene='s')])
+    a.paired(rows,['RAW','C'],1)
+    with pytest.raises(ValueError):a.paired(rows.iloc[:1],['RAW','C'],1)
+    with pytest.raises(ValueError):a.paired(pd.concat([rows,rows]),['RAW','C'])
+
+
+def test_common_width_is_image_weighted_and_rejects_lost_profiles():
+    rows=[]
+    for key,number,width in [('a',0,2),('a',1,4),('b',0,9),('c',0,100)]:
+        for method in ['RAW','candidate']:
+            rows.append(dict(sample_id=key,profile_id=number,method=method,
+                             status='ambiguous_crossings' if key=='c' and method=='candidate' else 'measurable',width_10_90_px=width))
+    values,n=a.common_width(pd.DataFrame(rows),['RAW','candidate'])
+    assert n==3 and values=={'RAW':6.,'candidate':6.}
+
+
+def test_transitions_association_is_exhaustive_not_just_ambiguous():
+    rows=[]
+    for key,full,no_rgb,no_sh in [('a','ambiguous_crossings','ambiguous_crossings','measurable'),
+                                ('b','weak_contrast','measurable','measurable'),
+                                ('c','measurable','measurable','measurable')]:
+        for m,s in zip(a.METHODS,['measurable',full,no_sh,no_rgb]):
+            rows.append(dict(sample_id=key,profile_id=0,method=m,status=s))
+    counts,lost=a.transitions(pd.DataFrame(rows))
+    assert counts['count'].sum()==3
+    assert dict(zip(lost.sample_id,lost.association))=={'a':'only_no_sharpen_measurable','b':'both_ablations_measurable'}
+    with pytest.raises(ValueError):a.transitions(pd.DataFrame(rows[:-1]))
+
+
+def test_improvement_sign_and_zero_tolerance():
+    assert a.change_counts([-.1,.2,0,1e-14])==dict(improved=1,worsened=1,unchanged=2)
+
+
+def test_verification_rejects_artifact_input_and_identity(tmp_path,monkeypatch):
+    monkeypatch.setattr(a,'ROOT',tmp_path)
+    source=tmp_path/'source.py';source.write_text('original')
+    inp=tmp_path/'input.csv';inp.write_text('original input')
+    run=tmp_path/'run';run.mkdir();artifact=run/'summary.json';artifact.write_text('{}')
+    snapshot=run/'provenance/source/source.py';snapshot.parent.mkdir(parents=True);snapshot.write_bytes(source.read_bytes())
+    record=dict(task='b',model='depth_pro',input_sha256={'input.csv':a.sha(inp)},
+                source_sha256={'source.py':a.sha(source)},artifacts={'summary.json':a.sha(artifact),'provenance/source/source.py':a.sha(snapshot)})
+    a.dump(run/'run_metadata.json',record);a.dump(run/'status.json',dict(status='complete',metadata_sha256=a.sha(run/'run_metadata.json')))
+    assert a.verify_run(run,'b','depth_pro')['passed']
+    with pytest.raises(ValueError,match='identity'):a.verify_run(run,'b','unidepth_v2')
+    artifact.write_text('{"wrong":true}')
+    with pytest.raises(ValueError,match='artifact differs'):a.verify_run(run,'b','depth_pro')
+    artifact.write_text('{}');inp.write_text('changed')
+    with pytest.raises(ValueError,match='input differs'):a.verify_run(run,'b','depth_pro')

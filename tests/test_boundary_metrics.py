@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.metrics.boundary import (
+from src.common.metrics.boundary import (
     binary_boundary_f1,
     compute_depth_pro_si_boundary_f1,
     compute_depth_boundary_metrics,

@@ -1,12 +1,12 @@
 # Step 1 / Part 1A：Middlebury 经典双目
 
-## 基本信息与状态
+## 基本信息
 
 本步在 Middlebury Stereo v3 的15组 quarter-resolution 训练图像上运行 OpenCV BM 和 SGBM，展示视差与无效区域，使用每个场景自己的标定将视差转换为米制深度，并评价视差精度和有效预测比例。左右一致性作为附加诊断保留。经典双目与 Part 2A 的 NYUv2 米制模型比较分开报告。
 
 当前分为两部分：**BM/SGBM两组fixed基线**在全部15场景报告课程指标；**误差—有效预测比例研究**在5场景开发、冻结后评价10个独立场景，比较fixed、matched_coverage和matched_error。
 
-固定基线配置为[configs/part1/middlebury_sgbm.yaml](../configs/part1/middlebury_sgbm.yaml)，输出为`outputs/part1/middlebury/fixed_v1/`。当前30份fixed预测从既有数组原样整理，米制转换与评分已重新核验，没有重新匹配；匹配耗时沿用原记录。研究输出为`coverage_study_v1/`，完整搜索、60份预测、区域统计和原始重算均已完成。
+固定基线配置为[configs/part1/middlebury_sgbm.yaml](../configs/part1/middlebury_sgbm.yaml)，输出为`outputs/part1/part1A/middlebury/fixed_v1/`。当前30份fixed预测从既有数组原样整理，米制转换与评分已重新核验，没有重新匹配；匹配耗时沿用原记录。研究输出为`coverage_study_v1/`，完整搜索、60份预测、区域统计和原始重算均已完成。
 
 | 实验组 | 方法 | 参数来源 |
 |---|---|---|
@@ -31,7 +31,7 @@ z_m  = f_px × B_mm / (d_px + doffs_px) / 1000
 
 `f_px`、`B_mm`、`doffs_px` 均读取本场景 quarter-resolution `calib.txt`。OpenCV 原始有符号整数仅解码一次；GT PFM 本来就是像素视差，不除以16。PFM 的 scale 符号决定字节序，绝对值不再乘进视差。
 
-`src/stereo/geometry.py` 的 `middlebury_disparity_to_depth` 显式接收毫米基线，使用 float64 计算并保存 float32 米制深度；无效处保存 NaN，并保留布尔掩码。这里直接使用相机标定，不做尺度拟合，也不使用 NYUv2 的 crop 或10米裁剪。
+`src/part1_a/geometry.py` 的 `middlebury_disparity_to_depth` 显式接收毫米基线，使用 float64 计算并保存 float32 米制深度；无效处保存 NaN，并保留布尔掩码。这里直接使用相机标定，不做尺度拟合，也不使用 NYUv2 的 crop 或10米裁剪。
 
 ### 哪些像素参与评价
 
@@ -49,7 +49,7 @@ GT评价域为**所有有限且大于0的GT视差像素**，包括其中的遮�
 
 | 指标 | 计算方式 | 如何理解 |
 |---|---|---|
-| 视差 MAE ↓，单位 px | 在“GT有效且预测有效”的像素上平均 `|d_pred-d_GT|` | 输出了深度的位置有多准确 |
+| 视差 MAE ↓，单位 px | 在“GT有效且预测有效”的像素上平均 `abs(d_pred-d_GT)` | 输出了深度的位置有多准确 |
 | 有效预测比例 ↑ | GT评价域内有效预测数 ÷ GT评价域像素数 | 本来有GT的位置中，方法能够给出多少有效预测 |
 
 无效预测不虚构为0视差或无限大数值加入MAE，但仍计入比例的分母；两项必须一起看。若某场景没有有效预测，其MAE记为 `null`、比例为0，不能当作完美预测或静默删去；包含它的主MAE宏平均也记为 `null`，同时报告有定义的场景数。
@@ -61,7 +61,7 @@ GT评价域为**所有有限且大于0的GT视差像素**，包括其中的遮�
 | Bad-1 ↓ | 绝对视差误差 **>1 px** 的像素数，加无效预测数，再除以GT评价域像素数 | 计为失败 |
 | Bad-2 ↓ | 同上，阈值为 **>2 px** | 计为失败 |
 | Bad-4 ↓ | 同上，阈值为 **>4 px** | 计为失败 |
-| Depth AbsRel ↓ | 有效预测处平均 `|z_pred-z_GT|/z_GT` | 不虚构深度误差；结合有效比例解读 |
+| Depth AbsRel ↓ | 有效预测处平均 `abs(z_pred-z_GT)/z_GT` | 不虚构深度误差；结合有效比例解读 |
 | Depth RMSE ↓ (m) | 有效预测处 `sqrt(mean((z_pred-z_GT)²))` | 同上 |
 
 Bad-1/2/4使用与MAE相同的全有限正GT视差域，包含遮挡位置；阈值是严格“大于”，误差恰好等于阈值不算bad。保存值为0–1比例，展示时可乘100写为百分比。没有任何有效预测时三项Bad均为1，而MAE/深度误差为 `null`。因此Bad指标同时反映有效预测的错误与输出缺失，不能把它与仅在有效预测上统计的MAE混作同一含义。
@@ -96,17 +96,17 @@ Bad-1/2/4使用与MAE相同的全有限正GT视差域，包含遮挡位置；阈
 
 # 核验当前结果，不重新调用匹配器。
 ./scripts/part1/run_middlebury.sh --mode verify \
-  --output-dir outputs/part1/middlebury/fixed_v1
+  --output-dir outputs/part1/part1A/middlebury/fixed_v1
 ```
 
 需要重新匹配复现时，使用新空目录：
 
 ```bash
 ./scripts/part1/run_middlebury.sh \
-  --output-dir outputs/part1/middlebury/fixed_repeat_v1
+  --output-dir outputs/part1/part1A/middlebury/fixed_repeat_v1
 
 ./scripts/part1/run_middlebury.sh --mode verify \
-  --output-dir outputs/part1/middlebury/fixed_repeat_v1
+  --output-dir outputs/part1/part1A/middlebury/fixed_repeat_v1
 ```
 
 也可通过`--experiments bm_fixed`单独运行BM。入口拒绝覆盖已有输出；失败保留status与中间文件，换空目录重新运行，不手改状态。
@@ -115,7 +115,7 @@ verify检查来源和产物SHA256，从原始左右视差重算LR、最终有效
 
 ## 结果与分析
 
-正式数值以本次运行生成的 `metrics_per_scene.csv`、`metrics_summary.json` 为准。以下fixed表从`fixed_v1/metrics_summary.json`的`all`字段完整精度值格式化，原始完整精度保留在JSON中。
+正式数值以该实验运行生成的 `metrics_per_scene.csv`、`metrics_summary.json` 为准。以下fixed表从`fixed_v1/metrics_summary.json`的`all`字段完整精度值格式化，原始完整精度保留在JSON中。
 
 | 实验组 | 视差MAE ↓ (px) | 有效预测比例 ↑ | Bad-1 ↓ | Bad-2 ↓ | Bad-4 ↓ | Depth AbsRel ↓ | Depth RMSE ↓ (m) | 双向时间/场景 (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -172,9 +172,7 @@ GT和最终视差使用本场景相同色标范围；误差图显示0–4 px（�
 
 原始匹配器的无效像素之外，固定1 px的双向检验还会使最终预测进一步稀疏。例如Jadeplant SGBM fixed在完整GT域的原始输出比例约55.74%，最终有效比例约36.12%。这体现OpenCV返回结果与额外可靠性筛选的不同；第6图比第5图的白色无效区域更多是预期行为，不能把所有LR失败都当作真实遮挡。
 
-**实现判断：课程要求得到满足，算法并不因此具有完整覆盖。** 当前运行使用官方OpenCV BM/SGBM、完整15组quarter图、正确单位转换、全有限正GT域的MAE/有效比例与明确无效规则；白带计入有效比例分母和Bad失败数，没有从评价中裁掉。左右一致性是课程可选项，本项目采用它进行显式筛选，须披露对覆盖的代价。没有为了填白边复制图像边缘、插值填洞、缩小视差搜索范围或按GT挑选ROI；本次无需重跑正式搜索/匹配。
-
-本次只读审查的逐场景边界、尺寸、掩码和指标证据位于 `outputs/maintenance/part1a_boundary_review_20261102/review.json`，原始预测与运行元数据保持真实；当前六联图的展示来源另行记录。
+**实现判断：课程要求得到满足，算法并不因此具有完整覆盖。** 当前运行使用官方OpenCV BM/SGBM、完整15组quarter图、正确单位转换、全有限正GT域的MAE/有效比例与明确无效规则；白带计入有效比例分母和Bad失败数，没有从评价中裁掉。左右一致性是课程可选项，本项目采用它进行显式筛选，须披露对覆盖的代价。没有为了填白边复制图像边缘、插值填洞、缩小视差搜索范围或按GT挑选ROI；该实验无需重跑正式搜索/匹配。
 
 ### 米制与距离分析
 
@@ -198,7 +196,7 @@ MAE只评价有输出的位置，因此误差下降可能伴随更多空白。�
 
 完整记录有BM 145行、SGBM 37行：144/36套网格分别另加一行fixed参考，重复参数不删除。逐场景开发分数共910行。参数冻结文件写出后，才加载10个独立评估场景的图像和GT数值；已有独立结果不参与选择。每算法三组，共60份独立评估预测。
 
-本次冻结参数如下；其余参数、quarter标定与固定LR=1 px均沿用前述主协议。候选0为额外fixed，1起按YAML网格顺序枚举。
+该实验冻结参数如下；其余参数、quarter标定与固定LR=1 px均沿用前述主协议。候选0为额外fixed，1起按YAML网格顺序枚举。
 
 | 算法 | 选择 | 候选序号 | block | uniqueness | speckle window | texture |
 |---|---|---:|---:|---:|---:|---:|
@@ -224,9 +222,9 @@ MAE只评价有输出的位置，因此误差下降可能伴随更多空白。�
 需要从头再运行时，为run和verify指定同一个**新空目录**：
 
 ```bash
-./scripts/part1/study_middlebury_coverage.sh   --output-dir outputs/part1/middlebury/coverage_reproduce_v1
+./scripts/part1/study_middlebury_coverage.sh   --output-dir outputs/part1/part1A/middlebury/coverage_reproduce_v1
 
-./scripts/part1/study_middlebury_coverage.sh --mode verify   --output-dir outputs/part1/middlebury/coverage_reproduce_v1
+./scripts/part1/study_middlebury_coverage.sh --mode verify   --output-dir outputs/part1/part1A/middlebury/coverage_reproduce_v1
 ```
 
 输入、源代码与配置分别保存指纹和快照。verify会重放开发表及选参，从保存的原始左右视差重算LR、最终有效域、米制深度与精度，再重算五类区域表和汇总；不重新调用匹配器。失败保留状态与中间文件，不手改状态或覆盖重跑。
@@ -261,7 +259,7 @@ MAE只评价有输出的位置，因此误差下降可能伴随更多空白。�
 
 这些区域可以重叠，不能把区域误差或覆盖率相加。空GT区域不参与该区域均值，但保留支持场景数；有GT而没有有效预测时，覆盖率为0、MAE为null，不静默删去该场景的失败。
 
-下面每格为“**MAE（px） / 有效比例**”；各区域本次都有10个支持场景，完整非遮挡结果及计数见CSV。
+下面每格为“**MAE（px） / 有效比例**”；各区域该实验都有10个支持场景，完整非遮挡结果及计数见CSV。
 
 | 算法 / 选择 | 遮挡区域 | 低纹理区域 | 深度边缘区域 |
 |---|---:|---:|---:|
@@ -276,22 +274,20 @@ MAE只评价有输出的位置，因此误差下降可能伴随更多空白。�
 
 ### 开发集误差—覆盖率图
 
-[BM图](../outputs/part1/middlebury/coverage_study_v1/bm_pareto.png)与[SGBM图](../outputs/part1/middlebury/coverage_study_v1/sgbm_pareto.png)均只使用5个开发场景。横轴越右表示有效比例越高，纵轴越低表示有效预测的MAE越小；蓝线连接没有被其他候选同时超过的选择，即Pareto前沿。点落在前沿不代表它能在独立评估场景保持优势，重叠点也不表示少搜索了候选。
+BM图（`../outputs/part1/part1A/middlebury/coverage_study_v1/bm_pareto.png`，需另行准备或运行生成）与SGBM图（`../outputs/part1/part1A/middlebury/coverage_study_v1/sgbm_pareto.png`，需另行准备或运行生成）均只使用5个开发场景。横轴越右表示有效比例越高，纵轴越低表示有效预测的MAE越小；蓝线连接没有被其他候选同时超过的选择，即Pareto前沿。点落在前沿不代表它能在独立评估场景保持优势，重叠点也不表示少搜索了候选。
 
 ### 实际环境与验证范围
 
-本轮使用`aiaa3201`、Python 3.10.22、NumPy 1.24.0、OpenCV 4.11.0，Intel Core Ultra 9 285K、OpenCV单线程，GPU不适用。fixed主表时间仍使用其原运行记录，不将本轮搜索/绘图总耗时混成受控速度比较。
+该实验使用`aiaa3201`、Python 3.10.22、NumPy 1.24.0、OpenCV 4.11.0，CPU、OpenCV单线程，GPU不适用。fixed主表时间仍使用其原运行记录，不将该实验搜索/绘图总耗时混成受控速度比较。
 
 独立核验通过60份预测、1,200个精度值、300行区域统计与910行开发分数，选参重放通过。原始左右视差、LR/几何有效域、米制转换和区域分母均被检查。同协议证据的6套参数选择相同，182行开发表和300行评估表的964个数值在`rtol=1e-6, atol=1e-8`内一致；本实现沿用float64评分，不为追求逐位一致修改预测。参考副本只在本地结果生成后用于核对，保存于provenance，不进入选参。
 
 完整精度、环境与实际命令见研究目录的`run_metadata.json`，首次核验保留在`verification.json`。已有研究的源码快照、配置和全部运行记录不改写；当前verify在隔离临时目录中使用经SHA核验的原执行源码重放，仍只读当前真实数据和原预测。新run使用当前公共开发评分与固定基线配置，独立记录自己的来源。
 
-2026-11-14的研究复核另存在`outputs/maintenance/part1a_remove_tuned_20261114/coverage_recheck.json`；报告包含`historical_source_replay:true`，60份预测、1,200个精度值、300行区域表及910行开发分数均通过，不把旧执行记录改写成新实验。
-
-## 目录与完成门禁
+## 目录与验证要求
 
 ```text
-outputs/part1/middlebury/
+outputs/part1/part1A/middlebury/
 ├── fixed_v1/
 │   ├── <scene>/{bm_fixed,sgbm_fixed}/  # 原始NPZ、参数/标定、六联图与整图mask
 │   ├── metrics_per_scene.csv、metrics_summary.json

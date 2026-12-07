@@ -10,9 +10,9 @@ import pytest
 import torch
 import yaml
 
-from pipelines.part2 import run_key_analysis as analysis
-from src.models.depth_pro_adapter import DepthProAdapter
-from src.models.unidepth_v2_adapter import UniDepthV2Adapter
+from src.part2_a import key_analysis as analysis
+from src.common.models.depth_pro_adapter import DepthProAdapter
+from src.common.models.unidepth_v2_adapter import UniDepthV2Adapter
 
 
 @pytest.fixture

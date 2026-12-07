@@ -22,8 +22,8 @@ def main(argv=None):
     parser.add_argument("--device", help="显式覆盖设备，CPU工程检查需同时指定float32")
     parser.add_argument("--precision", choices=["float16", "float32"])
     args = parser.parse_args(argv)
-    from src.evaluation.relative_nyuv2 import load_config, check_resources, predict, evaluate, verify
-    from src.video.common import write_json
+    from src.part1_b.relative_nyuv2 import load_config, check_resources, predict, evaluate, verify
+    from src.common.video.common import write_json
     config = load_config(args.config)
     if args.device:
         config["runtime"]["device"] = args.device

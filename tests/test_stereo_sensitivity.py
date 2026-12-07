@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from src.stereo.io import MiddleburyCalibration, MiddleburyScene
-from src.stereo.sensitivity import analyze_prediction_error_by_distance
+from src.part1_a.io import MiddleburyCalibration, MiddleburyScene
+from src.part1_a.sensitivity import analyze_prediction_error_by_distance
 
 
 def test_empirical_sensitivity_uses_full_gt_and_discloses_invalid() -> None:

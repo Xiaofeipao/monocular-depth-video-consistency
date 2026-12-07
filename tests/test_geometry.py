@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.stereo.geometry import depth_sensitivity, disparity_to_depth
+from src.part1_a.geometry import depth_sensitivity, disparity_to_depth
 
 
 def test_disparity_to_depth_includes_middlebury_offset() -> None:
@@ -39,8 +39,8 @@ def test_first_order_error_grows_quadratically_with_depth() -> None:
 
 
 def test_middlebury_mm_offset_and_opencv_units():
-    from src.stereo.geometry import middlebury_disparity_to_depth
-    from src.stereo.matching import decode_opencv_disparity
+    from src.part1_a.geometry import middlebury_disparity_to_depth
+    from src.part1_a.matching import decode_opencv_disparity
     raw = np.array([[160, 0, -16]], dtype=np.int16)
     px, _ = decode_opencv_disparity(raw, min_disparity=0)
     depth, valid = middlebury_disparity_to_depth(px, focal_length_px=1000., baseline_mm=200., doffs_px=10.)

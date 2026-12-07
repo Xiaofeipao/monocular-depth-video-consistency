@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.stereo.metrics import compute_disparity_metrics, compute_stereo_depth_metrics
+from src.part1_a.metrics import compute_disparity_metrics, compute_stereo_depth_metrics
 
 
 def test_disparity_mae_excludes_invalid_but_fraction_keeps_denominator() -> None:

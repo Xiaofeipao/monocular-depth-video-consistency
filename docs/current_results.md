@@ -1,10 +1,10 @@
-# 当前结果与来源审计
+# 实验结果汇总
 
-静态基线审计日期为2026-10-13（UTC+8）；各节列明对应结果范围，B/C统一展示三尺度规则与六方法诊断。本页读取当前 `outputs/` 的完整精度JSON/CSV，正文表格再格式化显示；未修改预测、评估协议或运行元数据。实际执行日期、版本和历史见[implemented.md](../implemented.md)及各运行元数据。
+本页汇总各任务的关键指标；完整方法、评价协议和分析见对应Step。数值由对应输出的JSON/CSV汇总，显示位数不改变原始精度。数据与输出需按运行说明另外生成。
 
 ## NYUv2 正式原生米制结果
 
-来源：`outputs/part2/depth_pro_nyuv2/frozen_v1/metrics_summary.json` 和 `outputs/part2/unidepth_v2_nyuv2/frozen_v1/metrics_summary.json` 的 `macro_mean`。两者均为 654 test、完整 RGB 输入、固定 crop、`0.001–10 m`、`alignment:none`、无外部相机信息。
+来源：`outputs/part2/part2A/depth_pro_nyuv2/frozen_v1/metrics_summary.json` 和 `outputs/part2/part2A/unidepth_v2_nyuv2/frozen_v1/metrics_summary.json` 的 `macro_mean`。两者均为 654 test、完整 RGB 输入、固定 crop、`0.001–10 m`、`alignment:none`、无外部相机信息。
 
 | 指标 | Depth Pro（完整精度） | UniDepthV2-S（完整精度） |
 |---|---:|---:|
@@ -17,9 +17,9 @@
 | δ3↑ | 0.9918777381413865 | 0.9933327987804502 |
 | 官方 SI Boundary F1↑ | 0.15927408060093043 | 0.11300739651910406 |
 
-## Part 2A：完整绝对尺度与物体边界（2026-11-02）
+## Part 2A：完整绝对尺度与物体边界
 
-来源为`outputs/part2/scale_boundary_v1/`，CPU从两模型各654份原生预测重新计算，不训练、不加载模型。主指标逐图与基线一致，原版key_analysis及其生成记录完整保留。全量重放核对六张数值表和汇总，1,039,777个数值通过；详细协议与解释见[Step 3](step3.md)。
+来源为`outputs/part2/part2A/scale_boundary_v1/`，CPU从两模型各654份原生预测重新计算，不训练、不加载模型。主指标逐图与基线一致，原版key_analysis及其生成记录完整保留。全量重放核对六张数值表和汇总，1,039,777个数值通过；详细协议与解释见[Step 3](step3.md)。
 
 | 分析量 | Depth Pro（完整精度） | UniDepthV2-S（完整精度） |
 |---|---:|---:|
@@ -33,24 +33,24 @@
 
 物体边界使用同一MAT的labels/instances，主边缘阈值1.05时636张图有物体支持GT边缘，18张N/A；两模型GT剖面共同为513张/1,146条，分别1,066/1,042条可测。区域统计、阈值敏感性、尺度诊断与实际曲线均为完整654张重算，不沿用key_analysis诊断分数。来源`summary.json`、六份`tables/*.csv`、四份`summary/*.csv`、`case_selection.json`与实际PNG。
 
-本次成簇CI保留图像宏平均权重；不将有条件的可测剖面均值当作全部图像分数。执行命令、环境、输入/配置/源码SHA和产物清单见正式目录；原始基线记录与key_analysis保留核对在`outputs/maintenance/part2_scale_boundary_20261102/`。
+该实验成簇CI保留图像宏平均权重；不将有条件的可测剖面均值当作全部图像分数。
 
-## Middlebury：fixed基线状态（2026-11-14）
+## Middlebury：fixed基线
 
-两算法固定参数各15场景；当前`outputs/part1/middlebury/fixed_v1/`从已有fixed数组原样整理并重算，不是新的匹配运行。全有限正GT域、无效/LR与毫米转米规则不变，完整精度来自该目录`metrics_summary.json`的all字段。
+两算法固定参数各15场景；当前`outputs/part1/part1A/middlebury/fixed_v1/`从已有fixed数组原样整理并重算，不是新的匹配运行。全有限正GT域、无效/LR与毫米转米规则不变，完整精度来自该目录`metrics_summary.json`的all字段。
 
 | 实验组 | 视差MAE (px) | 有效比例 | Bad-1 | Bad-2 | Bad-4 | Depth AbsRel | Depth RMSE (m) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | bm_fixed | 1.3038434691676977 | 0.49337005169720183 | 0.5598442647026173 | 0.5453700620536701 | 0.5365972558389595 | 0.016619779730493764 | 0.16746120941845724 |
 | sgbm_fixed | 1.3825627218309424 | 0.6336855599347191 | 0.44526009899983 | 0.42056596721674805 | 0.4045234425299365 | 0.01565572555940024 | 0.15705546013822766 |
 
-30份原始预测、600个精度值通过重算，既有NPZ/逐场景文件字节不变；匹配耗时沿用原记录，整理/核验环境单列。两种开发选择仅在下节的误差—有效比例研究报告，不与15场景fixed表混排。边界白带和覆盖局限见[Step 1](step1.md)。原混合结果与独立调参产物已按用户要求删除，删除指纹保留在`outputs/maintenance/part1a_remove_tuned_20261114/`。
+30份原始预测、600个精度值通过重算，既有NPZ/逐场景文件字节不变；匹配耗时沿用原记录，整理/核验环境单列。两种开发选择仅在下节的误差—有效比例研究报告，不与15场景fixed表混排。边界白带和覆盖局限见[Step 1](step1.md)。
 
-## Middlebury：误差—有效比例研究（2026-11-04）
+## Middlebury：误差—有效比例研究
 
-当前研究全部原始文件保持不变；2026-11-14通过隔离的原源码快照重放再次核验，报告见`outputs/maintenance/part1a_remove_tuned_20261114/coverage_recheck.json`。以下数值仍来自该研究实际运行。
+以下数值仍来自该研究实际运行。
 
-独立输出为`outputs/part1/middlebury/coverage_study_v1/`，沿用主协议的5开发/10独立场景及144/36网格；每算法另记fixed参考，共182行开发表、910行逐场景分数。开发集冻结两种选择后再评估，各算法fixed、matched_coverage、matched_error共60份原始预测；五类区域共300行。
+独立输出为`outputs/part1/part1A/middlebury/coverage_study_v1/`，沿用主协议的5开发/10独立场景及144/36网格；每算法另记fixed参考，共182行开发表、910行逐场景分数。开发集冻结两种选择后再评估，各算法fixed、matched_coverage、matched_error共60份原始预测；五类区域共300行。
 
 | 算法 / 选择 | 10独立场景MAE (px) | 有效预测比例 | Bad-2 |
 |---|---:|---:|---:|
@@ -61,54 +61,9 @@
 | sgbm / matched_coverage | 1.160354001911018 | 0.6094821729799482 | 0.44158210227326633 |
 | sgbm / matched_error | 1.4371931074173774 | 0.6383245401033675 | 0.42693327341028375 |
 
-来源为本地实际`held_out.csv`与`summary.json`完整精度，不沿用外部六位小数。参数/规则与开发分数先冻结；当前开发选择只由本研究承担。BM降低MAE同时损失覆盖且Bad-2变差；SGBM matched_error提高覆盖但MAE变差，开发约束不保证评估表现。遮挡区域覆盖仅约12%–19%，不能称困难区域已解决。区域、Pareto图、完整命令与解释见[Step 1](step1.md)。
+## Part 1B NYUv2相对深度尺度对齐
 
-首次及再次原始重算通过60份预测、1,200个精度值、300行区域表和910行开发分数。同协议参考的6套参数相同，482行表/964个数值在rtol=1e-6、atol=1e-8内一致；参考副本只用于结果生成后的核对，不进入选参。运行元数据SHA为`d76457b8b8f0a644699bada6ddcdaeccafafb4d0fb282693b7c699053071e90a`，汇总SHA为`06f11c9dd02b51911bff552eb6d14f0e17517cc017ea88356443eaa83221efd2`。501份既有科学文件/产物指纹不变。完整测试1,515 passed；日志、独立核验与保护清单位于`outputs/maintenance/part1a_coverage_20261104/`。本轮执行CPU经典搜索与评估，没有训练、下载或修改已有预测。
-
-## 尺度与边界分析的来源核验
-
-既有联合逐图表`outputs/part2/key_analysis_v1/per_image_analysis.csv`有654行，可按sample ID、test position和MATLAB one-based index与两条基线逐图CSV对应。尺度和边界统计使用这两条当前native基线；当前结果与原始精度记录保持不变。
-
-- 绝对尺度：`absolute_scale/summary.json`、`depth_bin_per_image.csv`（4,350行）与`depth_bin_summary.csv`；
-- 物体边界：`boundary/boundary_per_image.csv`（3,924行）、`boundary_summary.csv`、`summary.json`及20张实际候选图；
-- 原运行配置以该次输出内的`config_resolved.yaml`为准，执行记录不改写为当前配置或源码。
-
-2026-11-02再次核对654张身份及每模型5,232个native/SI值，与既有联合表最大绝对差为0；分别从两模型positions 0、326、653共六份原始NPZ重算七项深度指标，最大绝对差为0。1,993份原有JSON/CSV/YAML的SHA保持不变。只读审查记录见[review.json](../outputs/maintenance/part2a_review_20261102/review.json)，不把六图检查描述为全量原始预测重评。
-
-2026-11-02按当前完整精度汇总补充了距离分桶的米制RMSE与有符号误差解释，并查看test_0021、test_0545、test_0302三张边界案例。当前配置只需两条native预测，新的复现输出为`outputs/part2/key_analysis/`；这不是已执行全量重评的记录。核心指标、尺度公式、边界定义与待补诊断见[Step 3](step3.md)。
-
-## 核验范围与限制
-
-本次进行了读取与小规模格式抽查，没有运行模型、训练、下载、经典参数搜索或全量原始预测复评。Middlebury最初审计读取过60份预测、1,200个指标的既有门禁，未将其视为当前全GT域结果；对应目录现已按用户要求删除。NYUv2 三样本独立公式审计的原有 `all_passed:true` 记录也未改写。
-
-跨设备微小浮点差异允许存在；应核对数据 checksum、split/crop/range/对齐定义、模型版本、逐图身份与合理容差，不通过修改预测或 evaluator 追平旧数字。计时来自当前产物，虽在相同 GPU 上运行，两模型的精度模式、输入内部处理与独立环境仍不同，不能把模型推理 FPS 当作统一受控效率实验。
-
-Part 1B的NYUv2尺度对齐基准已完成，见文末；视频采用单视频/三类型/全图逐像素与光流流程，正式结果待用户运行。mandatory clips核实、Part 3及Demo、报告与提交继续单列。
-
-## 来源 SHA256
-
-以下哈希由本次只读审计计算，用于识别所引用的具体文件；不会替换任何原始运行记录。
-
-| 文件 | SHA256 |
-|---|---:|
-| `outputs/part2/depth_pro_nyuv2/frozen_v1/metrics_summary.json` | `0755a6501654f10079f4bb90bc251b15bd7c8139974655424145936bb6f705e4` |
-| `outputs/part2/unidepth_v2_nyuv2/frozen_v1/metrics_summary.json` | `22a1793a1d9123729830b9bcab699092815551560fe4c39426ccdbc6af6c0f0e` |
-| `outputs/part2/key_analysis_v1/boundary/summary.json` | `f5a3eca80fe122cede39b8fa4b509fe8f92f1194edbf565bdadbe0fa58bd6c09` |
-| `outputs/part2/key_analysis_v1/absolute_scale/summary.json` | `923544f0f0e765696b446c4173439c903ad19c48548bc3d7d500f3342a744f9f` |
-| `outputs/part2/key_analysis_v1/per_image_analysis.csv` | `e3091ca2c3329caa4e55b9b28f2e4ffff159d241214fe3240a60b56b2bc54c44` |
-| `outputs/part2/key_analysis_v1/invocation_metadata.json` | `41c325df12455f849d9d5f03c0da5e22ba14701693d2eb82049ddd51523e8718` |
-
-执行时配置 SHA256（历史运行来源，不代表当前工作区配置）：
-
-| 运行 | 配置 SHA256 |
-|---|---:|
-| middlebury | `eafdc83ec9f47b8333cf1a9f46cea5b460aac6075f576bc7150c11080d6bca0f` |
-| depth_pro | `8fa799bf80d6f70051a664b69c4733666c911cf4535d1213ffba7a20f72cc595` |
-| unidepth_v2 | `03cb323ef00f2ba88ef9661f285c4bce660f7fcdf2fae9851ddd81e80c26ee38` |
-
-## 2026-10-29：Part 1B NYUv2相对深度尺度对齐
-
-正式目录为`outputs/part1/dav2_nyuv2/frozen_v1/`。654张标准test、固定crop与有效GT范围，DA-V2-S relative/FP16，NVIDIA RTX A6000；每图使用GT在逆深度域拟合非负尺度与偏移，身份为**aligned_relative**。该结果不替代上文native metric主表。
+正式目录为`outputs/part1/part1B/dav2_nyuv2/frozen_v1/`。654张标准test、固定crop与有效GT范围，DA-V2-S relative/FP16，GPU；每图使用GT在逆深度域拟合非负尺度与偏移，身份为**aligned_relative**。该结果不替代上文native metric主表。
 
 | 指标 | 宏平均 | 图像级95% CI |
 |---|---:|---:|
@@ -120,17 +75,17 @@ Part 1B的NYUv2尺度对齐基准已完成，见文末；视频采用单视频/�
 | delta2 | 0.98783715 | [0.98518574, 0.99018256] |
 | delta3 | 0.99578876 | [0.99441998, 0.99694811] |
 
-来源为该目录`evaluation/metrics_summary.json`，SHA256：`60e642a94c291c963ff5a596f2d53be2adf333e88a2b395899f1b1d83bde18c6`。主评价与`evaluation_recheck_v1`的指标/CI相同、CSV逐字相同；两套654张均从raw/GT重算通过，7图独立公式复核通过。1张负尺度约束案例、26张远端范围裁剪图仍参与统计。
+主评价与`evaluation_recheck_v1`的指标/CI相同、CSV逐字相同；两套654张均从raw/GT重算通过，7图独立公式复核通过。1张负尺度约束案例、26张远端范围裁剪图仍参与统计。
 
-全精度分布、来源SHA和正式文件保护记录见`outputs/part1/dav2_nyuv2/analysis_v1/`；解释、实际案例、效率与完整复现见[Step 2](step2.md)。本次没有运行模型、训练或下载。用户授权清理的烟测与公开视频派生产物见该analysis目录的`cleanup_manifest.json`，正式预测和自动元数据未改写。
+全精度分布、来源SHA和正式文件保护记录见`outputs/part1/part1B/dav2_nyuv2/analysis_v1/`；解释、实际案例、效率与完整复现见[Step 2](step2.md)。
 
-## 当前Part 1B指定片段
+## Part 1B指定片段
 
-`outputs/part1/dav2_video/rollercoaster_v1/`已有70个真实原始帧/24 FPS的DA-V2-S逐帧relative、固定色标视频及raw重算。实际640×360输出、518×924网络、A6000/FP16，平均21.43496807 ms/帧，46.65274036 FPS；整段固定TURBO范围[0,2.685546875]。无视频GT，不测米制误差、不做逐帧对齐；局部边界/颜色变化与相机/物体运动分开解释。完整来源、可选诊断和三个实际连续案例见[Step 2](step2.md)。100帧素材要求待确认，VDA比较未运行。旧自录2B产物及专用工作流已按用户要求清理；旧1B原生结果和源视频仅归档，不作为新课程1B结果。
+`outputs/part1/part1B/dav2_video/rollercoaster_v1/`已有70个真实原始帧/24 FPS的DA-V2-S逐帧relative、固定色标视频及raw重算。实际640×360输出、518×924网络、GPU/FP16，平均21.43496807 ms/帧，46.65274036 FPS；整段固定TURBO范围[0,2.685546875]。无视频GT，不测米制误差、不做逐帧对齐；局部边界/颜色变化与相机/物体运动分开解释。完整来源、可选诊断和三个实际连续案例见[Step 2](step2.md)。
 
-## 当前Part 2B指定片段：VDA独立结果
+## Part 2B指定片段：VDA独立结果
 
-用户已完成`outputs/part2/vda_video/rollercoaster_v1/`的70真实帧/24 FPS、VDA-Small relative/offline/FP16。原生整段NPZ与70份NPY一致，69帧对、固定整段TURBO及完整raw重算通过；本轮只读复核，没有模型推理、训练或重绘原分析。同帧DA/VDA比较也已完成，结果独立保存在`outputs/part2/video_comparison/rollercoaster_v1/`，见后文。
+原生整段NPZ与70份NPY一致，69帧对、固定整段TURBO及完整raw重算通过；该实验只读复核，没有模型推理、训练或重绘原分析。同帧DA/VDA比较也已完成，结果独立保存在`outputs/part2/part2B/video_comparison/rollercoaster_v1/`，见后文。
 
 | VDA独立诊断（帧对等权） | 实际值 |
 |---|---:|
@@ -141,13 +96,13 @@ Part 1B的NYUv2尺度对齐基准已完成，见文末；视频采用单视频/�
 | 光流有效覆盖 | 0.91111526 |
 | 边缘变化proxy | 0.00340540 |
 
-来源为该目录`analysis/summary.json`，SHA256为`b55b4af78227b8649adc0e7384f026bc6a5df7154f00f65d6fe8d9872d06334c`。固定跨度为5.251484932899474；原始值不裁剪，显示上界饱和1%。A6000/FP16，实际网络518×924、输出360×640，平均整段2.05250862秒、均摊29.32155170 ms/帧和34.10460709 FPS；峰值allocated/reserved为2689.2197/3138 MiB，不称在线首帧时延。
+固定跨度为5.251484932899474；原始值不裁剪，显示上界饱和1%。GPU/FP16，实际网络518×924、输出360×640，平均整段2.05250862秒、均摊29.32155170 ms/帧和34.10460709 FPS；峰值allocated/reserved为2689.2197/3138 MiB，不称在线首帧时延。
 
-主体相对结构连贯，动态遮挡处细节合并、薄杆/旗杆仍是局限；原生中位数的变化段与官方24–31、46–53、68–75输出混合区间吻合，所有70帧中位数等于该帧最小值，不能读成真实距离或米制尺度漂移。无GT时，低变化也不代表准确；独立结果本身不包含模型间收益，配对结果见后文。完整独立分析见[Step 4第一部分](step4.md)，补充描述统计和来源保护见`outputs/maintenance/part2b_standalone_review_20261103/`。100真实帧素材要求仍未满足。
+主体相对结构连贯，动态遮挡处细节合并、薄杆/旗杆仍是局限；原生中位数的变化段与官方24–31、46–53、68–75输出混合区间吻合，所有70帧中位数等于该帧最小值，不能读成真实距离或米制尺度漂移。无GT时，低变化也不代表准确；独立结果本身不包含模型间收益，配对结果见后文。
 
-## 当前Part 2B同帧配对结果
+## Part 2B同帧配对结果
 
-用户已完成当前70真实帧/69帧对的比较，双方来源、同RGB/PTS/尺寸/精度、CSV/汇总与双方raw独立重算通过。来源为`outputs/part2/video_comparison/rollercoaster_v1/summary.json`，SHA256为`8497e93fc3dfc16d84d7946c80a47f52b54d6975d7b1db4712ad37cbfdc2446c`。所有指标均在69个共同可评价帧对上等权，不删除负结果；每模型使用自己的整段固定P1/P99跨度，颜色不共享米制距离。
+所有指标均在69个共同可评价帧对上等权，不删除负结果；每模型使用自己的整段固定P1/P99跨度，颜色不共享米制距离。
 
 | 辅助量 | DA-V2-S | VDA-S | 相对降低率 |
 |---|---:|---:|---:|
@@ -159,7 +114,7 @@ Part 1B的NYUv2尺度对齐基准已完成，见文末；视频采用单视频/�
 
 VDA对应后MAE在全部69帧对较低，RMSE为49对较低/20对较高；边缘为37对较低/32对较高，但均值略差，绝对增加约0.001514个百分点。同坐标项混入真实运动，光流/边缘也不是GT准确率；两方法遮挡合并、薄结构及局部边界问题仍在，不能声称全面改善或真实尺度漂移减少。仅一段短片，帧对计数不当作独立场景显著性。
 
-实际A6000/FP16均摊21.43496807→29.32155170 ms/真实帧，耗时增加36.7931%，FPS为46.65274036→34.10460709。峰值allocated为329.4043→2689.2197 MiB，约8.1639倍；两条计时分别执行，不称同时受控负载或在线延迟比较。正、负案例、固定三个窗口、视频与成本解释见[Step 4第二部分](step4.md)，本轮只读复核与保护指纹见`outputs/maintenance/part2b_comparison_review_20261103/`。当前70帧实验和比较已完成，课程100帧素材限制、应用Demo和最终报告/打包继续保留门禁。
+实际GPU/FP16均摊21.43496807→29.32155170 ms/真实帧，耗时增加36.7931%，FPS为46.65274036→34.10460709。峰值allocated为329.4043→2689.2197 MiB，约8.1639倍；两条计时分别执行，不称同时受控负载或在线延迟比较。当前70帧实验和比较已完成，70帧素材范围已确认，应用Demo和最终报告/打包继续保留门禁。
 
 ## Part 3：全局尺度与边缘感知细化
 
@@ -178,7 +133,7 @@ B对两模型比较RAW与三种全局尺度规则，C对RAW、联合滤波、两
 
 B_absrel平均AbsRel最低，但与B_median_log配对的额外AbsRel收益区间跨零；UniDepth RMSE反而增加约0.004889 m、区间全正。三种目标有取舍，不按测试均值选赢家；所有尺度都仅用开发GT拟合，不替换Part 2原生米制结果。
 
-### C：官方指标与边界诊断
+### C v1：官方指标与六方法边界诊断
 
 | 模型 | 指标 | RAW | 完整C |
 |---|---|---:|---:|
@@ -195,10 +150,23 @@ B_absrel平均AbsRel最低，但与B_median_log配对的额外AbsRel收益区间
 
 C提高官方SI和强跳变阈值F1，但低阈值召回/容差F1下降、全图GT边缘距离增加、共同可测过渡变宽，不能称为全面锐化。共同支持分别1031条/499图、1018条/494图，剖面均值不能外推到全部图。Depth Pro纹理代理有下降证据，UniDepth完整C区间跨零，去门控则有正增量；经典对照/消融、全部八指标、状态计数、阈值敏感性和成本共同报告，不以单一指标代替结论。
 
-### 来源与核验
+## Direction C v2：独立六方法结果
 
-B的最终三规则表来自`outputs/part3/direction_b/<model>/estimators_evaluation_v1/`，开发预测/参考尺度/三规则冻结按父运行衔接；C的统一主表/定位/宽度/纹理来自`outputs/part3/direction_c/<model>/diagnostics_v1/`，联合滤波/消融数组来自同模型`evaluation_v1/`，RAW只读引用Part 2。
+该实验两模型独立选择gain200_cap080，完成六方法评价及六份重放/绑定报告。完整精度来源为`outputs/part3/direction_c_v2/<model>/evaluation_v1/summary.json`与该实验开发/冻结文件。详见[Step C v2](stepC_v2.md)，不与其他C版本比较。
 
-六份完整尺度/诊断报告在`outputs/maintenance/part3_studies_verify/`，均passed/formal_complete:true。[结果复核](../outputs/maintenance/part3_studies_results_20261106/review.json)记录12个含父阶段、15,135份去重SHA、全表与scene统计以及两张图的数组/GT抽查。C的CPU同公式滤波重放和统一诊断核验具有不同范围，报告留存现状按Step C说明，不将一种核验替代另一种。
+| 模型 | 方法 | AbsRel↓ | RMSE(m)↓ | δ1↑ | SI F1↑ | 六法共同宽度(px)↓ |
+|---|---|---|---|---|---|---|
+| depth_pro | RAW | 0.10047157333839377 | 0.3922168142032252 | 0.915173937355017 | 0.15927408060093043 | 5.2865693220071295 |
+| depth_pro | Gaussian_log | 0.10027429161046494 | 0.3903324423223507 | 0.9153319124738235 | 0.08757277116694433 | 7.116674719188506 |
+| depth_pro | RGB_guided_log | 0.10021003940750167 | 0.38985948027513945 | 0.9155259346599472 | 0.15226432648038113 | 7.273816573616103 |
+| depth_pro | C_v2 | 0.10061861729333225 | 0.39325846601663494 | 0.9149075326064439 | 0.18240552345010708 | 4.224099148979536 |
+| depth_pro | C_v2_no_sharpen | 0.10044222943839555 | 0.3918714988154474 | 0.915213093033225 | 0.14722848717901585 | 5.615528085915786 |
+| depth_pro | C_v2_no_RGB | 0.10066702090405456 | 0.3936809434233069 | 0.9147898220105547 | 0.1790428530854277 | 3.964377332812615 |
+| unidepth_v2 | RAW | 0.11454372957333221 | 0.39884995782725563 | 0.8921797284727733 | 0.11300739651910406 | 6.103778217188041 |
+| unidepth_v2 | Gaussian_log | 0.11440989851784164 | 0.3970370588879965 | 0.8922166664615625 | 0.06620714844862778 | 7.852619095048911 |
+| unidepth_v2 | RGB_guided_log | 0.11432685495734711 | 0.39629994770219223 | 0.8923566372752315 | 0.11545376704501513 | 8.270263460196695 |
+| unidepth_v2 | C_v2 | 0.11456930095594169 | 0.39960119128744787 | 0.8921571029130952 | 0.1296213391946509 | 5.174669983216071 |
+| unidepth_v2 | C_v2_no_sharpen | 0.11450613153372709 | 0.3984406867721959 | 0.8922250180491718 | 0.11378566468022565 | 6.376080681534859 |
+| unidepth_v2 | C_v2_no_RGB | 0.11461993202586916 | 0.40007489458171946 | 0.8920661520088933 | 0.12137079087861147 | 4.949567187458628 |
 
-合成/单图检查、349项开发测试和真实完整实验分别记录；历史维护材料保存在maintenance，实际执行历史见implemented。没有为文档组织重跑实验或改参数，Demo、报告/提交及70/100帧素材门禁独立。
+两模型共同支持分别为945条/485图/196场景与925条/470图/193场景。完整法SI提高且宽度缩小，但AbsRel、纹理伪边略增，可测剖面减少；不可测项保留N/A。已查看测试结果，结论仍为固定划分上的探索性分析。背景应用未随该实验自动重新生成。

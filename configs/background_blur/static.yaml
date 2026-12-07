@@ -1,0 +1,27 @@
+protocol: background_blur_static_v1
+dataset: data/nyuv2/nyu_depth_v2_labeled.mat
+split: data/nyuv2/splits.mat
+output_root: outputs/background_blur
+reference_model: depth_pro
+focus_roi_radius: 5
+depth_display_m: [0.5, 5.0]
+difference_amplification: 8
+renderer:
+  focus_margin_m: 0.15
+  inverse_transition_per_m: 0.12
+  maximum_sigma_px: 10.0
+  blur_levels: 5
+models:
+  depth_pro:
+    native: outputs/part2/part2A/depth_pro_nyuv2/frozen_v1
+    c_refined: outputs/part3/direction_c_v2/depth_pro/evaluation_v1
+  unidepth_v2:
+    native: outputs/part2/part2A/unidepth_v2_nyuv2/frozen_v1
+    c_refined: outputs/part3/direction_c_v2/unidepth_v2/evaluation_v1
+# 预先固定的四例，沿用C的案例；焦点按RGB内部位置选，不按渲染收益搜索。
+# 坐标为完整640×480画布；zoom为[x0,y0,x1,y1]，右/下开区间。
+cases:
+  - {position: 0, scene: kitchen_0004, focus_xy: [260, 380], zoom: [180, 280, 360, 450]}
+  - {position: 21, scene: office_0015, focus_xy: [410, 390], zoom: [340, 320, 470, 450]}
+  - {position: 302, scene: bathroom_0038, focus_xy: [470, 430], zoom: [400, 330, 600, 470]}
+  - {position: 545, scene: living_room_0036, focus_xy: [535, 265], zoom: [430, 140, 620, 360]}

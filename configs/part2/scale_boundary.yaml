@@ -7,8 +7,8 @@ dataset:
   split_variable: testNdxs
   expected_images: 654
 baselines:
-  depth_pro: outputs/part2/depth_pro_nyuv2/frozen_v1
-  unidepth_v2: outputs/part2/unidepth_v2_nyuv2/frozen_v1
+  depth_pro: outputs/part2/part2A/depth_pro_nyuv2/frozen_v1
+  unidepth_v2: outputs/part2/part2A/unidepth_v2_nyuv2/frozen_v1
 evaluation:
   crop: [45, 471, 41, 601]
   minimum_m: 0.001
@@ -51,4 +51,4 @@ cases:
   depth_display_m: [0.5, 10.0]
   signed_error_display_m: [-1.0, 1.0]
 outputs:
-  root: outputs/part2/scale_boundary_v1
+  root: outputs/part2/part2A/scale_boundary_v1

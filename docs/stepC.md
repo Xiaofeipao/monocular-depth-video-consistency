@@ -1,10 +1,10 @@
 # Part 3 / Direction C：边缘感知细化与边界诊断
 
-## 基本信息与状态
+## 基本信息
 
 研究问题是：轻量后处理能否在保持米制距离的同时改善深度边界，代价是什么？对Depth Pro和UniDepthV2-S分别比较RAW、RGB/log-depth联合细化C、两个组件消融，以及高斯平滑和RGB Guided Filter两个经典对照；用米制指标、官方SI F1、边缘定位、过渡宽度和纹理区域诊断共同判断效果。
 
-**两模型六方法654图评价、共同案例、诊断表、两份完整诊断核验报告及结果分析均已完成。** 方法不训练，不使用分割模型，不读取另一模型深度或B校准结果；各参数固定，不按测试成绩调整。与[Direction B](stepB.md)独立，不能相加收益。应用与最终交付另见[Step 6](step6.md)。
+**两模型六方法654图评价、共同案例、诊断表、两份完整诊断核验报告及结果分析均已完成。** 方法不训练，不使用分割模型，不读取另一模型深度或B校准结果；各参数固定，不按测试成绩调整。与[Direction B](stepB.md)独立，不能相加收益。应用与最终交付另见[Demo制作](demo.md)。
 
 ## 方法与评价协议
 
@@ -43,17 +43,17 @@ GT及labels/instances只用于离线评分、选定共同诊断位置，**不输
 
 | 文件/目录 | 职责 |
 |---|---|
-| `configs/part3/direction_c.yaml` | 联合滤波参数、组件消融和基线位置 |
-| `configs/part3_studies/direction_c.yaml` | 六方法集合、经典参数、纹理阈值和共同案例位置 |
+| `configs/part3_c/refinement.yaml` | 联合滤波参数、组件消融和基线位置 |
+| `configs/part3_c/direction_c.yaml` | 六方法集合、经典参数、纹理阈值和共同案例位置 |
 | `configs/part2/scale_boundary.yaml` | 共同边缘/剖面定义，只读复用 |
-| `src/refinement/edge_aware.py`、`ablation.py` | 联合滤波CPU/CUDA同公式及两个消融 |
-| `src/part3_studies/classical.py`、`diagnostics.py` | 两个经典算子、共同GT定位/宽度/纹理分析 |
-| `src/analysis/scale_boundary.py` | GT剖面、边缘匹配和形状测量 |
-| `pipelines/part3/direction_c.py`、`scripts/part3/direction_c.sh` | 联合滤波/消融预测、评分、案例与CPU同公式核验 |
-| `pipelines/part3_studies/direction_c.py`、`scripts/part3_studies/direction_c.sh` | 经典对照预测、统一六方法评价与诊断核验 |
-| `src/refinement/ORIGIN.json`、`MAIN_LICENSE.txt` | 实现来源与MIT许可 |
+| `src/part3_c/edge_aware.py`、`ablation.py` | 联合滤波CPU/CUDA同公式及两个消融 |
+| `src/part3_c/classical.py`、`diagnostics.py` | 两个经典算子、共同GT定位/宽度/纹理分析 |
+| `src/common/metrics/scale_boundary.py` | GT剖面、边缘匹配和形状测量 |
+| `pipelines/part3_c/predict.py`、`scripts/part3_c/predict.sh` | 联合滤波/消融预测、评分、案例与CPU同公式核验 |
+| `pipelines/part3_c/direction_c.py`、`scripts/part3_c/direction_c.sh` | 经典对照预测、统一六方法评价与诊断核验 |
+| `src/part3_c/ORIGIN.json`、`MAIN_LICENSE.txt` | 实现来源与MIT许可 |
 
-两个流水线分别负责“生成联合滤波/消融预测”和“六方法统一比较”，后者只读前者产物。代码路径与来源指纹保持不变；UniDepth推理已在Part 2保存，所以C的全部入口均使用`aiaa3201`，不再次加载基础模型。
+两个流水线分别负责“生成联合滤波/消融预测”和“六方法统一比较”，后者只读前者产物。科学算子与参数不变，原执行指纹由源码快照核验；UniDepth推理已在Part 2保存，所以C的全部入口均使用`aiaa3201`，不再次加载基础模型。
 
 ```text
 outputs/part3/direction_c/<model>/
@@ -77,20 +77,20 @@ RAW只读引用Part 2；C/消融数组只保存一份，统一评价不重复存
 
 ## 完整运行流程
 
-以下按数据依赖列出完整复现命令，**当前默认产物和诊断报告均已存在，无需重复run**。从项目根目录执行，目录和报告拒绝覆盖；独立重跑使用新的空目录。正式长时间运行由用户启动。
+以下按数据依赖列出完整复现命令，**当前默认产物和诊断报告均已存在，无需重复run**。从项目根目录执行，目录和报告拒绝覆盖；独立重跑使用新的空目录。
 
 ### 1. 检查两模型的原生基线
 
 ```bash
-./scripts/part3/direction_c.sh check --model depth_pro
-./scripts/part3/direction_c.sh check --model unidepth_v2
+./scripts/part3_c/predict.sh check --model depth_pro
+./scripts/part3_c/predict.sh check --model unidepth_v2
 ```
 
 ### 2. 生成联合滤波及两个消融预测
 
 ```bash
-./scripts/part3/direction_c.sh run --model depth_pro --backend cuda
-./scripts/part3/direction_c.sh run --model unidepth_v2 --backend cuda
+./scripts/part3_c/predict.sh run --model depth_pro --backend cuda
+./scripts/part3_c/predict.sh run --model unidepth_v2 --backend cuda
 ```
 
 运行前检查实际CUDA，保持FP32；CPU时显式改为`--backend cpu`，成本分别报告，不悄悄改变精度或分辨率。这是非学习式处理，不是训练。
@@ -99,7 +99,7 @@ RAW只读引用Part 2；C/消融数组只保存一份，统一评价不重复存
 
 ```bash
 for model in depth_pro unidepth_v2; do
-  ./scripts/part3/direction_c.sh verify --model "$model"     --run "outputs/part3/direction_c/$model/evaluation_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_c_filter.json"
+  ./scripts/part3_c/predict.sh verify --model "$model"     --run "outputs/part3/direction_c/$model/evaluation_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_c_filter.json"
 done
 ```
 
@@ -109,9 +109,9 @@ done
 
 ```bash
 for model in depth_pro unidepth_v2; do
-  ./scripts/part3_studies/direction_c.sh check --model "$model"
-  ./scripts/part3_studies/direction_c.sh run --model "$model"
-  ./scripts/part3_studies/direction_c.sh verify --model "$model"     --run "outputs/part3/direction_c/$model/diagnostics_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_c_diagnostics.json"
+  ./scripts/part3_c/direction_c.sh check --model "$model"
+  ./scripts/part3_c/direction_c.sh run --model "$model"
+  ./scripts/part3_c/direction_c.sh verify --model "$model"     --run "outputs/part3/direction_c/$model/diagnostics_v1"     --report "outputs/maintenance/part3_studies_verify/${model}_c_diagnostics.json"
 done
 ```
 
@@ -122,8 +122,8 @@ done
 复用已有联合滤波/消融预测，单独重算经典对照与统一评价时，指定新目录和报告：
 
 ```bash
-./scripts/part3_studies/direction_c.sh run --model depth_pro   --output-dir outputs/part3/direction_c/depth_pro/diagnostics_repeat
-./scripts/part3_studies/direction_c.sh verify --model depth_pro   --run outputs/part3/direction_c/depth_pro/diagnostics_repeat   --report outputs/maintenance/part3_studies_verify/depth_pro_c_diagnostics_repeat.json
+./scripts/part3_c/direction_c.sh run --model depth_pro   --output-dir outputs/part3/direction_c/depth_pro/diagnostics_repeat
+./scripts/part3_c/direction_c.sh verify --model depth_pro   --run outputs/part3/direction_c/depth_pro/diagnostics_repeat   --report outputs/maintenance/part3_studies_verify/depth_pro_c_diagnostics_repeat.json
 ```
 
 接口检查在run上加`--limit 1`并另取空目录，不充当正式结果。若只核验联合滤波公式，也可单独使用步骤3；若完整重新生成C/消融，应在独立项目副本或明确配置引用的新运行目录完成，不能覆盖已绑定来源的数组。
@@ -305,7 +305,7 @@ UniDepth去深度门控虽有更高官方SI F1，纹理区代理却升至0.65824
 | UniDepthV2-S | Gaussian_log | CPU / FP64→FP32 | 1.6790 | 1.6707 | 1.7564 | — |
 | UniDepthV2-S | RGB_guided_log | CPU / FP64→FP32 | 67.3306 | 67.8932 | 69.6452 | — |
 
-经典对照在主环境CPU float64→float32执行，C为RTX A6000/FP32记录。经典计时先预热一次，包含方法计算但不含文件读写和GT评分；C的CUDA计时还包含主机/设备传输与同步。后端、变换域、支撑和实际运行时间不同，不据此宣称算法层面的公平速度胜负，也不将耗时倒数称为模型端到端FPS。RAW的0仅表示没有增加后处理，不是基础模型推理免费。CPU峰值内存未作统一测量，GPU栏为不适用，不虚构资源数值；C的峰值allocated为285,732,864 bytes（约272.50 MiB），不是系统总显存或基础模型显存。
+经典对照在主环境CPU float64→float32执行，C为GPU/FP32记录。经典计时先预热一次，包含方法计算但不含文件读写和GT评分；C的CUDA计时还包含主机/设备传输与同步。后端、变换域、支撑和实际运行时间不同，不据此宣称算法层面的公平速度胜负，也不将耗时倒数称为模型端到端FPS。RAW的0仅表示没有增加后处理，不是基础模型推理免费。CPU峰值内存未作统一测量，GPU栏为不适用，不虚构资源数值；C的峰值allocated为285,732,864 bytes（约272.50 MiB），不是系统总显存或基础模型显存。
 
 实际查看两模型`profile_test_0021_mat_0040.png`：同一GT跨界位置的预测形状和米制偏差能分别观察，归一化曲线不能代替左侧米制误差。Depth Pro `edges_test_0302_mat_0713.png`中的玻璃/镜面场景仍有较多未匹配与漏GT边缘，说明简单细化未恢复全部结构；也要考虑GT本身在反射区域的局限。UniDepth `texture_test_0545_mat_1234.png`只显示共同区域，不显示某方法已产生伪边，必须结合CSV分数或预测边缘图判断。
 
@@ -319,11 +319,11 @@ UniDepth去深度门控虽有更高官方SI F1，纹理区代理却升至0.65824
 
 | 核验入口 | 重算范围 | 当前留存 |
 |---|---|---|
-| `scripts/part3/direction_c.sh verify` | 从RGB/RAW用CPU重做C与两个消融，核对数组、GT评分和scene统计 | 用户反馈已执行；默认终端输出未单独保存全量报告，实际小样本CPU重放另有记录 |
-| `scripts/part3_studies/direction_c.sh verify` | CPU重做两个经典对照，重算六法全部GT评分、诊断表和统计；核对C/消融输入SHA | 两份`<model>_c_diagnostics.json`均654图/1308经典数组、passed/formal_complete:true |
+| `scripts/part3_c/predict.sh verify` | 从RGB/RAW用CPU重做C与两个消融，核对数组、GT评分和scene统计 | 公开材料不包含该项独立全量报告；小样本CPU重放记录不替代全量证明 |
+| `scripts/part3_c/direction_c.sh verify` | CPU重做两个经典对照，重算六法全部GT评分、诊断表和统计；核对C/消融输入SHA | 两份`<model>_c_diagnostics.json`均654图/1308经典数组、passed/formal_complete:true |
 
-两份完整诊断报告在`outputs/maintenance/part3_studies_verify/`。它们不能代替第一行的C同公式CPU重放。每模型3924行主表、35316行边界、11772行定位、6876行剖面、7848行纹理和12张共同位置图齐全；GT/物体支持的边缘召回有636图可测，其他N/A完整保留。
+它们不能代替第一行的C同公式CPU重放。每模型3924行主表、35316行边界、11772行定位、6876行剖面、7848行纹理和12张共同位置图齐全；GT/物体支持的边缘召回有636图可测，其他N/A完整保留。
 
-[结果复核记录](../outputs/maintenance/part3_studies_results_20261106/review.json)覆盖B/C共12个含父运行阶段、15,135份来源/输入/产物/报告SHA，重算完整表格与配对统计，并保存六法共同可测剖面分析和两张实际图的经典CPU/GT抽查。它与完整诊断报告各自说明范围，不把抽查写成重复全量运行；未改写预测或自动元数据。
+它与完整诊断报告各自说明范围，不把抽查写成重复全量运行；未改写预测或自动元数据。
 
-六方法实验与诊断材料已具备。结果支持有取舍的保边平滑，不支持边界全面锐化；全部方法、失败、覆盖及成本共同报告，不依据测试榜单换参数。Demo、跨域或视频收益和实际提交各有独立要求。执行日期、命令、版本以运行元数据为准，历史记录见[implemented.md](../implemented.md)。
+六方法实验与诊断材料已具备。结果支持有取舍的保边平滑，不支持边界全面锐化；全部方法、失败、覆盖及成本共同报告，不依据测试榜单换参数。Demo、跨域或视频收益和实际提交各有独立要求。执行日期、命令、版本以运行元数据为准，历史记录见各实验目录的运行记录。

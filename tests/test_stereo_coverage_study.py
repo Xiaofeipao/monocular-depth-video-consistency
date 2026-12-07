@@ -5,14 +5,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.analysis.stereo_coverage import (pareto_frontier, regional_metrics, select_candidates,
+from src.part1_a.coverage import (pareto_frontier, regional_metrics, select_candidates,
                                            summarize)
-from src.stereo.protocol import sha256, write_json
-from pipelines.part1 import study_middlebury_coverage as study
-from src.stereo import development as tuning
-from pipelines.part1 import run_middlebury as evaluation
-from src.stereo.io import MiddleburyCalibration, MiddleburyScene
-from src.stereo.matching import StereoMatchResult, left_right_consistency_mask
+from src.part1_a.protocol import sha256, write_json
+from src.part1_a import coverage_study as study
+from src.part1_a import development as tuning
+from src.part1_a import baseline as evaluation
+from src.part1_a.io import MiddleburyCalibration, MiddleburyScene
+from src.part1_a.matching import StereoMatchResult, left_right_consistency_mask
 
 
 def candidate(index, mae, coverage):
@@ -137,7 +137,7 @@ def test_saved_disparity_mutation_is_detected(completed):
 
 
 def test_historical_replay_refuses_changed_snapshot(tmp_path):
-    from src.analysis.stereo_history import verify_archived_coverage
+    from src.part1_a.history import verify_archived_coverage
     path=tmp_path/'provenance/source/pipelines/part1/example.py'
     path.parent.mkdir(parents=True)
     path.write_text('raise RuntimeError("must never execute")')
@@ -148,7 +148,7 @@ def test_historical_replay_refuses_changed_snapshot(tmp_path):
 
 
 def test_historical_replay_refuses_source_path_escape(tmp_path):
-    from src.analysis.stereo_history import verify_archived_coverage
+    from src.part1_a.history import verify_archived_coverage
     write_json(tmp_path/'run_metadata.json', {'config':{'protocol_status':'middlebury_course_v1'},
         'source_sha256':{'../outside.py':'0'*64}})
     with pytest.raises(ValueError, match='Invalid historical source path'):

@@ -4,11 +4,13 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import cv2
-from src.part3_studies.estimators import weighted_median, fit_rules, calibration_values
-from src.part3_studies.classical import guided_log, apply
-from src.part3_studies.diagnostics import texture_masks, prepare, analyze
-from pipelines.part3_studies import common as s, direction_b as b, direction_c as d
-from pipelines.part3 import common as c
+from src.part3_b.estimators import weighted_median, fit_rules, calibration_values
+from src.part3_c.classical import guided_log, apply
+from src.part3_c.diagnostics import texture_masks, prepare, analyze
+from src.common.provenance import refinement_comparison as s
+from pipelines.part3_b import direction_b as b
+from pipelines.part3_c import direction_c as d
+from src.common.provenance import refinement_protocol as c
 
 
 def test_absrel_weighted_median_minimizes_image_macro_objective():
@@ -99,10 +101,14 @@ def test_profile_common_support_keeps_failure_counts():
     assert report['metrics']['width_10_90_px']['mean'] is None
 
 
-def test_new_sources_do_not_change_frozen_source_inventory():
+def test_direction_layout_checks_original_frozen_source_snapshots():
     path=c.ROOT/'outputs/part3/direction_c/depth_pro/evaluation_v1/run_metadata.json'
-    if path.exists():assert c.sources()==c.read_json(path)['source_sha256']
-    assert any(k.startswith('src/part3_studies/') for k in s.sources())
+    if path.exists():
+        result=c.validate_sources(path.parent,c.read_json(path),c.sources())
+        assert result['mode']=='registered_historical_layout'
+    assert s.sources()==c.sources()
+    assert any(k.startswith('src/part3_b/') for k in s.sources())
+    assert any(k.startswith('src/part3_c/') for k in s.sources())
     assert not any(k.startswith('src/part3_studies/') for k in c.sources())
 
 

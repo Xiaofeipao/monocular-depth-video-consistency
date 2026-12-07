@@ -6,4 +6,4 @@ regions:
   texture_window: 7
   texture_variance_threshold: 25.0
   boundary_sobel_threshold_px: 4.0
-output_dir: outputs/part1/middlebury/coverage_study_v1
+output_dir: outputs/part1/part1A/middlebury/coverage_study_v1

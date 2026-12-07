@@ -65,7 +65,7 @@ def test_part2_key_analysis_preserves_primary_protocol_and_scope() -> None:
 
 
 def test_video_tracks_are_not_mixed() -> None:
-    from src.evaluation.temporal_clip import load_config
+    from src.part2_b.temporal_clip import load_config
     config = load_config(PROJECT_ROOT / "configs/part2/vda_video.yaml")
     baseline = load_yaml("configs/part1/dav2_video.yaml")
     assert config["protocol"] == "course_part2b_offline_v1"
@@ -116,5 +116,5 @@ def test_middlebury_protocol_has_two_fixed_experiments_and_disjoint_split() -> N
         for name, values in config['development_search'][method]['search'].items():
             assert parameters[name] in values
     assert config['outputs']['evaluation_run'] == 'fixed_v1'
-    from src.stereo.protocol import load_config
+    from src.part1_a.protocol import load_config
     assert load_config(PROJECT_ROOT/'configs/part1/middlebury_sgbm.yaml') == config

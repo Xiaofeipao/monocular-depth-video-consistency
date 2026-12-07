@@ -13,8 +13,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.video.common import environment_info, read_json, sha256_file, write_json
-from src.video.runner import (
+from src.common.video.common import environment_info, read_json, sha256_file, write_json
+from src.common.video.runner import (
     cache_flow, check_resources, freeze_protocol, infer_run, load_config,
     load_protocol, validate_config, verify_run,
 )
@@ -100,7 +100,7 @@ def build_parser():
 
 
 def _prepare(args):
-    from src.video.frames import prepare_frames
+    from src.common.video.frames import prepare_frames
     import yaml
     config = load_config(args.config)
     provenance = read_json(args.provenance_json) if args.provenance_json else {}
@@ -169,14 +169,14 @@ def main(argv=None):
                                 (args.flow_cache, "flow_manifest.json")):
             if read_json(directory / name).get("protocol_sha256") != digest:
                 raise ValueError("Both models and flow must come from this exact frozen protocol")
-        from src.video.evaluation import evaluate_pair
+        from src.common.video.evaluation import evaluate_pair
         result = evaluate_pair(manifest_path, args.dav2_run, args.vda_run, args.flow_cache,
                                args.output_dir, config=protocol["configuration"])
     elif args.command == "verify":
         if args.run:
             result = verify_run(args.run)
         elif args.evaluation:
-            from src.video.evaluation import verify_evaluation
+            from src.common.video.evaluation import verify_evaluation
             result = verify_evaluation(args.evaluation, verify_sources=True)
         else:
             protocol, manifest, _ = load_protocol(args.protocol, verify_resources=True)
@@ -187,7 +187,7 @@ def main(argv=None):
                 raise FileExistsError(args.output)
             write_json(args.output, result)
     elif args.command == "summarize":
-        from src.video.collection import summarize_evaluations
+        from src.common.video.collection import summarize_evaluations
         result = summarize_evaluations(args.evaluations, args.output_dir)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
     return 0

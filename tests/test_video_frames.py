@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 import pytest
 
-from src.video.frames import _selection_indices, load_frames, prepare_frames, validate_manifest
+from src.common.video.frames import _selection_indices, load_frames, prepare_frames, validate_manifest
 
 
 pytestmark = pytest.mark.skipif(shutil.which("ffprobe") is None, reason="ffprobe is required for real PTS")
@@ -45,7 +45,7 @@ def test_cfr_freezes_exact_source_frames_rgb_pts_and_provenance(source: Path, tm
     assert len(manifest["source"]["sha256"]) == 64
     assert manifest["selection"]["vfr_detected"] is False
     assert manifest["environment"]["command_argv"]
-    assert manifest["source_fingerprints"]["src/video/frames.py"]
+    assert manifest["source_fingerprints"]["src/common/video/frames.py"]
 
 
 def test_start_end_are_source_time_not_reindexed_frame_times(source: Path, tmp_path: Path) -> None:
@@ -167,7 +167,7 @@ def test_wrong_canvas_roi_is_not_silently_resized(source: Path, tmp_path: Path) 
 
 
 def test_nonmonotonic_pts_are_rejected_instead_of_assuming_nominal_fps(source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import src.video.frames as frames_module
+    import src.common.video.frames as frames_module
 
     original_run = frames_module.subprocess.run
 
@@ -185,7 +185,7 @@ def test_nonmonotonic_pts_are_rejected_instead_of_assuming_nominal_fps(source: P
 
 
 def test_variable_source_resolution_is_rejected(source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import src.video.frames as frames_module
+    import src.common.video.frames as frames_module
 
     original_run = frames_module.subprocess.run
 

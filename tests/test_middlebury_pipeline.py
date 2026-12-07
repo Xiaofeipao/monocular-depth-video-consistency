@@ -8,11 +8,11 @@ import pytest
 import yaml
 from PIL import Image
 
-from pipelines.part1 import run_middlebury as run
-from src.stereo import protocol
-from src.stereo.io import MiddleburyCalibration, MiddleburyScene
-from src.stereo.matching import StereoMatchResult, left_right_consistency_mask
-from src.visualization.stereo import save_stereo_panel
+from src.part1_a import baseline as run
+from src.part1_a import protocol
+from src.part1_a.io import MiddleburyCalibration, MiddleburyScene
+from src.part1_a.matching import StereoMatchResult, left_right_consistency_mask
+from src.common.visualization.stereo import save_stereo_panel
 
 ROOT = Path(__file__).resolve().parents[1]
 

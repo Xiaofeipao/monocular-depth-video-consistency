@@ -23,7 +23,7 @@ inference:
   input_size: 518
   warmup: 1
   timing_repeats: 3
-output: outputs/part1/dav2_video/rollercoaster_v1
+output: outputs/part1/part1B/dav2_video/rollercoaster_v1
 visualization:
   palette: TURBO
   percentiles: [1, 99]  # 从整段原生预测确定一次，所有帧共用；只截断显示

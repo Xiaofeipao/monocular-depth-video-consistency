@@ -1,0 +1,32 @@
+protocol: part3_c_local_compression_v3
+base_config: configs/part3_c/refinement.yaml
+diagnostics_reference: configs/part3_c/direction_c.yaml
+output_root: outputs/part3/direction_c_v3
+development_root: outputs/part3/direction_b
+v2_root: outputs/part3/direction_c_v2
+# 沿用v2的场景划分；这些validation和test结果已经被查看，属于探索性比较。
+development_scene_fraction: 0.8
+development_scene_seed: c_v2_scene_partition_v1
+design_scenes: [office_0003]
+methods: [RAW, C, C_v2, Gaussian_log, RGB_guided_log, C_v3, C_v3_no_sharpen, C_v3_no_RGB]
+fixed:
+  derivative_sigma: 0.8
+  support_radius: 6
+  minimum_depth_ratio: 1.03
+  maximum_plateau_fraction: 0.25
+  rgb_alignment_weight: 0.35
+  maximum_alignment_px: 1.0
+  flat_denoise_weight: 0.10
+  flat_log_range: 0.02
+# 两模型相同六候选，各自只在636张tune选择；不根据validation/test改参数。
+candidates:
+  - {id: gain125_cap040, gain: 1.25, max_log_change: 0.04}
+  - {id: gain160_cap040, gain: 1.60, max_log_change: 0.04}
+  - {id: gain200_cap040, gain: 2.00, max_log_change: 0.04}
+  - {id: gain125_cap080, gain: 1.25, max_log_change: 0.08}
+  - {id: gain160_cap080, gain: 1.60, max_log_change: 0.08}
+  - {id: gain200_cap080, gain: 2.00, max_log_change: 0.08}
+selection: dual_target_then_equal_rank_SI_width_F1_texture
+bootstrap_resamples: 10000
+bootstrap_seed: 42
+case_positions: [0, 21, 302, 545]

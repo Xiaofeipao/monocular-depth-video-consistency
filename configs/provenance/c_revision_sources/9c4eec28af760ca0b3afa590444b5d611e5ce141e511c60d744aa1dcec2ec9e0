@@ -1,0 +1,5 @@
+# Direction C v3配置
+
+`direction_c.yaml`固定RAW局部过渡压缩、RGB定位、平坦区去噪、六候选及开发选择规则。与v1/v2分开保存；两模型使用相同实现/开发划分/候选/评价，各自只在tune选参，validation/test不选参。
+
+完整方法、架构、七步运行和诊断字段见[Step C v3](../../docs/stepC_v3.md)。主环境CPU入口为`scripts/part3_c_v3/direction_c.sh`；完整开发与正式评价由用户启动，不训练、不加载基础模型。现有B/C/v2产物只读，RAW输入保持原生米制协议。

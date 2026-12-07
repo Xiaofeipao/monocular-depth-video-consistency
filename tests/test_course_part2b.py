@@ -8,11 +8,11 @@ import pytest
 import torch
 import yaml
 
-from src.evaluation import framewise_clip as da
-from src.evaluation import temporal_clip as vda
-from src.models.depth_anything_v2_adapter import network_input_shape
-from src.models.video_depth_anything_adapter import window_metadata
-from src.video.common import read_json, write_json, sha256_file
+from src.part1_b import framewise_clip as da
+from src.part2_b import temporal_clip as vda
+from src.common.models.depth_anything_v2_adapter import network_input_shape
+from src.common.models.video_depth_anything_adapter import window_metadata
+from src.common.video.common import read_json, write_json, sha256_file
 
 
 @pytest.fixture

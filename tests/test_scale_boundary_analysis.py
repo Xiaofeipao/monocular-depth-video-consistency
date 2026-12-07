@@ -10,9 +10,9 @@ import yaml
 from scipy.io import savemat
 from scipy.ndimage import gaussian_filter1d
 
-from src.analysis.scale_boundary import (annotation_edges,edge_comparison,depth_edge_map,
+from src.common.metrics.scale_boundary import (annotation_edges,edge_comparison,depth_edge_map,
     scale_statistics,error_statistics,region_masks,profile_shape,choose_profiles,measure_profile)
-from pipelines.part2 import analyze_scale_boundary as pipeline
+from src.part2_a import scale_boundary as pipeline
 
 
 def config():
@@ -56,7 +56,7 @@ def test_empty_regions_are_na_and_partition_covers_the_same_valid_domain():
 
 
 def test_tolerance_and_empty_edge_conventions_match_existing_metric():
-    from src.metrics.boundary import compute_depth_boundary_metrics
+    from src.common.metrics.boundary import compute_depth_boundary_metrics
     gt=np.ones((20,24))*2;gt[:,12:]=4;p=np.ones_like(gt)*2;p[:,14:]=4;valid=np.ones(gt.shape,bool)
     g=depth_edge_map(gt,log_threshold=np.log(1.05));e=depth_edge_map(p,log_threshold=np.log(1.05))
     rows,dist=edge_comparison(e,g,valid,g,[1,2,3],10)

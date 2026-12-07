@@ -7,16 +7,18 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pipelines.part3 import common as c, direction_b as b, direction_c as d
-from src.refinement.edge_aware import refine_edges
-from src.refinement.ablation import cpu_ablation, make_refiner
-from src.refinement.global_scale import image_log_ratio, fit_global_scale, apply_global_scale
+from src.common.provenance import refinement_protocol as c
+from pipelines.part3_b import development as b
+from pipelines.part3_c import predict as d
+from src.part3_c.edge_aware import refine_edges
+from src.part3_c.ablation import cpu_ablation, make_refiner
+from src.part3_b.global_scale import image_log_ratio, fit_global_scale, apply_global_scale
 
 
 def test_c_exact_cpu_port_and_holes():
     source = c.ROOT / 'github_repository/monocular-depth-video-consistency/src/exploration/edge_aware.py'
-    port=c.ROOT/'src/refinement/edge_aware.py'
-    origin=c.read_json(c.ROOT/'src/refinement/ORIGIN.json')
+    port=c.ROOT/'src/part3_c/edge_aware.py'
+    origin=c.read_json(c.ROOT/'src/part3_c/ORIGIN.json')
     assert hashlib.sha256(port.read_bytes()).hexdigest()==origin['files']['src/exploration/edge_aware.py']['lf_sha256']
     namespace = {}
     if source.exists(): exec(compile(source.read_text(), str(source), 'exec'), namespace)
@@ -50,7 +52,7 @@ def test_subset_or_nonfinite_scale_fit_rejected(ratios):
 
 
 def test_configuration_and_bootstrap_pairing():
-    config, _ = c.load_config(c.ROOT/'configs/part3/direction_c.yaml','depth_pro','c')
+    config, _ = c.load_config(c.ROOT/'configs/part3_c/refinement.yaml','depth_pro','c')
     assert config['parameters']['radius']==2
     rows=[]
     for i in range(4):
@@ -110,7 +112,7 @@ def mini(tmp_path, monkeypatch):
 
 def test_b_complete_development_freeze_and_partial_eval_replay(mini):
     tmp, source=mini
-    config,mc=c.load_config(c.ROOT/'configs/part3/direction_b.yaml','depth_pro','b')
+    config,mc=c.load_config(c.ROOT/'configs/part3_b/development.yaml','depth_pro','b')
     config['models']['depth_pro']['baseline']=str(source)
     dev=tmp/'dev';frozen=tmp/'frozen';out=tmp/'eval'
     b.predict(dev,config,mc,'depth_pro')
@@ -124,7 +126,7 @@ def test_b_complete_development_freeze_and_partial_eval_replay(mini):
 
 
 def test_b_smoke_cannot_freeze_and_development_tamper_rejected(mini):
-    tmp,_=mini;config,mc=c.load_config(c.ROOT/'configs/part3/direction_b.yaml','depth_pro','b')
+    tmp,_=mini;config,mc=c.load_config(c.ROOT/'configs/part3_b/development.yaml','depth_pro','b')
     dev=tmp/'dev';b.predict(dev,config,mc,'depth_pro',limit=2)
     assert b.verify(dev,mc)['prediction_files_checked']==2
     with pytest.raises(ValueError,match='Smoke/subset'):b.fit(tmp/'freeze',dev,config,mc,'depth_pro')
@@ -133,7 +135,7 @@ def test_b_smoke_cannot_freeze_and_development_tamper_rejected(mini):
 
 
 def test_c_full_method_and_two_ablations_raw_replay(mini):
-    tmp, source=mini;config,mc=c.load_config(c.ROOT/'configs/part3/direction_c.yaml','depth_pro','c')
+    tmp, source=mini;config,mc=c.load_config(c.ROOT/'configs/part3_c/refinement.yaml','depth_pro','c')
     config['models']['depth_pro']['baseline']=str(source)
     output=tmp/'c';d.run(output,config,mc,'depth_pro','cpu',limit=2)
     report=d.verify(output,mc)

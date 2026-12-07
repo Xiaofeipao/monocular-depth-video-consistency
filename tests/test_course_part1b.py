@@ -7,11 +7,11 @@ import numpy as np
 import pytest
 import torch
 import yaml
-from src.evaluation import framewise_clip as task
-from src.evaluation.course_video_inputs import prepare
-from src.metrics import video_diagnostics as d
-from src.video.common import sha256_file,read_json,write_json
-from src.models.depth_anything_v2_adapter import network_input_shape
+from src.part1_b import framewise_clip as task
+from src.common.video.course_inputs import prepare
+from src.common.metrics import video_diagnostics as d
+from src.common.video.common import sha256_file,read_json,write_json
+from src.common.models.depth_anything_v2_adapter import network_input_shape
 
 
 @pytest.fixture

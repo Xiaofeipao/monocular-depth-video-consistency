@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from src.video import collection, evaluation
-from src.video.common import read_json, sha256_file, write_json
+from src.common.video import collection, evaluation
+from src.common.video.common import read_json, sha256_file, write_json
 
 
 @pytest.fixture

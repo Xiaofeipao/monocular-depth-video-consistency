@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.metrics.depth import build_valid_mask, compute_depth_metrics
+from src.common.metrics.depth import build_valid_mask, compute_depth_metrics
 
 
 def test_identity_prediction_has_perfect_metrics() -> None:

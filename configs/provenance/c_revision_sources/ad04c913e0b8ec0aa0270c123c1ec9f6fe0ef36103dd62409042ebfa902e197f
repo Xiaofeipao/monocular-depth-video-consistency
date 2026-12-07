@@ -1,0 +1,334 @@
+"""B/C v3只读表级诊断与小规模剖面展示；不改算法、不选参、不调用模型。"""
+from pathlib import Path
+from datetime import datetime, timezone
+import argparse
+import hashlib
+import json
+import sys
+import shutil
+import importlib.metadata
+from collections import Counter
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+MODELS = ('depth_pro', 'unidepth_v2')
+METHODS = ('RAW', 'C_v3', 'C_v3_no_sharpen', 'C_v3_no_RGB')
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for block in iter(lambda: f.read(1024*1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def dump(path, value):
+    Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
+
+
+class Inputs:
+    def __init__(self):
+        self.files = {}
+
+    def track(self, path):
+        path = Path(path).resolve()
+        self.files[str(path.relative_to(ROOT))] = sha(path)
+        return path
+
+    def sealed(self, run, name):
+        run = Path(run)
+        meta = self.track(run/'run_metadata.json')
+        record = json.loads(meta.read_text())
+        status = json.loads(self.track(run/'status.json').read_text())
+        if status.get('status') != 'complete' or status.get('metadata_sha256') != sha(meta):
+            raise ValueError('Incomplete or unbound parent: '+str(run))
+        p = self.track(run/name)
+        if record['artifacts'].get(name) != sha(p):
+            raise ValueError('Parent artifact SHA differs: '+str(p))
+        return p
+
+
+def paired(rows, methods, expected=None):
+    if rows.duplicated(['sample_id', 'method']).any():
+        raise ValueError('Duplicate image/method')
+    ids = None
+    for method in methods:
+        group = rows[rows.method == method]
+        if expected is not None and len(group) != expected:
+            raise ValueError('Incomplete method coverage: '+method)
+        current = set(group.sample_id)
+        if ids is not None and ids != current:
+            raise ValueError('Methods have different image identities')
+        ids = current
+    scenes = rows.groupby('sample_id').scene.nunique()
+    if (scenes != 1).any():
+        raise ValueError('Scene identities differ across methods')
+
+
+def change_counts(values, eps=1e-12):
+    v = np.asarray(values, float)
+    return dict(improved=int((v < -eps).sum()), worsened=int((v > eps).sum()),
+                unchanged=int((abs(v) <= eps).sum()))
+
+
+def quantiles(values):
+    v = np.asarray(values, float)
+    return dict(zip(('q05', 'q25', 'median', 'q75', 'q95'), map(float, np.quantile(v, [.05,.25,.5,.75,.95]))))
+
+
+def common_width(profiles, methods):
+    if profiles.duplicated(['sample_id','profile_id','method']).any():
+        raise ValueError('Duplicate profile identity')
+    status = profiles.pivot(index=['sample_id','profile_id'], columns='method', values='status')
+    if set(methods)-set(status.columns):
+        raise ValueError('Missing profile method')
+    shared = status.index[(status[list(methods)] == 'measurable').all(axis=1)]
+    result = {}
+    for method in methods:
+        p = profiles[profiles.method == method].set_index(['sample_id','profile_id']).loc[shared]
+        result[method] = float(p.groupby(level='sample_id').width_10_90_px.mean().mean()) if len(p) else None
+    return result, len(shared)
+
+
+def transitions(profiles):
+    if profiles.duplicated(['sample_id','profile_id','method']).any():
+        raise ValueError('Duplicate profile identity')
+    p = profiles.pivot(index=['sample_id','profile_id'], columns='method', values='status')
+    if set(METHODS)-set(p.columns) or p[list(METHODS)].isna().any().any():
+        raise ValueError('Profile coverage differs')
+    counts = p.groupby(['RAW','C_v3']).size().rename('count').reset_index()
+    lost = p[(p.RAW == 'measurable') & (p.C_v3 != 'measurable')].copy()
+    def category(row):
+        no_rgb = row.C_v3_no_RGB == 'measurable'
+        no_sharpen = row.C_v3_no_sharpen == 'measurable'
+        if no_rgb and no_sharpen:return 'both_ablations_measurable'
+        if no_rgb:return 'only_no_RGB_measurable'
+        if no_sharpen:return 'only_no_sharpen_measurable'
+        return 'neither_ablation_measurable'
+    lost['association'] = [category(row) for row in lost.itertuples()]
+    return counts, lost.reset_index()
+
+
+def plot_setup():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    return plt
+
+
+def analyze_b(model, output, inputs):
+    base = ROOT/'outputs/part3/direction_b'/model
+    fit, evaluation = base/'estimators_fit_v1', base/'estimators_evaluation_v1'
+    rows = pd.read_csv(inputs.sealed(evaluation,'per_image.csv'))
+    scales = json.loads(inputs.sealed(fit,'frozen_scales.json').read_text())['scales']
+    paired(rows, ['RAW',*scales], 654)
+    dev = pd.read_csv(inputs.sealed(fit,'development_statistics.csv'))
+    if len(dev) != 795 or dev.sample_id.nunique() != 795:raise ValueError('Wrong development coverage')
+    # 2A表只作为既有尺度诊断；其manifest是历史封存依据，不宣称重算像素。
+    extra_root = ROOT/'outputs/part2/part2A/scale_boundary_v1'
+    manifest = json.loads(inputs.track(extra_root/'manifest.json').read_text())
+    extra_path = inputs.track(extra_root/'tables/per_image.csv')
+    if manifest['tables/per_image.csv'] != sha(extra_path):raise ValueError('2A table SHA differs')
+    extra = pd.read_csv(extra_path);extra = extra[extra.model == model].set_index('sample_id')
+    raw = rows[rows.method == 'RAW'].set_index('sample_id').sort_index()
+    if set(raw.index) != set(extra.index):raise ValueError('2A/B sample coverage differs')
+    extra = extra.loc[raw.index]
+    if not np.allclose(extra.primary_abs_rel,raw.abs_rel,rtol=1e-9,atol=1e-12):raise ValueError('2A/B RAW mismatch')
+    pairs=[]; scene_rows=[]; groups=[]; stats={}
+    ratio=extra.raw_scale_ratio
+    bins=np.where(ratio < .95,'too_shallow',np.where(ratio > 1.05,'too_deep','within_5pct'))
+    for method,s in scales.items():
+        improved = rows[rows.method == method].set_index('sample_id').loc[raw.index]
+        f=pd.DataFrame(dict(scene=raw.scene,raw_absrel=raw.abs_rel,calibrated_absrel=improved.abs_rel,
+                            delta_absrel=improved.abs_rel-raw.abs_rel,delta_rmse=improved.rmse-raw.rmse,
+                            delta_delta1=improved.delta1-raw.delta1,raw_scale_ratio=ratio,
+                            calibrated_scale_ratio=ratio*s,
+                            delta_abs_log_scale=abs(np.log(ratio*s))-abs(np.log(ratio)),scale_group=bins))
+        f.index.name='sample_id';f['method']=method;pairs.extend(f.reset_index().to_dict('records'))
+        g=f.groupby('scene').agg(images=('raw_absrel','size'),raw_absrel=('raw_absrel','mean'),
+                  calibrated_absrel=('calibrated_absrel','mean'),delta_absrel=('delta_absrel','mean'),
+                  delta_rmse=('delta_rmse','mean'),delta_delta1=('delta_delta1','mean')).reset_index()
+        g['method']=method;scene_rows.extend(g.to_dict('records'))
+        for name,v in f.groupby('scale_group'):
+            groups.append(dict(method=method,group=name,images=len(v),raw_absrel=float(v.raw_absrel.mean()),
+                               calibrated_absrel=float(v.calibrated_absrel.mean()),delta_absrel=float(v.delta_absrel.mean())))
+        before=-extra.log_bias.to_numpy();after=before-np.log(s)
+        stats[method]=dict(scale=float(s),images=change_counts(f.delta_absrel),scenes=change_counts(g.delta_absrel),
+            raw_scale_closer=change_counts(f.delta_abs_log_scale),delta_absrel=float(f.delta_absrel.mean()),
+            development_required_log_correction=quantiles(dev.mean_log_ratio),
+            test_required_log_correction=quantiles(before),test_residual_log_correction=quantiles(after),
+            worst_scenes=g.sort_values(['delta_absrel','scene'],ascending=[False,True]).head(5).to_dict('records'),
+            best_scenes=g.sort_values(['delta_absrel','scene']).head(5).to_dict('records'))
+    pd.DataFrame(pairs).to_csv(output/'per_image_changes.csv',index=False)
+    pd.DataFrame(scene_rows).to_csv(output/'per_scene_changes.csv',index=False)
+    pd.DataFrame(groups).to_csv(output/'scale_groups.csv',index=False)
+    plt=plot_setup();fig,axes=plt.subplots(1,2,figsize=(11,4))
+    axes[0].hist(dev.mean_log_ratio,bins=35,alpha=.5,density=True,label='795 development')
+    axes[0].hist(-extra.log_bias,bins=35,alpha=.5,density=True,label='654 test')
+    axes[0].set(xlabel='Required log correction: mean(log(GT / RAW))',ylabel='Density');axes[0].legend()
+    for m in scales:
+        p=pd.DataFrame([r for r in pairs if r['method']==m]);axes[1].scatter(p.raw_scale_ratio,p.delta_absrel,s=6,alpha=.4,label=m)
+    axes[1].axhline(0,color='k',lw=.7);axes[1].set(xlabel='RAW median(prediction / GT)',ylabel='AbsRel(calibrated) - AbsRel(RAW)');axes[1].legend(fontsize=8)
+    fig.tight_layout();fig.savefig(output/'scale_generalization.png',dpi=150);plt.close(fig)
+    return dict(model=model,methods=stats,scene_aggregation='image means within each scene; global results remain image weighted',
+                diagnostic_only=True,scale_groups='RAW median(pred/GT): <0.95, [0.95,1.05], >1.05; no refitting',
+                log_correction='Positive means RAW is too shallow; residual = required - log(frozen scale); unclipped shape diagnostic, not official clipped accuracy')
+
+
+def analyze_c(model, output, inputs):
+    base=ROOT/'outputs/part3/direction_c_v3'/model
+    development=base/'development_v1';evaluation=base/'evaluation_v1'
+    cfg=json.loads(inputs.sealed(evaluation,'summary.json').read_text())
+    selection=json.loads(inputs.sealed(development,'selection_before_validation.json').read_text())
+    candidates=[r['candidate'] for r in selection['ranking']]
+    tune=pd.read_csv(inputs.sealed(development,'tune/per_image.csv'))
+    profiles=pd.read_csv(inputs.sealed(development,'tune/profiles.csv'))
+    paired(tune,['RAW',*candidates],636)
+    widths,common=common_width(profiles,['RAW',*candidates])
+    candidate_rows=[]
+    for method in ['RAW',*candidates]:
+        t=tune[tune.method==method];p=profiles[profiles.method==method]
+        candidate_rows.append(dict(method=method,selected=method==selection['selected'],images=len(t),
+          si=float(t.si_boundary_f1.mean()),abs_rel=float(t.abs_rel.mean()),
+          texture_fraction=float(t.texture_spurious_fraction.mean()),width_common_px=widths[method],
+          common_profiles=common,measurable=int((p.status=='measurable').sum()),
+          ambiguous=int((p.status=='ambiguous_crossings').sum()),
+          weak=int((p.status=='weak_contrast').sum())))
+    pd.DataFrame(candidate_rows).to_csv(output/'tune_candidates.csv',index=False)
+    formal=pd.read_csv(inputs.sealed(evaluation,'profiles.csv'))
+    counts,lost=transitions(formal)
+    counts.to_csv(output/'profile_transitions.csv',index=False);lost.to_csv(output/'lost_profiles.csv',index=False)
+    # 两个消融均为相同冻结参数：这是配对关联诊断，不是各组件的独立最优结果。
+    associations=dict(Counter(lost.association))
+    lost_per_scene=lost.merge(formal[formal.method=='RAW'][['sample_id','profile_id','scene']],on=['sample_id','profile_id'],validate='one_to_one')
+    lost_per_scene.groupby('scene').size().rename('lost_profiles').sort_values(ascending=False).to_csv(output/'lost_profiles_per_scene.csv')
+    data=pd.DataFrame(candidate_rows);plt=plot_setup();fig,ax=plt.subplots(1,2,figsize=(11,4))
+    ax[0].scatter(data.width_common_px,data.si,c=np.arange(len(data)),cmap='viridis')
+    for row in candidate_rows:ax[0].annotate(row['method'],(row['width_common_px'],row['si']),fontsize=6)
+    ax[0].set(xlabel='Tune common-support width (px), lower is sharper',ylabel='Tune SI F1')
+    ax[1].bar(data.method,data.ambiguous);ax[1].tick_params(axis='x',labelrotation=65,labelsize=7);ax[1].set(ylabel='Ambiguous profiles on the fixed tune profiles')
+    fig.tight_layout();fig.savefig(output/'candidate_tradeoffs.png',dpi=150);plt.close(fig)
+    return dict(model=model,selected_unchanged=selection['selected'],candidates=candidate_rows,
+                raw_profiles=int((formal.method=='RAW').sum()),lost_from_raw_measurable=len(lost),
+                associations=associations,transitions=counts.to_dict('records'),
+                interpretation='Ablation association only; no exclusive causal attribution. Common widths use RAW plus all SIX candidates, image weighted, not all 8 formal methods.',
+                cases_command='Run c-cases for deterministic post-hoc images of each loss association and a measurable control.')
+
+
+def analyze_cases(model, output, inputs):
+    from src.common.data.nyuv2 import NYUv2LabeledDataset
+    from src.common.metrics.scale_boundary import extract_profile, profile_shape
+    import yaml
+    base=ROOT/'outputs/part3/direction_c_v3'/model/'evaluation_v1'
+    formal=pd.read_csv(inputs.sealed(base,'profiles.csv'));_,lost=transitions(formal)
+    scores=pd.read_csv(inputs.sealed(base,'per_image.csv'))
+    selected=[]
+    for name, group in lost.groupby('association',sort=True):
+        row=group.sort_values(['sample_id','profile_id']).iloc[0]
+        selected.append((name,row.sample_id,int(row.profile_id)))
+    wide=formal.pivot(index=['sample_id','profile_id'],columns='method',values='status')
+    control=wide.index[(wide[list(METHODS)]=='measurable').all(axis=1)]
+    if len(control):selected.append(('measurable_control',control[0][0],int(control[0][1])))
+    source=ROOT/'outputs/part2/part2A'/('depth_pro_nyuv2' if model=='depth_pro' else 'unidepth_v2_nyuv2')/'frozen_v1'
+    # 资源SHA须与既有正式运行输入绑定一致；不读取GT来改变预测或选参。
+    meta=json.loads((base/'run_metadata.json').read_text())
+    dataset_path=ROOT/'data/nyuv2/nyu_depth_v2_labeled.mat';split_path=ROOT/'data/nyuv2/splits.mat'
+    for path in [dataset_path,split_path]:
+        digest=sha(inputs.track(path));expected=meta['input_files'].get(str(path))
+        if expected != digest:raise ValueError('Dataset/split not bound to formal input: '+str(path))
+    source_path=ROOT/'src/common/metrics/scale_boundary.py';inputs.track(source_path)
+    if sha(source_path)!=meta['source_sha256']['src/common/metrics/scale_boundary.py']:raise ValueError('Profile source differs')
+    plt=plot_setup();allrows=[]
+    with NYUv2LabeledDataset(dataset_path,split_path) as ds:
+        for category,key,number in selected:
+            target_rows=formal[(formal.sample_id==key)&(formal.profile_id==number)].set_index('method')
+            profile=target_rows.loc['RAW'].to_dict()
+            for k in ['x','y','radius_px']:profile[k]=int(profile[k])
+            sample=ds.get_test_sample(int(key.split('_')[1]));assert sample.matlab_index_1based==int(key.split('_')[-1])
+            arrays={'GT':sample.depth_m};data={}
+            for method in METHODS:
+                path=source/'predictions'/(key+'.npz') if method=='RAW' else base/'predictions'/method/(key+'.npz')
+                if method=='RAW':
+                    inputs.track(path);expected=scores[(scores.sample_id==key)&(scores.method=='RAW')].source_prediction_sha256.iloc[0]
+                    if sha(path)!=expected:raise ValueError('RAW source differs')
+                else:inputs.sealed(base,str(path.relative_to(base)))
+                with np.load(path,allow_pickle=False) as z:arrays[method]=z['depth_m'].copy()
+            fig,ax=plt.subplots(1,3,figsize=(15,4));ax[0].imshow(sample.rgb)
+            x,y=profile['x']+41,profile['y']+45;r=profile['radius_px']
+            if profile['axis']=='x':ax[0].plot([x-r,x+r],[y,y],'r-')
+            else:ax[0].plot([x,x],[y-r,y+r],'r-')
+            ax[0].set_title(key+' / '+category,fontsize=8);ax[0].axis('off')
+            for method,z in arrays.items():
+                v=extract_profile(z[45:471,41:601],profile);data[method]=v.tolist()
+                s=profile_shape(v,5,1.10 if method=='GT' else 1.05)
+                ax[1].plot(v,label=method,lw=1)
+                if s['log_contrast']>=np.log(1.10 if method=='GT' else 1.05):
+                    ax[2].plot((v-s['left_m'])/(s['right_m']-s['left_m']),label=method,lw=1)
+                if method!='GT':
+                    original=target_rows.loc[method]
+                    if s['status']!=original.status or s['crossing_50_count']!=int(original.crossing_50_count):raise ValueError('Case status replay differs')
+            for level in [.1,.5,.9]:ax[2].axhline(level,lw=.5,color='gray',ls='--')
+            ax[1].set(xlabel='Profile sample index',ylabel='Depth (m)');ax[1].legend(fontsize=6)
+            ax[2].set(xlabel='Profile sample index',ylabel='Own-plateau normalized shape (not metric alignment)');ax[2].legend(fontsize=6)
+            fig.tight_layout();name=key+f'_profile{number}';fig.savefig(output/(name+'.png'),dpi=140);plt.close(fig)
+            row=dict(category=category,sample_id=key,profile_id=number,scene=sample.scene,
+                     coordinate_system='profiles.csv uses crop-local coordinates; full RGB adds x=41,y=45',
+                     profile=profile,status={m:target_rows.loc[m].status for m in METHODS},values_m=data,
+                     image=name+'.png',selection='lexicographically first in each ablation-loss group; post-hoc, not representative prevalence')
+            dump(output/(name+'.json'),row);allrows.append({k:row[k] for k in ['category','sample_id','profile_id','scene','status','image']})
+    return dict(model=model,cases=allrows,scope='Selected cases only; status/crossing replay from existing arrays. No new C inference or component causal proof.')
+
+
+def verify_run(output, task, model):
+    output=Path(output)
+    status=json.loads((output/'status.json').read_text())
+    if status.get('status')!='complete' or status.get('metadata_sha256')!=sha(output/'run_metadata.json'):
+        raise ValueError('Analysis metadata/status differs')
+    record=json.loads((output/'run_metadata.json').read_text())
+    if record['task']!=task or record['model']!=model:
+        raise ValueError('Analysis identity differs')
+    actual={str(p.relative_to(output)) for p in output.rglob('*') if p.is_file() and p.name not in ('run_metadata.json','status.json')}
+    if actual!=set(record['artifacts']):raise ValueError('Analysis artifact coverage differs')
+    for name,digest in record['artifacts'].items():
+        if sha(output/name)!=digest:raise ValueError('Analysis artifact differs: '+name)
+    for name,digest in record['input_sha256'].items():
+        if sha(ROOT/name)!=digest:raise ValueError('Analysis input differs: '+name)
+    for name,digest in record['source_sha256'].items():
+        if sha(output/'provenance/source'/name)!=digest:raise ValueError('Source snapshot differs')
+        if sha(ROOT/name)!=digest:raise ValueError('Current analysis source differs')
+    return dict(passed=True,scope='SHA/coverage/source/identity only; no numeric replay',
+                artifacts=len(actual),inputs=len(record['input_sha256']))
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('task',choices=['b','c','c-cases'])
+    parser.add_argument('--model',choices=MODELS,required=True)
+    parser.add_argument('--output-dir',type=Path,required=True)
+    parser.add_argument('--verify',action='store_true',help='只校验既有分析SHA/来源/身份；不冒充数值重放')
+    args=parser.parse_args();output=args.output_dir.resolve()
+    expected=ROOT/'outputs/part3'/('direction_b' if args.task=='b' else 'direction_c_v3')/args.model
+    if not output.is_relative_to(expected) or output==expected:raise ValueError('Use a new analysis subdirectory of the corresponding model output')
+    if args.verify:
+        print(json.dumps(verify_run(output,args.task,args.model),ensure_ascii=False));return
+    output.mkdir(parents=True,exist_ok=False);dump(output/'status.json',dict(status='running'))
+    inputs=Inputs()
+    function={'b':analyze_b,'c':analyze_c,'c-cases':analyze_cases}[args.task]
+    result=function(args.model,output,inputs);dump(output/'summary.json',result)
+    tracked=[Path(__file__), ROOT/'src/common/data/nyuv2.py', ROOT/'src/common/metrics/scale_boundary.py']
+    for path in tracked:
+        dest=output/'provenance/source'/path.relative_to(ROOT);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,dest)
+    record=dict(protocol='bc_readonly_analysis_v1',command=sys.argv,created_at_utc=datetime.now(timezone.utc).isoformat(),
+        task=args.task,model=args.model,python=sys.version,
+        packages={p:importlib.metadata.version(p) for p in ('numpy','pandas','matplotlib','h5py','scipy')},input_sha256=inputs.files,
+        source_sha256={str(p.relative_to(ROOT)):sha(p) for p in tracked},
+        no_parameter_selection=True,no_predictions_modified=True,formal_evaluation_replayed=False,
+        artifacts={str(p.relative_to(output)):sha(p) for p in output.rglob('*') if p.is_file() and p.name!='status.json'})
+    dump(output/'run_metadata.json',record);dump(output/'status.json',dict(status='complete',metadata_sha256=sha(output/'run_metadata.json')))
+    print(json.dumps(dict(output=str(output),status='complete'),ensure_ascii=False))
+
+
+if __name__=='__main__':main()

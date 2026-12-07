@@ -1,17 +1,14 @@
 # Part 1 配置
 
-[`middlebury_sgbm.yaml`](middlebury_sgbm.yaml)定义两组fixed基线、quarter标定、LR=1 px、全GT域的MAE/覆盖、Bad与米制/距离诊断。`development_search`保存研究共用网格，不存在独立的第三条选参流程。
+| 配置 | 用途与正式产物 |
+|---|---|
+| [middlebury_sgbm.yaml](middlebury_sgbm.yaml) | BM/SGBM两组fixed、quarter标定、LR=1px与全GT评价；`outputs/part1/part1A/middlebury/fixed_v1/` |
+| [middlebury_coverage.yaml](middlebury_coverage.yaml) | 共用开发网格，冻结matched_coverage/matched_error后评价10场景；`coverage_study_v1/` |
+| [dav2_video.yaml](dav2_video.yaml) | 指定片段DA-V2-S逐帧relative/FP16、连续原始帧与整段固定色标；`outputs/part1/part1B/dav2_video/rollercoaster_v1/` |
+| [dav2_nyuv2.yaml](dav2_nyuv2.yaml) | 保留的654图GT辅助aligned_relative扩展；`outputs/part1/part1B/dav2_nyuv2/frozen_v1/` |
 
-```bash
-./scripts/part1/run_middlebury.sh
-./scripts/part1/run_middlebury.sh --mode verify
-./scripts/part1/study_middlebury_coverage.sh
-./scripts/part1/study_middlebury_coverage.sh --mode verify
-```
+`middlebury_sgbm.yaml`的`development_search`是误差—覆盖率研究共用的网格定义，不另设独立选参任务。fixed的30份与研究的60份预测均已重算，完整协议/指令/取舍见[Step 1](../../docs/step1.md)。
 
-前两条写入/核验`outputs/part1/middlebury/fixed_v1/`；后两条使用[`middlebury_coverage.yaml`](middlebury_coverage.yaml)，开发集冻结matched_coverage/matched_error后评价10个独立场景，输出`coverage_study_v1/`。默认目录已完成，run拒绝覆盖；重新运行请指定新空目录。当前30份fixed与60份研究预测均通过原始重算，完整协议/指令/结果见[Step 1](../../docs/step1.md)。
+1B指定素材已有70帧运行与核验，课程100帧素材问题保留。NYUv2对齐只用于诊断，不作为原生米制结果；完整命令和分析见[Step 2](../../docs/step2.md)。
 
-Part 1B当前主线为[dav2_video.yaml](dav2_video.yaml)，入口`scripts/part1/run_dav2_video.sh`，指定`data/davis_rollercoaster.mp4`的连续原始帧、原FPS、640长边、DA-V2-S/FP16。固定整段色标、保存raw及可选时序/边缘诊断，不依赖VDA或RAFT；当前70帧运行/重算已完成，100帧素材问题保留。详见[Step 2](../../docs/step2.md)。
-
-[dav2_nyuv2.yaml](dav2_nyuv2.yaml)为保留的GT辅助aligned_relative扩展，标准654张完整结果位于`outputs/part1/dav2_nyuv2/frozen_v1/`，不修改既有预测或评价。它不作为新版视频主线或Part 2A原生米制结果。旧自录2B需要的共同配置/源码仍只读保留，独立1B重复入口和未绑定配置已清理。
-
+已有默认正式目录不覆盖，独立复现使用新的输出目录；不改动绑定科学来源的配置来追逐测试数字。

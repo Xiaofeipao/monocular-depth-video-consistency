@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from src.metrics.relative_alignment import align_inverse_depth
-from src.metrics.depth import compute_depth_metrics
+from src.common.metrics.relative_alignment import align_inverse_depth
+from src.common.metrics.depth import compute_depth_metrics
 
 
 def problem():

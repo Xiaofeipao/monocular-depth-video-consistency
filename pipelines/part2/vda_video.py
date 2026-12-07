@@ -6,8 +6,8 @@ import json
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from src.evaluation import temporal_clip as task
-from src.video.common import write_json
+from src.part2_b import temporal_clip as task
+from src.common.video.common import write_json
 
 
 def main(argv=None):

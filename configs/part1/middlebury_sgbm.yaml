@@ -101,7 +101,7 @@ visualization:
     - 570
     - 350
 outputs:
-  root: outputs/part1/middlebury
+  root: outputs/part1/part1A/middlebury
   evaluation_run: fixed_v1
   save_npz: true
   save_visualizations: true

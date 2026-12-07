@@ -9,8 +9,8 @@ dataset:
   split_variable: testNdxs
   expected_test_images: 654
 baseline_outputs:
-  depth_pro: outputs/part2/depth_pro_nyuv2/frozen_v1
-  unidepth_v2: outputs/part2/unidepth_v2_nyuv2/frozen_v1
+  depth_pro: outputs/part2/part2A/depth_pro_nyuv2/frozen_v1
+  unidepth_v2: outputs/part2/part2A/unidepth_v2_nyuv2/frozen_v1
 evaluation:
   crop:
     convention: Python half-open [top:bottom, left:right]
@@ -67,4 +67,4 @@ statistics:
   bootstrap_unit: image
   seed: 42
 outputs:
-  root: outputs/part2/key_analysis
+  root: outputs/part2/part2A/key_analysis

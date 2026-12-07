@@ -12,19 +12,19 @@ import cv2
 import numpy as np
 import pytest
 
-from src.video import common, runner
-from src.video.common import read_json, sha256_file, write_json
-from src.video.frames import SCHEMA_VERSION, validate_manifest
+from src.common.video import common, runner
+from src.common.video.common import read_json, sha256_file, write_json
+from src.common.video.frames import SCHEMA_VERSION, validate_manifest
 
 
 @pytest.fixture
 def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
     project = tmp_path / "project"
-    for name in ("src/video", "src/models", "src/metrics", "pipelines/video", "weights", "DA", "VDA"):
+    for name in ("src/common/video", "src/common/models", "src/common/metrics", "pipelines/video", "weights", "DA", "VDA"):
         (project / name).mkdir(parents=True, exist_ok=True)
-    scientific = project / "src/video/scientific.py"
+    scientific = project / "src/common/video/scientific.py"
     scientific.write_text("# fixed scientific implementation\n")
-    (project / "src/metrics/temporal.py").write_text("# temporal implementation\n")
+    (project / "src/common/metrics/temporal.py").write_text("# temporal implementation\n")
     monkeypatch.setattr(common, "PROJECT_ROOT", project)
     monkeypatch.setattr(runner, "PROJECT_ROOT", project)
 
@@ -90,7 +90,7 @@ def freeze(workspace: dict, *, changes: dict | None = None, filename: str = "pro
 
 
 def install_dav2(monkeypatch: pytest.MonkeyPatch, *, warmup: int = 2, failure: str | None = None) -> list:
-    from src.models import depth_anything_v2_adapter as module
+    from src.common.models import depth_anything_v2_adapter as module
     instances = []
 
     class Adapter:
@@ -114,7 +114,7 @@ def install_dav2(monkeypatch: pytest.MonkeyPatch, *, warmup: int = 2, failure: s
 
 
 def install_vda(monkeypatch: pytest.MonkeyPatch, *, warmup: int = 2, reuse_buffer: bool = False) -> list:
-    from src.models import video_depth_anything_adapter as module
+    from src.common.models import video_depth_anything_adapter as module
     instances = []
 
     class Adapter:
@@ -139,8 +139,8 @@ def test_freeze_binds_real_input_scientific_source_weights_and_refuses_overwrite
     path = freeze(workspace)
     protocol = read_json(path)
     assert protocol["manifest_sha256"] == sha256_file(workspace["manifest_path"])
-    assert protocol["project_source_sha256"]["src/video/scientific.py"] == sha256_file(workspace["scientific"])
-    assert base64.b64decode(protocol["project_source_archive_base64"]["src/video/scientific.py"], validate=True) == workspace["scientific"].read_bytes()
+    assert protocol["project_source_sha256"]["src/common/video/scientific.py"] == sha256_file(workspace["scientific"])
+    assert base64.b64decode(protocol["project_source_archive_base64"]["src/common/video/scientific.py"], validate=True) == workspace["scientific"].read_bytes()
     assert protocol["resources"]["dav2"]["checkpoint_sha256"] == workspace["config"]["models"]["dav2"]["sha256"]
     assert protocol["scope"]["is_course_self_recorded"] is False
     before = path.read_bytes()
@@ -180,7 +180,7 @@ def test_load_protocol_rejects_configuration_edited_inside_frozen_json(workspace
 def test_frozen_source_archive_cannot_disagree_with_scientific_hash(workspace: dict) -> None:
     path = freeze(workspace)
     protocol = read_json(path)
-    protocol["project_source_archive_base64"]["src/video/scientific.py"] = base64.b64encode(b"wrong source bytes").decode("ascii")
+    protocol["project_source_archive_base64"]["src/common/video/scientific.py"] = base64.b64encode(b"wrong source bytes").decode("ascii")
     # Reseal to isolate the archive-to-code SHA check from the outer payload
     # integrity check; the wrong scientific bytes must still be rejected.
     protocol["protocol_content_sha256"] = runner._protocol_digest(protocol)
@@ -259,7 +259,7 @@ def test_vda_first_measured_pass_does_not_alias_reused_model_output(workspace: d
 
 
 def test_repeated_timing_does_not_select_the_temporally_smoother_prediction(workspace: dict, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.models import video_depth_anything_adapter as module
+    from src.common.models import video_depth_anything_adapter as module
 
     class Adapter:
         def __init__(self, **kwargs):
@@ -339,7 +339,7 @@ def test_verify_run_rejects_prediction_or_binding_tampering(workspace: dict, mon
 
 
 def test_flow_preserves_forward_backward_order_geometry_and_input_binding(workspace: dict, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.video import flow
+    from src.common.video import flow
     calls = []
 
     class Estimator:
@@ -375,7 +375,7 @@ def test_flow_preserves_forward_backward_order_geometry_and_input_binding(worksp
 
 
 def test_flow_failure_is_recorded_without_claiming_complete(workspace: dict, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.video import flow
+    from src.common.video import flow
 
     class Estimator:
         def __init__(self, **kwargs):

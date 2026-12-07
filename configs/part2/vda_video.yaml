@@ -25,7 +25,7 @@ inference:
   input_size: 518
   warmup: 1
   timing_repeats: 3
-output: outputs/part2/vda_video/rollercoaster_v1
+output: outputs/part2/part2B/vda_video/rollercoaster_v1
 visualization:
   palette: TURBO
   percentiles: [1, 99]

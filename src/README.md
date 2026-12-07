@@ -1,22 +1,32 @@
-# 公共实现
+# 源码职责
+
+本目录放项目自有实现。命令入口位于`scripts/`，运行编排位于`pipelines/`；完整操作见[文档索引](../docs/README.md)。
+
+每个源码文件的用途、公共视频组件的保留原因和B/C调用关系见[项目文件架构](../docs/project_structure.md)。
 
 | 目录 | 职责 |
 |---|---|
-| `data/` | NYUv2 HDF5/split读取、稳定样本身份与输出schema |
-| `models/` | 官方DA-V2、VDA、Depth Pro、UniDepth适配器，保持原生输出 |
-| `stereo/` | Middlebury读取、毫米转米、BM/SGBM、LR、全GT评价与选参绑定 |
-| `metrics/` | 七项深度指标、SI/其他边缘指标与时序诊断 |
-| `analysis/` | 静态尺度/边界与经典双目误差—覆盖率分析 |
-| `evaluation/` | 当前课程1B/2B共同输入、独立和同帧分析/重算 |
-| `video/` | 帧提取、官方预处理、光流、运行与报告公共依赖 |
-| `visualization/` | 经典双目、米制图像、尺度/边界与视频展示 |
-| `refinement/` | Part 3 B/C，见下文 |
-| `part3_studies/` | 三种全局尺度估计、两个固定经典对照和边界/纹理诊断；与refinement算子按职责配合 |
+| `common/data/` | NYUv2 HDF5/split读取、稳定样本身份与输出schema |
+| `common/models/` | 四个官方模型的适配器，保持原生输出 |
+| `common/metrics/` | 深度、边缘、剖面、尺度与时序指标 |
+| `common/video/` | 抽帧、光流、JSON/SHA、通用运行与报告组件 |
+| `common/visualization/` | 双目、米制图像、尺度/边界与视频展示 |
+| `common/provenance/` | 路径解析、历史来源核验、B/C共同协议与配对统计 |
+| `part1_a/` | Step 1：Middlebury读取、几何、BM/SGBM、固定基线、覆盖率研究与历史重放 |
+| `part1_b/` | Step 2：DA-V2逐帧任务，以及独立的NYUv2对齐扩展 |
+| `part2_a/` | Step 3：两模型原生米制推理/评价、关键分析与尺度/边界分析 |
+| `part2_b/` | Step 4：VDA独立任务与单独启动的DA/VDA同帧比较 |
+| `part3_b/` | B全局尺度应用、中位log参考与三种尺度估计 |
+| `part3_c/` | C固定联合滤波、两个消融、经典对照和定位/宽度/纹理诊断 |
+| `part3_c_v2/` | C v2从RAW作双侧平台检验、过渡压缩、RGB定位、平坦区去噪和局部限幅 |
+| `background_blur/` | 独立静态应用：同焦点的深度控制虚化、背景归一化卷积和线性RGB合成；只读RAW/C预测 |
 
-`refinement/global_scale.py`只从完整开发图的log比例拟合一个全局尺度，随后对测试预测应用；不逐测试图对齐。
+Step 0是环境和资源准备，对应根目录环境文件及`scripts/`，无需单独建立源码包。按任务开发时先找相应Part目录；多个任务共用的数据、模型和评分代码集中在common，保持同一评价定义。
 
-`refinement/edge_aware.py`是main固定5×5 RGB/log-depth联合引导逆深度滤波的CPU/CUDA移植，保留无效位置；`ablation.py`提供同设置的CPU组件移除与统一后端选择。它们不读取GT、相机或另一模型深度，不训练。
+`part3_b/global_scale.py`仅从开发集拟合全局尺度，测试图不单独对齐。C算子不接收GT或B输出，不训练。v2开发选参由各自流水线组织，测试时只应用冻结参数；完整v2不调用v1算子生成输出。共享协议、配对统计和历史快照核验在`common/provenance/refinement_*.py`。
 
-来源commit、原始及LF源码SHA见`refinement/ORIGIN.json`，MIT许可见`refinement/MAIN_LICENSE.txt`。B/C三规则与六方法正式结果、核验报告及分析已生成；测试/同公式滤波重放的范围仍分别说明。方法、命令和状态见[Step B](../docs/stepB.md)、[Step C](../docs/stepC.md)。
+借用实现的commit与源码SHA见[ORIGIN.json](part3_c/ORIGIN.json)，MIT许可见[MAIN_LICENSE.txt](part3_c/MAIN_LICENSE.txt)。原执行时的来源和许可保持真实；现有运行核验当时源码快照，不将旧元数据改写为当前路径。
 
-Part 1A的`stereo/development.py`提供候选公共评分，误差—覆盖率研究统一管理两种选择；`analysis/stereo_history.py`仅在临时隔离目录中重放已有研究的不可变源码快照，以保持历史产物可核验。固定基线与研究入口见[Step 1](../docs/step1.md)。
+`part1_a/history.py`仅在临时隔离目录中重放既有研究的源码快照。`common/provenance/layout.py`按固定清单解析搬迁后的输出及历史来源，不改写旧元数据，不伪造旧SHA。具体核验范围与方法限制见[Step 1](../docs/step1.md)、[Step B](../docs/stepB.md)、[Step C](../docs/stepC.md)、[Step C v2](../docs/stepC_v2.md)、[Step C v2](../docs/stepC_v2.md)。
+
+C v2的controls/diagnostics/reporting/refine均在part3_c_v2内，公共NYUv2指标由common复用；不导入C v1任务模块，不读取或比较C v1产物。

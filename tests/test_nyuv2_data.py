@@ -4,7 +4,7 @@ import h5py
 import numpy as np
 from scipy.io import savemat
 
-from src.data.nyuv2 import NYUv2LabeledDataset, load_nyuv2_test_indices
+from src.common.data.nyuv2 import NYUv2LabeledDataset, load_nyuv2_test_indices
 
 
 def _string_reference(file: h5py.File, name: str, value: str):

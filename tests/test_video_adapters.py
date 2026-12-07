@@ -12,11 +12,11 @@ import numpy as np
 import pytest
 import torch
 
-from src.models.depth_anything_v2_adapter import (
+from src.common.models.depth_anything_v2_adapter import (
     DepthAnythingV2Adapter, _configure_cpu_attention, _import_official, _runtime, _transform,
     network_input_shape,
 )
-from src.models.video_depth_anything_adapter import VideoDepthAnythingAdapter, window_metadata
+from src.common.models.video_depth_anything_adapter import VideoDepthAnythingAdapter, window_metadata
 
 
 ROOT = Path(__file__).resolve().parents[1]
