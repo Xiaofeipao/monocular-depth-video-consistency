@@ -3,7 +3,7 @@
 作者：Fei GAO、Jiongxu CHEN。
 
 - [英文PDF](report.pdf)：CVPR双栏格式，8页正文、1页参考文献与1页附录。
-- [LaTeX源码](report.tex)：正文、公式、表格和16条参考文献。
+- [LaTeX源码](report.tex)：正文、公式、表格；16条参考文献由 `references.bib` 管理。
 
 ## 内容组织
 
@@ -20,11 +20,13 @@
 
 ## 文件说明与编译
 
-`report.tex`为英文报告源码，`report.pdf`为编译成品；`figures/`包含正文引用的10张图片。`cvpr.sty`提供排版样式，保留其原始文件说明。参考文献直接写在`report.tex`的`thebibliography`环境中，不需要BibTeX或额外的参考文献数据库。
+`report.tex`为英文报告源码，`report.pdf`为编译成品；`figures/`包含正文引用的10张图片。`cvpr.sty`提供排版样式，保留其原始文件说明。参考文献由 `references.bib` 管理，使用官方 `ieeenat_fullname.bst`，通过 BibTeX 生成。
 
 在本目录使用安装了常规宏包的LaTeX环境执行：
 
 ```bash
+pdflatex -interaction=nonstopmode -halt-on-error report.tex
+bibtex report
 pdflatex -interaction=nonstopmode -halt-on-error report.tex
 pdflatex -interaction=nonstopmode -halt-on-error report.tex
 ```

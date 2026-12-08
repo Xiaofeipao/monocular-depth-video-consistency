@@ -165,7 +165,7 @@ Table~\ref{tab:video} reports prediction stability. VDA reduces flow-corresponde
 \label{fig:temporal}
 \end{figure}
 
-Figure~\ref{fig:video} keeps the moving train and crossing supports at matched coordinates. Both models merge some thin gaps into broader foreground regions; temporal context does not guarantee correct boundary geometry. Color and silhouette changes must be read alongside the moving RGB objects, not interpreted automatically as flicker. In full-frame diagnostics, pair 28--29 improves flow RMSE/$S$ from .04225 to .03578, whereas pair 2--3 worsens from .03767 to .04180 even though its MAE improves. Their edge-change proxy also worsens. Thus lower average change can coexist with localized residual errors. 
+Figure~\ref{fig:video} keeps the moving train and crossing supports at matched coordinates. Both models merge some thin gaps into broader foreground regions; temporal context does not guarantee correct boundary geometry. Color and silhouette changes must be read alongside the moving RGB objects, not interpreted automatically as flicker. In full-frame diagnostics, pair 28--29 improves flow RMSE/$S$ from .04225 to .03578, whereas pair 2--3 worsens from .03767 to .04180 even though its MAE improves. Their edge-change proxy also worsens. Thus lower average change can coexist with localized residual errors.
 
 \section{Lightweight Corrections for Metric Images}
 \subsection{Shared development discipline}
@@ -215,7 +215,7 @@ AbsRel-opt. & 0.94288 & 0.10148 & 0.39417 & 0.89748\\
 \paragraph{Generalization and limits.} All six scale-versus-RAW AbsRel intervals are below zero. UniDepth AbsRel-optimal RMSE has interval $[-.01575,+.00663]$ m; its RMSE is .00489 m above median-log calibration. Development/test required-log-correction medians are .03875/.04523 for Depth Pro and $-.04750/-.04854$ for UniDepth, supporting a center shift on this split. A constant does not reduce the spread of image-specific corrections, restore absent objects, or move misplaced edges. The calibrated output is not a new native metric model; \texttt{alignment:none} excludes test-GT fitting.
 
 \subsection{C: RAW-based local transition compression}\label{sec:local}
-\paragraph{Geometry-supported update.} Let $r=\log p$. A lightly blurred guide estimates the gradient normal, but output starts from RAW rather than from a smoothed depth map. Samples at offsets $\pm6,\pm8,\pm10$ px estimate two median log-depth plateaus $\ell,u$. Predicted contrast, plateau stability, and an interior-position gate suppress unsupported updates (Fig.~\ref{fig:method}). RGB gradient energy along the normal supplies only a bounded location correction, at most .35 px; it supplies no depth plateau.
+\paragraph{Geometry-supported update.} Our aim is to sharpen an existing depth transition rather than infer a new object. Where RAW depth supports two stable surfaces, we compress the transition between them. RGB provides a bounded position correction but no new depth levels; unsupported regions remain largely unchanged. Let $r=\log p$. A lightly blurred guide estimates the gradient normal, but output starts from RAW rather than from a smoothed depth map. Samples at offsets $\pm6,\pm8,\pm10$ px estimate two median log-depth plateaus $\ell,u$. Predicted contrast, plateau stability, and an interior-position gate suppress unsupported updates (Fig.~\ref{fig:method}). RGB gradient energy along the normal limits the location correction to .35 px.
 
 \begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/refinement_method.pdf}
 \caption{C system overview. A RAW depth surface provides normals and plateau support. RGB supplies a bounded position cue; nonlinear remapping contracts the transition. A depth-supported gate blends the residual, then RAW-relative bounds limit its amplitude. Dashed/solid profiles illustrate RAW/refinement; the upper skip path supplies the unchanged RAW reference for residual bounds. $\Pi_{\mathcal A}$ projects onto the intersection of the RAW local log-depth envelope and $r\pm\epsilon$.}
@@ -252,6 +252,8 @@ UniDepthV2-S & RAW & 0.11454 & 0.39885 & 0.89218 & 0.11301 & 6.104 & 2.057 & 104
  & Full C & 0.11457 & 0.39960 & 0.89216 & 0.12962 & 5.175 & 2.022 & 966/119 & 0.689\\
 \bottomrule\end{tabular}\end{table*}
 
+\paragraph{Post-hoc gate diagnostic.} The gate is active ($g>10^{-4}$) on 15.43\%/14.65\% of evaluated pixels. After a $5\times5$ dilation, the active mask overlaps 81.99\%/80.04\% of GT edge pixels. These image-averaged proportions measure update-region proximity, not successful edge recovery. GT is used only for this diagnostic, not to activate the operator.
+
 \paragraph{Boundary score and actual sharpness.} Official SI uses clipped adjacent-depth relations and ten ratio thresholds, while our spatial edge F1 uses unclipped arrays, depth ratio 1.05 and 1-pixel tolerance. Neither substitutes for width or localization. Full C raises SI by .02313/.01661 (14.52\%/14.70\%), with paired 95\% intervals [.02145,.02484]/[.01530,.01790]. Spatial F1 rises .54977$\to$.56559 and .49899$\to$.52224, increasing recall at a small precision cost. GT-to-predicted-edge distances fall 3.975$\to$3.627 and 4.982$\to$4.572 px.
 
 Widths and center errors in Table~\ref{tab:refinement} use the same profiles measurable under \emph{all six} methods: 945 profiles/485 images/196 scenes for Depth Pro; 925/470/193 for UniDepth. Profiles are averaged within image before image-equal aggregation. Full C reduces width 5.287$\to$4.224 px (20.10\%) and 6.104$\to$5.175 px (15.22\%); width-difference intervals are [$-1.149,-.982$]/[$-1.015,-.846$] px. Center error improves by only .0276/.0345 px. Figure~\ref{fig:tradeoffs} compares SI changes with transition narrowing; center-location gains remain much smaller.
@@ -263,39 +265,30 @@ Widths and center errors in Table~\ref{tab:refinement} use the same profiles mea
 
 
 
-\paragraph{Mechanism and limits.} Without compression, widths increase .329/.272 px over RAW and SI falls far below full C: contraction is the main source of sharpness. Without RGB, widths are still narrower, but SI and center placement are worse; for UniDepth, center error becomes worse than RAW. RGB therefore trades some narrowing for better localization, rather than winning every metric.
+\begin{samepage}
+\paragraph{Mechanism and limits.} The ablations separate sharpness from localization. Without compression, widths increase .329/.272 px over RAW and SI falls far below full C, identifying compression as the main source of sharpening. Removing RGB localization produces narrower transitions but worse SI and center placement; for UniDepth, center error exceeds RAW. RGB therefore trades some narrowing for better localization, rather than winning every metric.
+\end{samepage}
 
+\begin{samepage}
 The full method is not universally better. AbsRel increases .0001470/.0000256 and RMSE increases 1.042/.751 mm. Both AbsRel-difference intervals are positive. Texture-proxy increments are .000888/.000652, with positive intervals, so the gate does not eliminate texture leakage. A GT-flat mask is a diagnostic proxy, not perfect semantic evidence that every extra edge is copied texture.
+\end{samepage}
 
-Measurable profiles fall 1066$\to$987 and 1042$\to$966; ambiguous crossings rise 35$\to$113 and 43$\to$119. Repeated crossings at any of the 10/50/90\% levels can invalidate width. Sharper averages on shared measurable profiles cannot be generalized to all 1146 profiles. Full C can introduce nonmonotonic local shapes even within its amplitude bounds.
+Measurable profiles fall 1066$\to$987 and 1042$\to$966; ambiguous crossings rise 35$\to$113 and 43$\to$119. Repeated crossings at any of the 10/50/90\% levels can invalidate width. Sharper averages on shared measurable profiles cannot be generalized to all 1146 profiles. Amplitude bounds do not prevent non-monotonic local profiles.
 
 
 
-The method activates structural gates on about 15.43\%/14.65\% of pixels, covering 81.99\%/80.04\% of GT edge support, measured only after inference. \balance
+ \balance
 \section{Conclusion}
-Depth quality has distinct metric, structural, and temporal dimensions. Stereo must be judged jointly by error and retained support; native monocular models also change ranking across thresholds. Development-fitted calibration corrects a transferable average scale bias but harms many individual images. For local refinement, the ablations identify transition compression as the main source of sharpness, while RGB trades some narrowing for better localization. VDA reduces corresponded change without consistently improving edge stability.
+Depth quality has distinct metric, structural, and temporal dimensions. Stereo must be judged jointly by error and retained support; native monocular models also change ranking across thresholds. Development-fitted calibration corrects average scale bias from development to test within NYUv2 but harms many individual images. For local refinement, the ablations identify transition compression as the main source of sharpness, while RGB trades some narrowing for better localization. VDA reduces corresponded change without consistently improving edge stability.
 
 An aggregate gain therefore does not establish uniformly better geometry: C retains metric and texture penalties and loses measurable profiles. Native-depth background blur demonstrates utility, without establishing refinement benefits for the application. Future work should preserve weak discontinuities, constrain local monotonicity, and evaluate a frozen pipeline on new scenes and cameras. More diverse video sequences and controlled application-quality comparisons would test whether these measured gains translate into broader visual benefits.
 \FloatBarrier
 \clearpage
-\begin{thebibliography}{12}
-\bibitem{sgm} H. Hirschm\"uller. Stereo processing by semiglobal matching and mutual information. \emph{TPAMI}, 2008.
-\bibitem{kitti} A. Geiger et al. Are we ready for autonomous driving? The KITTI vision benchmark suite. \emph{CVPR}, 2012.
-\bibitem{dpt} R. Ranftl et al. Vision transformers for dense prediction. \emph{ICCV}, 2021.
-\bibitem{da} L. Yang et al. Depth Anything: Unleashing the power of large-scale unlabeled data. \emph{CVPR}, 2024.
-\bibitem{dav2} L. Yang et al. Depth Anything V2. \emph{NeurIPS}, 2024. \url{https://github.com/DepthAnything/Depth-Anything-V2}.
-\bibitem{uni} L. Piccinelli et al. UniDepth: Universal monocular metric depth estimation. \emph{CVPR}, 2024.
-\bibitem{pro} A. Bochkovskii et al. Depth Pro: Sharp monocular metric depth in less than a second. \emph{ICLR}, 2025. \url{https://github.com/apple/ml-depth-pro}.
-\bibitem{univ2} L. Piccinelli et al. UniDepthV2: Universal monocular metric depth estimation made simpler. \emph{arXiv:2502.20110}, 2025. \url{https://github.com/lpiccinelli-eth/UniDepth}.
-\bibitem{raft} Z. Teed and J. Deng. RAFT: Recurrent all-pairs field transforms for optical flow. \emph{ECCV}, 2020.
-\bibitem{vda} S. Chen et al. Video Depth Anything: Consistent depth estimation for super-long videos. \emph{CVPR}, 2025. \url{https://github.com/DepthAnything/Video-Depth-Anything}.
-\bibitem{tum} J. Sturm et al. A benchmark for the evaluation of RGB-D SLAM systems. \emph{IROS}, 2012.
-\bibitem{nyu} N. Silberman et al. Indoor segmentation and support inference from RGBD images. \emph{ECCV}, 2012.
-\bibitem{middlebury} D. Scharstein et al. High-resolution stereo datasets with subpixel-accurate ground truth. \emph{GCPR}, 2014.
-\bibitem{farneback} G. Farneb\"ack. Two-frame motion estimation based on polynomial expansion. \emph{SCIA}, 2003.
-\bibitem{guided} K. He, J. Sun, and X. Tang. Guided image filtering. \emph{ECCV}, 2010.
-\bibitem{bilateral} C. Tomasi and R. Manduchi. Bilateral filtering for gray and color images. \emph{ICCV}, 1998.
-\end{thebibliography}
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references}
+}
+
 \clearpage
 \onecolumn
 \appendix
