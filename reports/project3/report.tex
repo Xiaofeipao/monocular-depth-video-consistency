@@ -1,258 +1,282 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
 \usepackage{cvpr}
 \usepackage{graphicx,amsmath,amssymb,booktabs}
-\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
-\usepackage[breaklinks,colorlinks,citecolor=cvprblue]{hyperref}
+\usepackage{placeins}
+\usepackage{balance}
+\definecolor{cvprblue}{rgb}{0.12,0.30,0.45}
+\usepackage[breaklinks,colorlinks,citecolor=cvprblue,linkcolor=cvprblue,urlcolor=cvprblue]{hyperref}
 \def\confName{AIAA 3201 Course Project}
 \def\confYear{2027}
-\title{From Stereo Geometry to Consistent Video Depth:\\Metric Baselines, Scale Calibration, and Boundary Refinement}
+\title{From Image Geometry to Video Consistency:\\Metric Depth, Global Calibration, and Local Edge Compression}
 \author{Fei GAO \and Jiongxu CHEN}
-\AtBeginDocument{\input{citations.tex}}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{4}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
 \begin{document}
 \maketitle
 \begin{abstract}
-Depth estimation must recover useful distances while preserving structure and temporal behavior. We study these requirements through classical stereo, pretrained monocular metric models, and relative video depth. On fifteen Middlebury pairs, fixed BM attains lower valid-pixel disparity error, whereas SGBM retains more predictions. Under a common 654-image NYUv2 protocol, Depth Pro achieves AbsRel 0.1005 versus 0.1145 for UniDepthV2-S. On the supplied video clip, Video Depth Anything reduces normalized flow-corresponded mean change by 18.85\% relative to framewise Depth Anything V2, without establishing metric video accuracy. We then investigate development-only global scale calibration and non-learned boundary refinement. Calibration improves average AbsRel but harms many individual images. Refinement improves the official boundary score while revealing competing effects on recall and transition width. A controlled narrowing variant reduces oversmoothing relative to the initial filter, but does not produce narrower average transitions than the raw models. These findings favor explicit protocols and complementary diagnostics over a single headline score. Code: \url{https://github.com/Xiaofeipao/monocular-depth-video-consistency}.
+Depth estimates should recover distances, preserve object boundaries, and evolve coherently in video. We compare classical stereo, two native monocular metric models, and framewise versus temporal relative depth. On 15 Middlebury pairs, BM has lower valid-pixel disparity error while SGBM retains more predictions. Under a shared 654-image NYUv2 protocol, Depth Pro achieves AbsRel 0.10047 versus 0.11454 for UniDepthV2-S. Video Depth Anything reduces flow-corresponded normalized change by 18.85\% on a 70-frame clip; this is not evidence of metric video accuracy. We independently investigate development-frozen global scale calibration and RAW-based local edge compression. Calibration reduces mean error but worsens 236--259 individual images. Local compression raises official boundary F1 by 0.02313/0.01661 and reduces common-profile transition width by 20.10\%/15.22\% for Depth Pro/UniDepth, respectively. Small metric and texture penalties, together with lost measurable profiles, prevent a claim of universal improvement. Native depth also drives a background-blur application without GT. Code: \url{https://github.com/Xiaofeipao/monocular-depth-video-consistency}.
 \end{abstract}
+
 \section{Introduction}
-Depth connects image measurements to three-dimensional reasoning. Stereo obtains scale through calibrated geometry, but unreliable correspondence creates missing predictions. Monocular models infer distance from learned priors, but good room layout does not guarantee accurate scale or boundaries. Video adds another requirement: predictions should evolve coherently as the scene and camera move.
+Depth connects image measurements with three-dimensional reasoning. Calibrated stereo obtains scale geometrically but loses predictions when correspondence is ambiguous. Monocular models infer plausible geometry from learned priors, yet global scale, thin structures, and object boundaries remain challenging. Temporal models add context, but smoother video does not necessarily mean more accurate geometry.
 
-We compare coverage-aware stereo, native metric depth, and relative video depth, then test lightweight corrections without retraining foundation models.
+We organize the study around two parallel tracks: image-based geometry and metric accuracy, and video-based relative stability. We then ask two separate questions about the metric outputs. Can a single development-fitted multiplier correct systematic scale bias? Can a non-learned, RGB-assisted operator sharpen existing discontinuities without inventing depth from texture?
 
-Our contribution is an experimental study rather than a new foundation architecture. We provide a coverage-aware stereo comparison, matched metric baselines, development-frozen calibration, and boundary ablations with explicit negative results. Direction B corrects one global multiplicative bias; Direction C changes local structure. They are evaluated separately, so their improvements must not be added together.
+Our contribution is a protocol-controlled experimental study rather than a new foundation architecture. We report stereo error jointly with coverage, evaluate two released metric models under identical scoring, and compare framewise and video depth on exactly the same frames. For lightweight corrections, we report all three scale estimators and six edge-refinement methods, including classical controls and same-parameter component ablations. Global calibration and local refinement are independent experiments.
+
+
 
 \section{Related Work}
-\paragraph{Geometry and benchmarks.} Semi-global matching aggregates correspondence costs along multiple image paths to approximate a globally regularized disparity solution~\cite{sgm}. KITTI established influential outdoor stereo and driving benchmarks~\cite{kitti}; our stereo experiment instead uses Middlebury quarter-resolution training pairs~\cite{middlebury}. These datasets differ in scene geometry, range, and protocols, so their leaderboard scores are not interchangeable.
-\paragraph{Monocular foundations.} DPT combines transformer representations with dense prediction~\cite{dpt}. Depth Anything exploits large-scale unlabeled imagery~\cite{da}; Depth Anything V2 improves data and training for relative depth~\cite{dav2}. Relative outputs require a scale convention before metric interpretation. UniDepth~\cite{uni} and UniDepthV2~\cite{univ2} address universal metric prediction; Depth Pro targets sharp metric depth without supplied camera metadata~\cite{pro}. We evaluate released models, not published scores copied across protocols.
-\paragraph{Video and motion.} Video Depth Anything extends image depth with temporal context and window alignment~\cite{vda}. RAFT estimates dense optical flow through recurrent all-pairs matching~\cite{raft}; it motivates motion-aware comparisons, but our optional diagnostic uses Farneback flow instead. NYUv2 provides indoor RGB-D supervision~\cite{nyu}; TUM RGB-D supplies synchronized RGB, depth, and trajectories~\cite{tum}, relevant to future physical temporal evaluation but not used here.
-\section{Technical Roadmap and Evaluation}
-\begin{figure*}[t]
-\centering\includegraphics[width=.92\textwidth]{figures/pipeline.pdf}
-\caption{Study roadmap. Stereo, native metric depth, and relative video are distinct tracks. B and C reuse the metric baselines independently; evaluation and diagnostic outputs do not enter test-time inference.}
-\end{figure*}
-\subsection{Datasets and inputs}
-Our experiments use calibrated stereo pairs, labeled indoor RGB-D images, and the supplied rollercoaster video. We evaluate released pretrained models and preserve their required preprocessing. Saved floating-point predictions and fixed protocols separate model outputs from visualization and evaluation.
+\paragraph{Geometry and dense prediction.} Semi-global matching aggregates correspondence costs along multiple paths~\cite{sgm}. KITTI~\cite{kitti} and Middlebury~\cite{middlebury} provide different geometry and evaluation domains; their scores are not interchangeable. DPT combines transformer representations and dense prediction~\cite{dpt}; Depth Anything~\cite{da} and Depth Anything V2~\cite{dav2} exploit large-scale data for relative depth. Relative predictions require a scale convention and cannot be labeled meters without additional information.
+\paragraph{Metric and video foundations.} UniDepth~\cite{uni}, UniDepthV2~\cite{univ2}, and Depth Pro~\cite{pro} predict metric depth from RGB. We evaluate their released checkpoints rather than copying published benchmark scores. Video Depth Anything introduces temporal context and window alignment~\cite{vda}. RAFT~\cite{raft} estimates dense optical flow; our optional correspondence diagnostic instead uses Farneb\"ack~\cite{farneback}. NYUv2 supplies indoor RGB-D labels~\cite{nyu}; TUM RGB-D~\cite{tum} illustrates a potential physical temporal benchmark but is not used here.
+\paragraph{Edge-aware processing.} Bilateral filtering~\cite{bilateral} and guided filtering~\cite{guided} motivate fixed classical controls. Smoothing can lower pointwise error while widening a discontinuity. Our local operator instead compresses the transition between two depth-supported plateaus; RGB adjusts location but does not provide replacement depth values.
 
-Middlebury provides fifteen quarter-resolution training pairs, left-view disparity ground truth, and per-scene calibration. NYUv2 has 795 official development images and 654 test images. Python indices subtract one from MATLAB split indices. RGB is read with the prescribed axis transpose, and filled depth is retained as floating-point meters. No raw NYU video collection is needed.
+\section{Image-Based Depth Estimation}
+\subsection{Datasets and scoring}
+Middlebury contributes 15 calibrated quarter-resolution training pairs, left disparity GT, and per-scene calibration. NYUv2 contributes 795 official development images and 654 test images. MATLAB split indices are converted to zero-based Python indices; RGB axes are transposed as prescribed, and filled depth is read as floating-point meters. No raw NYU video collection is used.
 
-The supplied rollercoaster clip is processed at its original 24 FPS. Both video models receive identical consecutive RGB frames, and visualization normalization is fixed over the full clip.
-
-\subsection{Metric evaluation}
-Models receive the full RGB image. Output is restored to $480\times640$; evaluation uses crop $[45\!:\!471,41\!:\!601]$ and ground truth $0.001<g<10$ meters. Predictions are clipped to the evaluation range. Native metric results use no ground-truth scale alignment and no externally supplied focal length or intrinsics.
-
-For valid pixels $V_i$ of image $i$, the principal metrics are
+Metric models receive the full RGB image and return depth restored to $480\times640$. Evaluation uses crop $[45:471,41:601]$ and GT $0.001<g<10$ m; predictions are clipped to this range. Native results use RGB only, no supplied intrinsics, and no test-GT alignment. For valid pixels $V_i$ and prediction $p$, image-wise AbsRel $A_i$, RMSE $R_i$, and threshold accuracy are
 \begin{align}
- A_i&=\frac1{|V_i|}\sum_{j\in V_i}\frac{|p_j-g_j|}{g_j},\\
- R_i&=\sqrt{\frac1{|V_i|}\sum_{j\in V_i}(p_j-g_j)^2},\\
- \delta_{1,i}&=\frac1{|V_i|}\sum_{j\in V_i}\mathbf1[\max(p_j/g_j,g_j/p_j)<1.25].
+A_i&=|V_i|^{-1}\!\sum_{j\in V_i}|p_j-g_j|/g_j,\\
+R_i&=\sqrt{|V_i|^{-1}\!\sum_{j\in V_i}(p_j-g_j)^2},\\
+\delta_{1,i}&=|V_i|^{-1}\!\sum_{j\in V_i}\mathbf1[\max(p_j/g_j,g_j/p_j)<1.25].
 \end{align}
-We average image scores equally. Thus mean RMSE is not the square root of one pooled pixel MSE. Missing diagnostic support is reported as unavailable rather than replaced with zero.
+Image scores are averaged equally: mean RMSE is not a pooled-pixel RMSE. GT-assisted scale or intrinsics diagnostics are reported separately and never replace native results. Floating predictions are retained independently of color displays.
 
-\subsection{Complementary structure diagnostics}
-The official SI boundary F1 and tolerance-matched edge F1 measure different properties. The former aggregates directional adjacent-depth relationships across ten thresholds from 1.05 to 1.25 and uses clipped predictions. The latter matches edge maps within a specified spatial tolerance using unclipped arrays. We also measure GT-to-predicted-edge distance, object-supported recall, and 10--90\% transition width along fixed GT profiles. Narrower is useful only when the edge is correctly located and measurable.
-
-For B/C comparisons, paired scene-cluster bootstrap intervals use 10,000 draws and seed 42, retaining image-level weights. They describe this dataset split and are not corrected for multiple comparisons. Earlier examination of test results influenced subsequent method design; frozen development selection avoids direct test fitting, but does not make this an untouched confirmatory benchmark.
-
-\subsection{Reproducible inference}
-We preserve each pretrained model's preprocessing rather than forcing identical internal tensors. Saved float predictions, sample identities, configuration hashes, source versions, and separate run metadata support replay. Timing excludes scoring and visualization unless stated otherwise. Hardware details remain in archived run provenance; no personal machine identifiers are included here. Different environments, precisions, and input shapes limit causal speed comparisons.
-\section{Part 1: Stereo Geometry and Coverage}
-\subsection{Disparity to depth}
-With baseline $b$, focal length $f$, disparity $d$, and calibration offset $d_0$, depth is $z=fb/(d+d_0)$ under the provided calibration convention. OpenCV BM/SGBM disparity is converted from its factor-16 fixed-point representation before applying geometry. Calibration baseline units are converted from millimeters to meters. Nonpositive or nonfinite disparities and invalid calibrated denominators are rejected, together with failed left-right consistency.
-
-The consistency check finds a correspondence in the right view and checks whether the reverse match returns sufficiently close to the original left pixel. It suppresses some mismatches and occlusions but also reduces coverage. Rejection is therefore part of the evaluated system, not an invisible preprocessing detail. Disparity MAE is calculated on retained predictions over finite positive GT support; coverage measures how much of that GT domain remains. Bad-pixel statistics must be interpreted with their stated invalid-pixel convention.
-
-\begin{table}[h]\centering\small
-\caption{Fixed parameters on all fifteen scenes. Errors and coverage must be read together.}
-\begin{tabular}{lrrr}\toprule
-Method & MAE (px)$\downarrow$ & Coverage$\uparrow$ & Depth RMSE (m)$\downarrow$\\\midrule
-BM & 1.3038 & .4934 & .1675\\
-SGBM & 1.3826 & .6337 & .1571\\\bottomrule
-\end{tabular}\end{table}
-
-BM has lower disparity MAE on its retained support, while SGBM retains about fourteen additional percentage points. These figures do not establish that BM is better at the same pixels or the same coverage. The lower SGBM depth RMSE is also compatible with its higher disparity MAE because depth conversion weights errors by distance and calibration.
-
-\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/stereo.png}
-\caption{Teddy fixed-SGBM visualization. Invalid regions expand after rejection; difficult object boundaries and thin structures remain. The same fixed parameters are used throughout this baseline.}
-\end{figure}
-
-\subsection{Development-only selection}
-The coverage study uses five development scenes and ten held-out scenes. BM and SGBM search 144 and 36 configurations, respectively; fixed configurations are also retained. Development rules select a candidate near the reference coverage or reference error, then freeze it before held-out evaluation. The names denote development constraints; they do not guarantee matching on the held-out set.
-
-\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/coverage.pdf}
-\caption{Held-out error and coverage of the frozen selections. Points summarize ten scenes, not a new exhaustive test-set parameter sweep.}
-\end{figure}
-
-BM's matched-coverage choice lowers held-out MAE from 1.0453 to 0.7686 px, but coverage falls from .4908 to .4619. SGBM's matched-error choice increases coverage from .6271 to .6383 while MAE rises from 1.2301 to 1.4372 px. The development constraint does not transfer exactly, and neither outcome is a strict equal-coverage improvement. Occlusion-region coverage remains only about 12--19\% in the recorded study.
-
-\subsection{Distance sensitivity and failures}
-For small disparity perturbations,
+\subsection{Stereo geometry, rejection, and coverage}
+With focal length $f$, baseline $b$ in meters, pixel disparity $d$, and calibration offset $d_0$,
 \begin{equation}
- |\Delta z|\simeq\frac{fb}{(d+d_0)^2}|\Delta d|=\frac{z^2}{fb}|\Delta d|.
+z=\frac{fb}{d+d_0},\qquad |\Delta z|\simeq\frac{z^2}{fb}|\Delta d|.
 \end{equation}
-Absolute depth error therefore grows approximately quadratically with distance for fixed calibration and a fixed small disparity error. This is local error propagation, not exponential growth and not a guarantee about every scene's measured error. Low texture makes matching ambiguous, occlusion removes a valid correspondence, and thin structures mix foreground and background in a support window. Calibration alone cannot resolve these failures.
-\section{Part 2: Native Monocular Metric Depth}
-\subsection{Matched static baselines}
-Depth Pro and UniDepthV2-S are evaluated on exactly the same 654 test images with the protocol in Section 3. We do not train or fine-tune either foundation model. Native output scale is preserved; using test GT to rescale each prediction would answer a different question.
+OpenCV fixed-point disparities are divided by 16 once, and calibration baselines are converted from millimeters. Nonfinite/nonpositive disparities, invalid denominators, and failed left--right checks are rejected. The check uses a 1-pixel threshold and includes a separately computed right disparity. It suppresses errors but also removes predictions. Figure~\ref{fig:stereo_method} summarizes the directional matching, rejection, and calibrated conversion.
 
-\begin{table}[h]\centering\small
-\caption{NYUv2 native metric results; all 654 images. SI is the official boundary diagnostic, not tolerance-edge F1.}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/stereo_method.pdf}
+\caption{Teddy stereo system. Top: rectified left/right images and schematic scanline correspondence/disparity. Bottom: rejection with retained disparity, followed by geometric triangulation. BM/SGBM compute both directional correspondences.}\label{fig:stereo_method}
+\end{figure}
+
+Our fixed BM uses block size 15, uniqueness 10, speckle window 100, and texture threshold 10; SGBM uses block size 5, uniqueness 10, and speckle window 100. Both use the calibrated disparity range rounded to a multiple of 16. SGBM uses three-way aggregation with $P_1=8k^2$ and $P_2=32k^2$ for block size $k$. These settings are unchanged across the fixed baseline.
+
+Table~\ref{tab:stereo} and Fig.~\ref{fig:stereo} should be read jointly. MAE uses retained predictions within finite positive GT; coverage uses the entire GT domain, and Bad-2 counts invalid predictions as failures. SGBM increases coverage from 49.34\% to 63.37\%: 14.03 percentage points, or about 28.44\% more retained support relative to BM. Bad-2 falls from 54.54\% to 42.06\%, a 12.48-point decrease when missing predictions are penalized. However, conditional disparity MAE rises from 1.3038 to 1.3826 px, an increase of .0787 px: extra coverage is not free of error. Contextual path aggregation is consistent with retaining more matches, but different block sizes and valid-pixel sets prevent attributing the difference solely to aggregation or claiming better accuracy on identical pixels. Depth RMSE instead falls from .1675 to .1571 m, about 10.4 mm. This is not contradictory: disparity MAE and depth RMSE have different units and weighting, while disparity-to-depth sensitivity varies with distance. The result is an error--support trade-off, not universal dominance.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Fixed stereo on all 15 scenes.}
+\label{tab:stereo}
 \begin{tabular}{lrrrr}\toprule
-Model & AbsRel$\downarrow$ & RMSE$\downarrow$ & $\delta_1\uparrow$ & SI F1$\uparrow$\\\midrule
-Depth Pro & .10047 & .39222 & .91517 & .15927\\
-UniDepthV2-S & .11454 & .39885 & .89218 & .11301\\\bottomrule
-\end{tabular}\end{table}
+Method & MAE(px)$\downarrow$ & Coverage$\uparrow$ & Bad-2$\downarrow$ & RMSE(m)$\downarrow$\\\midrule
+BM & 1.3038 & 0.4934 & 0.5454 & 0.1675\\
+SGBM & 1.3826 & 0.6337 & 0.4206 & 0.1571\\
+\bottomrule\end{tabular}
+\end{table}
 
-Depth Pro has lower average AbsRel and higher $\delta_1$ and SI F1. UniDepth has slightly higher $\delta_2$ and $\delta_3$ in the full recorded table. The scene-paired RMSE difference has a confidence interval crossing zero, so it is inappropriate to say every metric shows a clear advantage. A low global distance error does not ensure sharp, correctly positioned boundaries.
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/stereo.png}
+\caption{Teddy, fixed SGBM, in identical full-image coordinates. (a) Left RGB; (b) GT disparity; (c) retained disparity, sharing a 0--64 px scale; (d) absolute error over common valid support, capped at 4 px; gray is unavailable. (e) Matcher status: gray means no raw match, teal means a raw match. (f) LR status: gray means no match (not checked), orange LR rejection, teal LR pass. The leftmost 64 columns have no raw matches with this 64-disparity search range; no image crop or hole filling is applied.}
+\label{fig:stereo}
+\end{figure}
 
-\begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figures/depthpro.png}\\[3pt]
-\includegraphics[width=\textwidth]{figures/unidepth.png}
-\caption{Baseline visualizations of the same NYUv2 kitchen image: RGB, GT, native depth, absolute error, and relative error. The shared layout exposes local mistakes despite reasonable room structure. The displayed per-image scores are not dataset averages.}
-\end{figure*}
+A separate coverage study searches BM 144/SGBM 36 configurations on five development scenes, freezes matched-coverage or matched-error choices, then evaluates ten held-out scenes. Matching is a development constraint, not a held-out guarantee. BM matched-coverage reduces MAE from 1.0453 to 0.7686 px but coverage falls from .4908 to .4619. SGBM matched-error raises coverage from .6271 to .6383 while MAE rises from 1.2301 to 1.4372 px (Table~\ref{tab:coverage}). Occlusion-region coverage remains only 12--19\%. Low texture, absent correspondences, and mixed support windows remain failure mechanisms.
 
-\subsection{Scale and local structure}
-The recorded average raw scale ratios are .96054 for Depth Pro and 1.04410 for UniDepth. They suggest opposite average multiplicative biases, but do not imply that every image is biased in the same direction. Ground-truth-assisted per-image scale diagnostics improve error considerably; these are oracle analyses, not deployable baseline results. They motivate development-only calibration in Part 3.
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Frozen stereo choices on ten held-out scenes.}\label{tab:coverage}
+\begin{tabular}{llrrr}\toprule
+Method & Selection & MAE$\downarrow$ & Coverage$\uparrow$ & Bad-2$\downarrow$\\\midrule
+BM & fixed & 1.0453 & 0.4908 & 0.5484\\
+BM & matched coverage & 0.7686 & 0.4619 & 0.5645\\
+BM & matched error & 0.8549 & 0.4756 & 0.5543\\
+SGBM & fixed & 1.2301 & 0.6271 & 0.4301\\
+SGBM & matched coverage & 1.1604 & 0.6095 & 0.4416\\
+SGBM & matched error & 1.4372 & 0.6383 & 0.4269\\
+\bottomrule\end{tabular}\end{table}
 
-Log-error decomposition attributes approximately 46.84\% and 47.10\% of mean log-MSE to squared image-level log bias. The remainder includes spatially varying error, local noise, and GT limitations. This algebraic decomposition does not mean that calibration causally removes the same fraction of AbsRel. A single scale cannot move a misplaced depth edge or restore an absent chair leg.
+\subsection{Native monocular metric baselines}
+Table~\ref{tab:metric} consolidates native results on all 654 images with official preprocessing, no training/fine-tuning, and no per-image GT rescaling. Depth Pro has lower AbsRel/RMSE and higher $\delta_1$/SI F1, favoring it under the stricter distance threshold and adjacent-depth boundary score; UniDepth has slightly higher $\delta_2/\delta_3$, so the ordering changes under looser thresholds rather than establishing universal dominance. Mean raw scale ratios .96054/1.04410 indicate shallower/deeper average predictions for Depth Pro/UniDepth. Squared image-level log bias accounts for 46.84\%/47.10\% of mean log-MSE; the remaining spatially varying error cannot be removed by one global scale.
 
-The object-supported boundary analysis has 636 supported images and 18 unavailable cases. GT profiles occur in 513 images, with different measurable counts for the two models. Conditional width statistics therefore do not describe every pixel or every image. Boundary precision, recall, and support are retained alongside the aggregate SI score.
-
-\subsection{Observed inference cost}
-The recorded mean model times are 297.23 ms/image for Depth Pro and 15.62 ms/image for UniDepthV2-S, with peak GPU allocations about 3789 and 485 MiB. Output resolution is the same, but internal preprocessing differs: the execution-code configuration implies $1536\times1536$ for Depth Pro and approximately $490\times644$ for UniDepth. These internal sizes were inferred from the archived implementation, not measured layer by layer during the original run.
-
-Depth Pro uses FP16, while UniDepthV2-S uses its official FP16 autocast configuration. These are archived inference settings, not FP32 saved-array types. The exact GPU model is retained in the original provenance; publicly documented video runs used an NVIDIA RTX A6000. The runs used distinct dependencies and model-specific execution choices. Consequently these timings document practical resource requirements rather than a controlled architecture-only speed ranking. Including disk I/O reduces recorded throughput to 3.05 and 18.01 images/s, illustrating that saving predictions can matter substantially.
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}[t]{.315\textwidth}\centering\small\textbf{(a) Stereo boundaries}\par\vspace{4pt}
-\includegraphics[width=\linewidth,trim={743.1174bp 345.0739bp 83.3114bp 49.3697bp},clip]{figures/stereo.png}
-\end{minipage}\hfill
-\begin{minipage}[t]{.315\textwidth}\centering\small\textbf{(b) Local metric error}\par\vspace{4pt}
-\includegraphics[width=\linewidth,trim={855.0289bp 49.0517bp 393.7633bp 69.3023bp},clip]{figures/depthpro.png}
-\end{minipage}\hfill
-\begin{minipage}[t]{.315\textwidth}\centering\small\textbf{(c) Video thin structures}\par\vspace{4pt}
-\includegraphics[width=\linewidth,trim={945.0000bp 36.0000bp 93.0000bp 30.0000bp},clip]{figures/video.jpg}
-\end{minipage}
-\caption{Aligned close-ups of difficult regions: (a) SGBM prediction with invalid white regions around object boundaries; (b) Depth Pro absolute-error map around indoor objects; (c) VDA relative depth around thin rails and overlapping supports. Crops preserve the original display values; their colors have different meanings and are not compared numerically across panels.}
-\end{figure*}
-\subsection{Categorized difficult cases}
-Three recurring categories guide the qualitative review: (i) thin structures and occlusion boundaries, where mixed pixels and missing correspondences affect stereo and learned depth; (ii) cluttered indoor object boundaries, where plausible layout coexists with wrong local surfaces; and (iii) weak predicted depth contrast, where a real GT discontinuity is missing. The C-v2 record's test position 302 is an explicit instance of the third category: raw, C, and v2 profiles remain nearly flat and their width is unavailable. Filtering an absent discontinuity cannot establish recovered geometry. These categories are observed limitations, not claims that a specific architecture systematically fails on every such scene.
-\section{Video: Framewise versus Temporal Context}
-\subsection{Same-input comparison}
-DA-V2-S predicts each frame independently; VDA-S uses an offline sequence with temporal context. Both receive the same consecutive rollercoaster frames and recover $640\times360$ outputs from $518\times924$ network inputs. Both use FP16 on the evaluation GPU. The VDA implementation uses 32-frame windows, ten-frame overlap, stride 22, and eight-frame blending. Internal window padding is discarded from the final output.
-
-\begin{figure*}[t]\centering\includegraphics[width=.95\textwidth]{figures/video.jpg}
-\caption{Existing synchronized rollercoaster baseline comparison. Thin rails, moving train boundaries, and occlusion changes are inspected on the same frames. Colors express each model's relative units and are not shared metric distances.}
-\end{figure*}
-
-Each model fixes one clip-wide visualization range. For numerical normalization, $S$ is that model's fixed P99--P1 output span: $S_{DA}=2.685546875$ and $S_{VDA}=5.251484933$. No per-frame normalization is used. Different colors between models do not directly indicate a distance error.
-
-\subsection{Optional motion-aware diagnostic}
-Farneback~\cite{farneback} forward and backward flow is computed from the common RGB frames. Visible in-bounds correspondences satisfying forward-backward error at most one pixel define the shared mask. The diagnostic compares relative outputs after image-space motion compensation:
-\begin{equation}
- T_t=\frac{1}{|M_t|S}\sum_{x\in M_t}|q_t(x)-q_{t+1}(x+F_{t\to t+1}(x))|.
-\end{equation}
-Here $q$ is relative inverse-depth-like output, not meters. Pair scores are summarized across the 69 adjacent frame pairs. Optical flow approximates visible correspondence; it does not provide GT depth or remove true depth change caused by camera/object motion.
-
-\begin{table}[h]\centering\small
-\caption{Same-clip optional temporal diagnostics. Lower change is not automatically higher physical accuracy.}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{NYUv2 native scores and scale diagnostics (654 images). $\delta_k$ threshold: $1.25^k$; SI: official boundary F1. First six rows use course clipping; last two use raw predictions: $E_i[\operatorname{median}_j(p/g)]$ and $E_i[b_i^2]/E_i[E_j\log^2(p/g)]$, where $b_i=E_j\log(p/g)$.}\label{tab:metric}
 \begin{tabular}{lrr}\toprule
-Quantity & DA-V2-S & VDA-S\\\midrule
-Flow-corresponded MAE/$S$ & .012943 & .010503\\
-Shared flow coverage & .911115 & .911115\\
-Edge-change proxy & .003390 & .003405\\
-Mean ms/real output frame & 21.435 & 29.322\\
-Peak allocated MiB & 329.4 & 2689.2\\\bottomrule
-\end{tabular}\end{table}
+Measure & Depth Pro & UniDepthV2-S\\\midrule
+AbsRel$\downarrow$ & 0.10047 & 0.11454\\
+RMSE (m)$\downarrow$ & 0.39222 & 0.39885\\
+$\delta_1\uparrow$ & 0.91517 & 0.89218\\
+$\delta_2\uparrow$ & 0.97986 & 0.98073\\
+$\delta_3\uparrow$ & 0.99188 & 0.99333\\
+SI F1$\uparrow$ & 0.15927 & 0.11301\\
+Mean raw scale ratio & 0.96054 & 1.04410\\
+Log-MSE bias share (\%) & 46.84 & 47.10\\
+\bottomrule\end{tabular}\end{table}
 
-The mean normalized motion-corresponded MAE decreases 18.85\%; VDA is lower on all 69 pairs. Corresponded RMSE decreases only 2.96\%, with 49 improved and 20 worse pairs. The edge-change proxy is nearly unchanged and slightly higher. Same-coordinate change can increase because a moving train replaces the background at the same screen position, so it should not be read as an isolated flicker measure.
+\subsection{Three representative metric-depth difficulties}
+Figure~\ref{fig:static} groups three actual NYUv2 difficulties with matched cyan boxes/insets. Object-supported edge analysis covers 636 images (18 unavailable); GT-fixed profiles occur in 513 images, with model-dependent measurable counts. Missing support is N/A, not zero error.
 
-\subsection{What the video establishes}
-Visual differences are subtle. The recorded positive and negative windows include 28--29 versus 2--3 for corresponded RMSE, and 66--67 versus 36--37 for edge change. Occluded supports and distant narrow gaps remain difficult. A consistently blurred or consistently wrong boundary may be temporally stable; the proxy cannot locate the true contour without suitable GT.
+\paragraph{A: window-associated distance error (test 3).} Depth Pro places window openings farther than filled GT; image AbsRel is .5253 versus UniDepth's .1399. Spatially uneven error cannot be removed by one scalar. Filled labels on glass/outdoor visibility are ambiguous: this is benchmark disagreement, not a claim about true distance beyond glass.
+\paragraph{B: thin furniture and occlusion (test 189).} Desk/chair supports and background gaps are broadened or partially lost, more visibly in UniDepth. Image AbsRel is .0585/.0714 for Depth Pro/UniDepth, but SI F1 is .4622/.2503: small average distance error can coexist with weak local boundaries.
+\paragraph{C: weak discontinuity (test 302).} A compact near-depth feature in filled GT is weak or missing in both predictions. Both SI scores are zero despite AbsRel .2621/.0722. RGB visibility does not establish a recovered depth jump; local sharpening cannot supply a missing plateau. Reflections and filled-label uncertainty remain caveats.
 
-VDA's mean cost increases about 36.8\%, and peak allocation is about 8.16 times higher. Its time is whole-sequence time divided by real frames, not online first-frame latency. Runs occurred separately and do not control simultaneous GPU load. The present evidence supports lower relative motion-corresponded change on this short clip, not better absolute metric accuracy, general scene-level consistency, or elimination of scale drift.
+\begin{figure*}[t]\centering\includegraphics[width=.98\textwidth]{figures/metric_difficult_cases.png}
+\caption{Three native monocular metric-depth difficulties: (A) window-associated distance disagreement, test 3; (B) thin furniture/occlusion boundaries, test 189; (C) weak predicted discontinuity, test 302. Columns are RGB, filled GT, Depth Pro, and UniDepthV2-S. Cyan boxes and insets use matched coordinates; all depth panels share 0.5--5 m, saturating outside it. Filled GT near glass/specular regions is a benchmark reference with physical limitations.}\label{fig:static}
+\end{figure*}
 
-Window alignment and blending are part of the deployed VDA system. No blending-disabled ablation was executed in this study, so no percentage of the temporal improvement can be attributed specifically to interpolation. A future test must hold pre-blending window predictions and alignment fixed while toggling only blending, and use RGB-D video to separate true depth change from prediction instability.
-\section{Part 3 B: Development-Frozen Scale}
-\subsection{One correction shared by all test images}
-For each metric model, we fit one positive multiplier $s$ using the 795 development images, then apply $p'=sp$ to every test image. No test GT chooses a per-image scale. The three declared estimators target different objectives:
+\subsection{Application: depth-aware background blur}
+Native Depth Pro depth also drives a simple background-blur application (Fig.~\ref{fig:blur}). In the illustrated kitchen (test position 374), the median RAW depth in an $11\times11$ focus ROI centered at $(224,320)$ is $f=1.196$ m. Pixels at or nearer than $f+.15$ m stay sharp. Behind this threshold, inverse-depth separation defines $u=\operatorname{clip}[(1/(f+.15)-1/z)/.12,0,1]$ and blur weight $\alpha=u^2(3-2u)$.
+
+The renderer interpolates five Gaussian levels ($\sigma=0,2.5,5,7.5,10$ px) in linear RGB, then composites with the original using $\alpha$. Background-weighted normalized convolution excludes sharp foreground colors from blur kernels. The island remains sharp while distant cabinets soften. This is a selected, legible application example, not a quality benchmark or evidence of refinement benefit. Wrong depth, missing occluded background, and depth-based rather than semantic subject protection can still cause halos or unwanted blur.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/background_blur.png}
+\caption{Application using native Depth Pro only: RGB with the focus ROI and native depth over 0.5--5 m (top); background blur and its enlarged foreground/background detail (bottom). Rendering uses the floating depth rather than its display colors. The focus is a prediction-based control, not a measured distance.}\label{fig:blur}
+\end{figure}
+
+\section{Video-Based Relative Depth}
+\subsection{Matched frames and fixed normalization}
+DA-V2-S predicts independently; VDA-S uses offline temporal context. Both process the same 70 real frames at 24 FPS (69 adjacent pairs), with $640\times360$ outputs. Inference configuration is given in Appendix~\ref{app:cost}. VDA uses 32-frame windows, 10-frame overlap, stride 22, and 8-frame blending; padded positions are discarded.
+
+Each method fixes a clip-wide color range and TURBO palette (Fig.~\ref{fig:video}); no per-frame normalization is allowed. Numerical changes use each model's fixed P99--P1 span, $S_{DA}=2.685546875$ and $S_{VDA}=5.251484933$. Relative colors are not a shared metric ruler.
+
+\begin{figure*}[t]\centering\includegraphics[width=.94\textwidth]{figures/video_sequence.png}
+\caption{Matched consecutive-frame crops: indices 2--4 (left triplet) and 28--30 (right triplet), at 24 FPS. Rows are RGB, DA-V2-S, and VDA-S. Every panel uses the same crop $[x_0,y_0,x_1,y_1]=[100,20,360,180]$; no image warping is applied. Both depth rows use TURBO with each model's fixed whole-clip P1--P99 range, never a crop- or frame-specific range. Train contours, narrow gaps and crossing supports remain imperfect.}
+\label{fig:video}
+\end{figure*}
+
+\subsection{Corresponded change, edges, and artifacts}
+Farneb\"ack forward/backward RGB flow defines common visible correspondences, restricted to in-bounds pixels with forward--backward error $\leq1$ px. For mask $M_t$, flow $F$, and relative output $q$,
+\begin{equation}
+T_t=\frac{\sum_{x\in M_t}|q_t(x)-q_{t+1}(x+F_{t\to t+1}(x))|}{|M_t|S}.
+\end{equation}
+This does not remove real depth change induced by motion, and flow itself is approximate. Pair scores are averaged equally over all 69 pairs.
+
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Video diagnostics on the same 70 real frames. Changes use each model's fixed span $S$; inference cost is listed separately in Appendix~\ref{app:cost}.}\label{tab:video}
+\begin{tabular}{lrrrrr}\toprule
+Model & \shortstack{Flow MAE/$S$\\$\downarrow$} & \shortstack{Flow RMSE/$S$\\$\downarrow$} & \shortstack{Same-coordinate\\MAE/$S$} & \shortstack{Edge-change\\proxy$\downarrow$} & \shortstack{Flow\\coverage}\\\midrule
+DA-V2-S & .012943 & .040715 & .096317 & .003390 & .911115\\
+VDA-S & .010503 & .039509 & .097470 & .003405 & .911115\\\bottomrule
+\end{tabular}\end{table*}
+
+Table~\ref{tab:video} reports prediction stability. VDA reduces flow-corresponded MAE by 18.85\% (all pairs improve), but RMSE by only 2.96\% (49 improve, 20 worsen). Edge-change is almost unchanged and slightly worse (Fig.~\ref{fig:temporal}). Same-coordinate change can increase as the train replaces background; it is not isolated flicker. Positive/negative examples are pairs 28--29/2--3 for corresponded RMSE, and 66--67/36--37 for edge change. Thin supports and distant gaps remain difficult; stable blur or a consistently wrong edge can score as temporally stable.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/video_diagnostics.pdf}
+\caption{All 69 adjacent pairs: flow-corresponded MAE/$S$ (left) and edge-change proxy (right). Blue is DA-V2-S; orange is VDA-S. Difficult frames are retained. These curves describe prediction stability, not temporal GT error.}
+\label{fig:temporal}
+\end{figure}
+
+Figure~\ref{fig:video} keeps the moving train and crossing supports at matched coordinates. Both models merge some thin gaps into broader foreground regions; temporal context does not guarantee correct boundary geometry. Color and silhouette changes must be read alongside the moving RGB objects, not interpreted automatically as flicker. In full-frame diagnostics, pair 28--29 improves flow RMSE/$S$ from .04225 to .03578, whereas pair 2--3 worsens from .03767 to .04180 even though its MAE improves. Their edge-change proxy also worsens. Thus lower average change can coexist with localized residual errors. 
+
+\section{Lightweight Corrections for Metric Images}
+\subsection{Shared development discipline}
+B and C start independently from the native metric outputs and keep the NYUv2 scoring protocol. B uses all 795 development images to fit each declared global scale. C splits those images by scene into 636 tune/159 validation (199/50 scenes); only tune ranks candidates.
+
+Paired uncertainty uses scene-cluster bootstrap (10,000 draws, seed 42), preserving image weights and without multiple-comparison correction. Means alone do not establish universal improvement or generalization outside NYUv2.
+
+\subsection{B: one frozen scale per model and rule}
+\paragraph{Estimation and freezing.} Figure~\ref{fig:scale_method} separates development fitting from inference. A positive scalar $s$ transforms every test image by $p'=sp$. We report all three development estimators, rather than picking the test winner:
 \begin{align}
 s_{med}&=\exp\{\operatorname{median}_i\operatorname{median}_j\log(g_{ij}/p_{ij})\},\\
 s_{mean}&=\exp\{\operatorname{mean}_i\operatorname{mean}_j\log(g_{ij}/p_{ij})\},\\
 s_{AR}&=\operatorname{wmedian}(g_{ij}/p_{ij};(p_{ij}/g_{ij})/n_i).
 \end{align}
-The weighted-median form follows from $|sp-g|/g=(p/g)|s-g/p|$. Image normalization avoids weighting an image more simply because it has more valid pixels. Fitting uses unclipped positive predictions; evaluation subsequently applies the course clipping rule. Thus development optimality does not imply optimal clipped test error.
+Here $n_i$ is image $i$'s valid-pixel count. The identity $|sp-g|/g=(p/g)|s-g/p|$ yields the weighted median; image normalization preserves image-equal weighting. Fitting uses unclipped positive depth, whereas test scoring clips; development optimality need not survive clipping or distribution shift.
 
-\begin{table}[h]\centering\small
-\caption{Frozen global scales and test effects. All results use 654 images. AR denotes the AbsRel-targeted estimator.}
-\begin{tabular}{llrrr}\toprule
-Model & Rule & $s$ & AbsRel & RMSE (m)\\\midrule
-Depth Pro & RAW & 1 & .10047 & .39222\\
- & Median log & 1.04139 & .09661 & .38034\\
- & Mean log & 1.03976 & .09651 & .38023\\
- & AR & 1.02772 & .09643 & .38086\\\midrule
-UniDepth & RAW & 1 & .11454 & .39885\\
- & Median log & .95624 & .10204 & .38928\\
- & Mean log & .95528 & .10194 & .38951\\
- & AR & .94288 & .10148 & .39417\\\bottomrule
-\end{tabular}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/scale_method.pdf}
+\caption{B system overview. Development RGB-D pairs provide correction ratios for three separate estimators. Each fitted scalar $\widehat{s}$ is frozen and applied to every test image. Test GT enters only scoring. The distribution and depth surfaces illustrate the mechanism, not measured samples.}\label{fig:scale_method}
+\end{figure}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{B: frozen scales and all required metric scores, evaluated on all 654 images. Calibration uses development GT, not test-time alignment.}
+\label{tab:scale}
+\begin{tabular}{lrrrr}\toprule
+Rule & Scale & AbsRel$\downarrow$ & RMSE(m)$\downarrow$ & $\delta_1\uparrow$\\\midrule
+\multicolumn{5}{l}{\textbf{Depth Pro}}\\
+RAW & 1.00000 & 0.10047 & 0.39222 & 0.91517\\
+Median log & 1.04139 & 0.09661 & 0.38034 & 0.92205\\
+Mean log & 1.03976 & 0.09651 & 0.38023 & 0.92215\\
+AbsRel-opt. & 1.02772 & 0.09643 & 0.38086 & 0.92219\\
+\midrule
+\multicolumn{5}{l}{\textbf{UniDepthV2-S}}\\
+RAW & 1.00000 & 0.11454 & 0.39885 & 0.89218\\
+Median log & 0.95624 & 0.10204 & 0.38928 & 0.89942\\
+Mean log & 0.95528 & 0.10194 & 0.38951 & 0.89935\\
+AbsRel-opt. & 0.94288 & 0.10148 & 0.39417 & 0.89748\\
+\bottomrule\end{tabular}\end{table}
 
-All three estimators expand Depth Pro's predictions and shrink UniDepth's. Median-log correction reduces average AbsRel by 3.85\% and 10.92\%, respectively. The AR estimator gives the lowest observed mean AbsRel, but it is not selected retrospectively as a universal winner. Depth Pro's lowest RMSE comes from mean-log fitting; UniDepth's lowest RMSE comes from median-log fitting.
+\paragraph{Aggregate metric results.} All scales expand Depth Pro and shrink UniDepth (Table~\ref{tab:scale}). Median-log calibration lowers AbsRel by 3.85\%/10.92\%. AbsRel-optimal fitting gives the lowest observed mean AbsRel, but mean-log has Depth Pro's lowest RMSE and median-log has UniDepth's lowest. UniDepth's calibrated $\delta_2/\delta_3$ are slightly worse than RAW.
 
-\subsection{Average benefit versus individual harm}
-\begin{table}[h]\centering\small
-\caption{Number of improved / worsened test images by AbsRel. No rule improves every image.}
-\begin{tabular}{lrr}\toprule
-Rule & Depth Pro & UniDepthV2-S\\\midrule
-Median log & 395 / 259 & 411 / 243\\
-Mean log & 398 / 256 & 411 / 243\\
-AR & 418 / 236 & 395 / 259\\\bottomrule
-\end{tabular}\end{table}
-
-Across all rules, 236--259 test images worsen. A global correction helps when the dominant bias resembles the development average and hurts an image whose scale was already close or biased oppositely. For UniDepth, the lowest average AbsRel even coexists with fewer improved images than the other two estimators. Optimizing the magnitude of errors and maximizing the fraction of beneficiaries are distinct objectives.
-
-All six scale-versus-RAW AbsRel difference intervals lie below zero in the scene-cluster analysis. In contrast, UniDepth AR's RMSE interval spans $[-.01575,+.00663]$ m, and its RMSE is about .00489 m higher than median-log calibration, with a positive paired interval. Small rule rankings should therefore not be overinterpreted.
-
-\subsection{Scope of the improvement}
-This is supervised development calibration of pretrained outputs, not a new native metric model. The code records \texttt{native\_metric:false}; \texttt{alignment:none} means no test-GT alignment, not absence of development supervision. The official development and test scene groups are disjoint. Nonetheless, both belong to NYUv2; this is not evidence of transfer to a new camera, outdoor environment, or acquisition pipeline.
-
-A single multiplier leaves relative ordering and local edge placement essentially unchanged before clipping. It cannot restore an unpredicted object or correct spatially varying errors. B and C are independent experiments and their gains are not additive. Future evaluation should freeze the entire calibration pipeline and report both mean benefit and worsening rate on fresh indoor scenes, then assess a different sensor or dataset without refitting on its test labels.
-\section{Part 3 C: Refinement, Ablations, and Limits}
-\subsection{Joint filter and controlled narrowing}
-C uses bilateral-filter-style weighting~\cite{bilateral}, assigning each neighbor a product of spatial, RGB-color, and log-depth similarity weights. A $5\times5$ neighborhood uses $\sigma_{space}=1.5$, $\sigma_{RGB}=.10$, and $\sigma_{log}=.18$. The weighted inverse depths are averaged and inverted back to meters. RGB can preserve color-supported boundaries, while depth gating reduces mixing across large predicted depth jumps.
-
-C-v2 first mixes C with RAW in log space, then narrows depth-supported transitions along their estimated normals. Bilateral side evidence, outer-side stability, and RGB support modulate a soft directional erosion/dilation update. Updates remain inside the RAW local envelope and within $\log(\mathrm{RAW})\pm .04$. This controls changes but cannot guarantee correct geometry. There are no learned weights and no segmentation model.
-
-Six candidates combine mixing .5 or 1 with one, three, or five narrowing steps. Scene-disjoint development subsets contain 636 tune and 159 validation images. A prespecified rank sum combines SI, tolerance F1, width, and texture proxy; validation does not reselect. Both models select the .5 mixture with five steps. The subsequent 654-image comparison remains exploratory because earlier test findings motivated v2.
-
-\begin{table}[h]\centering\small
-\caption{Boundary trade-offs on all 654 test images. Width is evaluated separately on common measurable profiles.}
-\begin{tabular}{llrrr}\toprule
-Model & Method & AbsRel$\downarrow$ & SI F1$\uparrow$ & Tol. F1$\uparrow$\\\midrule
-Depth Pro & RAW & .10047 & .15927 & .54977\\
- & C & .10037 & .17112 & .52289\\
- & C v2 & .10044 & .17389 & .54029\\
-UniDepth & RAW & .11454 & .11301 & .49899\\
- & C & .11443 & .12258 & .47192\\
- & C v2 & .11451 & .12036 & .49278\\\bottomrule
-\end{tabular}\end{table}
-
-\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/width.pdf}
-\caption{Common-profile transition width. v2 reduces C's widening but remains wider than RAW. Support: 1031 profiles / 499 images for Depth Pro and 1019 / 494 for UniDepth.}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/calibration_groups.pdf}
+\caption{B median-log AbsRel differences versus RAW. Adjacent blue/orange bars represent Depth Pro/UniDepthV2-S within each RAW scale group. Bars extend upward/downward from zero for higher/lower error; labels show image counts. Groups are below .95, within 5\%, or above 1.05.}
+\label{fig:groups}
 \end{figure}
 
-\subsection{What each component contributes}
-Removing RGB from C reduces official SI below RAW for both models. Removing depth gating is model-dependent: it does not uniformly worsen every score. Gaussian log smoothing and RGB-guided log filtering~\cite{guided} are classical controls, not optimized competing systems. Their larger widths show why lower distance error alone does not demonstrate sharper structure.
+\paragraph{Image-level benefits and costs.} For median-log/mean-log/AbsRel-optimal rules, improved versus worsened image counts are 395/259, 398/256, 418/236 for Depth Pro, and 411/243, 411/243, 395/259 for UniDepth. Thus 236--259 images worsen under every rule; fewer large errors can matter more to the mean than the number of beneficiaries. Figure~\ref{fig:groups} explains this asymmetry. Near-scale groups also worsen on average.
 
-Relative to C, v2 narrows transitions by .42494/.46976 px for Depth Pro/UniDepth, yet RAW-to-v2 width increases remain .13382/.12143 px, with positive bootstrap intervals. Removing sharpening increases v2 width by .13250/.15635 px and reduces SI by .00848/.00301. Therefore narrowing has a measurable effect, but accounts for only part of the difference from C; the weaker initial mixture already reduces smoothing.
+\paragraph{Generalization and limits.} All six scale-versus-RAW AbsRel intervals are below zero. UniDepth AbsRel-optimal RMSE has interval $[-.01575,+.00663]$ m; its RMSE is .00489 m above median-log calibration. Development/test required-log-correction medians are .03875/.04523 for Depth Pro and $-.04750/-.04854$ for UniDepth, supporting a center shift on this split. A constant does not reduce the spread of image-specific corrections, restore absent objects, or move misplaced edges. The calibrated output is not a new native metric model; \texttt{alignment:none} excludes test-GT fitting.
 
-The added RGB-support gate has no universal advantage. Removing it slightly improves Depth Pro SI, while the full variant has only tiny AbsRel benefits. This ablation retains RGB in the initial C filter, so it does not show that the complete method needs no RGB. C-v2 CPU postprocessing averages 156.4/158.6 ms per image; original C CUDA averages 16.68/16.62 ms. Different backends preclude an algorithm-only speed ranking.
+\subsection{C: RAW-based local transition compression}\label{sec:local}
+\paragraph{Geometry-supported update.} Let $r=\log p$. A lightly blurred guide estimates the gradient normal, but output starts from RAW rather than from a smoothed depth map. Samples at offsets $\pm6,\pm8,\pm10$ px estimate two median log-depth plateaus $\ell,u$. Predicted contrast, plateau stability, and an interior-position gate suppress unsupported updates (Fig.~\ref{fig:method}). RGB gradient energy along the normal supplies only a bounded location correction, at most .35 px; it supplies no depth plateau.
 
-\subsection{Failure interpretation}
-At weak contrast, the model may predict no discontinuity to sharpen (documented position 302). At cluttered boundaries, C can suppress weak true edges together with noise, raising precision while lowering recall. At textured flat surfaces, RGB detail can be mistaken for geometry; the fixed-region texture-edge proxy is a diagnostic rather than perfect GT for texture leakage. Official SI improvements therefore coexist with worse tolerance F1 and wider transitions. The strong-edge position-21 case illustrates partial recovery from C's blur, not reconstruction superior to RAW everywhere.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/refinement_method.pdf}
+\caption{C system overview. A RAW depth surface provides normals and plateau support. RGB supplies a bounded position cue; nonlinear remapping contracts the transition. A depth-supported gate blends the residual, then RAW-relative bounds limit its amplitude. Dashed/solid profiles illustrate RAW/refinement; the upper skip path supplies the unchanged RAW reference for residual bounds. $\Pi_{\mathcal A}$ projects onto the intersection of the RAW local log-depth envelope and $r\pm\epsilon$.}
+\label{fig:method}
+\end{figure}
+
+For normalized between-plateau position $t$, the compression map is
+\begin{equation}
+h_\gamma(t)=\frac{t^\gamma}{t^\gamma+(1-t)^\gamma}.
+\end{equation}
+The localized $t$ is clipped to $[0,1]$; $\gamma>1$ contracts a monotone transition. A depth/plateau gate blends the target $\ell+(u-\ell)h_\gamma(t)$ with RAW. Low-range flat areas receive mild denoising. Final log depth stays inside RAW's $13\times13$ local envelope and $r\pm\epsilon$.
+
+\paragraph{Selection and controls.} The same six candidates, $\gamma\in\{1.25,1.6,2\}$ and $\epsilon\in\{.04,.08\}$, and the same images/rule are used for both models. Tune first prioritizes SI above RAW and common width below RAW, then ranks SI, width, tolerance F1, and texture proxy equally. Both independently select $\gamma=2,\epsilon=.08$. Fixed validation retains positive SI and width directions: SI .14553$\to$.16557 and width 5.792$\to$4.761 px for Depth Pro; .10451$\to$.12033 and 6.773$\to$5.923 px for UniDepth.
+
+Six test methods are RAW, fixed Gaussian log filtering (radius 2, $\sigma=1.5$), fixed RGB-guided log filtering (radius 2, $\eta=.01$), full C, C without compression, and C without RGB localization. Each ablation keeps the full method's selected parameters; no separate optimization is performed. Removing compression sets $\gamma=1$; removing RGB zeros its shift while preserving depth support and shared denoising. No other refinement output, model output, global scale, or segmentation network enters C.
+
+\begin{table*}[t]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{C: all 654 test images and six independent methods. Width and center error (pixels) use six-method common support. M/A counts measurable/ambiguous profiles out of all 1146 GT-fixed profiles; unavailable profiles are not zero width. Texture is the image-macro edge percentage in GT-flat, RGB-textured masks.}
+\label{tab:refinement}
+\begin{tabular}{llrrrrrrrr}\toprule
+Model & Method & AbsRel$\downarrow$ & RMSE(m)$\downarrow$ & $\delta_1\uparrow$ & SI F1$\uparrow$ & Width$\downarrow$ & Center$\downarrow$ & M/A & Texture(\%)$\downarrow$\\\midrule
+Depth Pro & RAW & 0.10047 & 0.39222 & 0.91517 & 0.15927 & 5.287 & 1.829 & 1066/35 & 2.032\\
+ & Gaussian log & 0.10027 & 0.39033 & 0.91533 & 0.08757 & 7.117 & 1.835 & 1076/26 & 1.442\\
+ & RGB guided log & 0.10021 & 0.38986 & 0.91553 & 0.15226 & 7.274 & 1.744 & 1043/59 & 1.840\\
+ & No compression & 0.10044 & 0.39187 & 0.91521 & 0.14723 & 5.616 & 1.805 & 1064/37 & 2.025\\
+ & No RGB localization & 0.10067 & 0.39368 & 0.91479 & 0.17904 & 3.964 & 1.827 & 983/117 & 2.121\\
+ & Full C & 0.10062 & 0.39326 & 0.91491 & 0.18241 & 4.224 & 1.801 & 987/113 & 2.121\\
+\midrule
+UniDepthV2-S & RAW & 0.11454 & 0.39885 & 0.89218 & 0.11301 & 6.104 & 2.057 & 1042/43 & 0.624\\
+ & Gaussian log & 0.11441 & 0.39704 & 0.89222 & 0.06621 & 7.853 & 2.021 & 1077/9 & 0.486\\
+ & RGB guided log & 0.11433 & 0.39630 & 0.89236 & 0.11545 & 8.270 & 1.888 & 1062/26 & 0.645\\
+ & No compression & 0.11451 & 0.39844 & 0.89223 & 0.11379 & 6.376 & 1.998 & 1045/40 & 0.632\\
+ & No RGB localization & 0.11462 & 0.40007 & 0.89207 & 0.12137 & 4.950 & 2.082 & 964/121 & 0.666\\
+ & Full C & 0.11457 & 0.39960 & 0.89216 & 0.12962 & 5.175 & 2.022 & 966/119 & 0.689\\
+\bottomrule\end{tabular}\end{table*}
+
+\paragraph{Boundary score and actual sharpness.} Official SI uses clipped adjacent-depth relations and ten ratio thresholds, while our spatial edge F1 uses unclipped arrays, depth ratio 1.05 and 1-pixel tolerance. Neither substitutes for width or localization. Full C raises SI by .02313/.01661 (14.52\%/14.70\%), with paired 95\% intervals [.02145,.02484]/[.01530,.01790]. Spatial F1 rises .54977$\to$.56559 and .49899$\to$.52224, increasing recall at a small precision cost. GT-to-predicted-edge distances fall 3.975$\to$3.627 and 4.982$\to$4.572 px.
+
+Widths and center errors in Table~\ref{tab:refinement} use the same profiles measurable under \emph{all six} methods: 945 profiles/485 images/196 scenes for Depth Pro; 925/470/193 for UniDepth. Profiles are averaged within image before image-equal aggregation. Full C reduces width 5.287$\to$4.224 px (20.10\%) and 6.104$\to$5.175 px (15.22\%); width-difference intervals are [$-1.149,-.982$]/[$-1.015,-.846$] px. Center error improves by only .0276/.0345 px. Figure~\ref{fig:tradeoffs} compares SI changes with transition narrowing; center-location gains remain much smaller.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/refinement_tradeoffs.pdf}
+\caption{C versus RAW: SI F1 difference (top) and percentage transition narrowing (bottom). Each category pairs adjacent Depth Pro (blue) and UniDepthV2-S (orange) bars. Both panels use a horizontal zero line; positive values indicate improvement, negative values degradation. Narrowing is $100(w_{RAW}-w_{method})/w_{RAW}$ on fixed six-method common profiles. Paired intervals for full C are reported in the text.}
+\label{fig:tradeoffs}
+\end{figure}
 
 
+
+\paragraph{Mechanism and limits.} Without compression, widths increase .329/.272 px over RAW and SI falls far below full C: contraction is the main source of sharpness. Without RGB, widths are still narrower, but SI and center placement are worse; for UniDepth, center error becomes worse than RAW. RGB therefore trades some narrowing for better localization, rather than winning every metric.
+
+The full method is not universally better. AbsRel increases .0001470/.0000256 and RMSE increases 1.042/.751 mm. Both AbsRel-difference intervals are positive. Texture-proxy increments are .000888/.000652, with positive intervals, so the gate does not eliminate texture leakage. A GT-flat mask is a diagnostic proxy, not perfect semantic evidence that every extra edge is copied texture.
+
+Measurable profiles fall 1066$\to$987 and 1042$\to$966; ambiguous crossings rise 35$\to$113 and 43$\to$119. Repeated crossings at any of the 10/50/90\% levels can invalidate width. Sharper averages on shared measurable profiles cannot be generalized to all 1146 profiles. Full C can introduce nonmonotonic local shapes even within its amplitude bounds.
+
+
+
+The method activates structural gates on about 15.43\%/14.65\% of pixels, covering 81.99\%/80.04\% of GT edge support, measured only after inference. \balance
 \section{Conclusion}
-Stereo error must be read jointly with coverage. Under a shared NYUv2 protocol, Depth Pro provides the stronger principal native metric baseline, while remaining imperfect at boundaries. On one short clip, VDA improves motion-corresponded relative stability at higher resource cost, without establishing metric video accuracy. Development-only scale correction reduces average bias but harms many individual images. Boundary refinement exposes a real precision--recall--width trade-off: v2 improves on C's smoothing, but does not beat RAW width overall. Next steps are fresh-scene calibration tests, better weak-edge preservation, same-backend cost measurements, a blending-controlled video ablation, and a more complete depth-aware application evaluation.
+Depth quality has distinct metric, structural, and temporal dimensions. Stereo must be judged jointly by error and retained support; native monocular models also change ranking across thresholds. Development-fitted calibration corrects a transferable average scale bias but harms many individual images. For local refinement, the ablations identify transition compression as the main source of sharpness, while RGB trades some narrowing for better localization. VDA reduces corresponded change without consistently improving edge stability.
+
+An aggregate gain therefore does not establish uniformly better geometry: C retains metric and texture penalties and loses measurable profiles. Native-depth background blur demonstrates utility, without establishing refinement benefits for the application. Future work should preserve weak discontinuities, constrain local monotonicity, and evaluate a frozen pipeline on new scenes and cameras. More diverse video sequences and controlled application-quality comparisons would test whether these measured gains translate into broader visual benefits.
+\FloatBarrier
 \clearpage
 \begin{thebibliography}{12}
 \bibitem{sgm} H. Hirschm\"uller. Stereo processing by semiglobal matching and mutual information. \emph{TPAMI}, 2008.
@@ -272,4 +296,42 @@ Stereo error must be read jointly with coverage. Under a shared NYUv2 protocol, 
 \bibitem{guided} K. He, J. Sun, and X. Tang. Guided image filtering. \emph{ECCV}, 2010.
 \bibitem{bilateral} C. Tomasi and R. Manduchi. Bilateral filtering for gray and color images. \emph{ICCV}, 1998.
 \end{thebibliography}
+\clearpage
+\onecolumn
+\appendix
+\section{Inference Configuration and Computational Cost}\label{app:cost}
+\subsection{Foundation-model inference}
+Table~\ref{tab:gpu_cost} consolidates image and video inference on the RTX A6000. Depth Pro uses FP16; UniDepth uses official FP16 autocast in a separate dependency environment. Internal image input sizes are inferred from execution code rather than instrumented at every layer. Image predictions return to $480\times640$; both video methods use $518\times924$ network inputs and $360\times640$ outputs. Equal output resolution alone does not isolate architecture efficiency.
+
+\begin{table}[ht]\centering\small
+\caption{Foundation-model cost. Memory is peak allocated GPU memory; times retain their original measurement scope.}\label{tab:gpu_cost}
+\begin{tabular}{llrrr}\toprule
+Task / model & Network input (H$\times$W) & Precision & Mean ms/image or frame & Peak MiB\\\midrule
+Metric image / Depth Pro & $1536\times1536$ (inferred) & FP16 & 297.23 & 3789\\
+Metric image / UniDepthV2-S & $490\times644$ (inferred) & FP16 autocast & 15.62 & 485\\
+Framewise video / DA-V2-S & $518\times924$ & FP16 & 21.435 & 329.4\\
+Offline video / VDA-S & $518\times924$ & FP16 & 29.322 & 2689.2\\\bottomrule
+\end{tabular}\end{table}
+
+Image times include preprocessing, transfers, inference and output restoration, excluding writing; throughput including saving is 3.05/18.01 images/s for Depth Pro/UniDepth. Video DA-V2 timing is framewise, while VDA measures the complete offline sequence amortized over real frames, including window processing and stitching, not streaming latency. VDA uses 36.8\% more mean time and about 8.16 times peak memory. Runs were separate and do not control simultaneous GPU load. Stored configurations, sample identities, environments and source snapshots support replay with reasonable cross-device tolerance.
+
+\subsection{Stereo, refinement, and application processing}
+Table~\ref{tab:cpu_cost} separates CPU operations from foundation-model inference. Stereo times are scene-equal means over 15 pairs and cover both matcher calls (left/right), excluding disparity decoding, consistency masking, depth conversion, scoring and writing. No GPU memory measurement applies to these CPU matcher calls.
+
+\begin{table}[ht]\centering\small
+\caption{CPU operation costs from saved runs; C rows use the same single-threaded OpenCV backend. N/M means not separately measured, not zero. The application row is the displayed example only.}\label{tab:cpu_cost}
+\begin{tabular}{llrr}\toprule
+Task & Operation & Depth Pro ms/image & UniDepth ms/image\\\midrule
+Stereo & Fixed BM (15 pairs) & \multicolumn{2}{c}{14.98 ms/pair}\\
+Stereo & Fixed SGBM (15 pairs) & \multicolumn{2}{c}{25.44 ms/pair}\\
+C & RAW (additional processing) & 0 & 0\\
+C & Gaussian log & 1.69 & 1.66\\
+C & RGB guided log & 64.53 & 64.87\\
+C & No compression & 67.18 & 67.28\\
+C & No RGB localization & 67.16 & 67.32\\
+C & Full C & 67.22 & 67.35\\
+Application & RAW background blur (test 374) & 56.23 & N/M\\\bottomrule
+\end{tabular}\end{table}
+
+C timing includes its shared mechanism-map setup but excludes backbone inference, scoring and writing. The component ablations retain that setup, explaining their similar runtime. RAW's zero additional processing is not zero model cost. No unified peak CPU-memory measurement is claimed. The blur time is the stored RAW renderer time for the illustrated case, excluding model inference and report plotting; it is not a new 654-image average or a full pipeline latency. The displayed RAW rendering was checked by exact single-image replay without loading C outputs.
 \end{document}
