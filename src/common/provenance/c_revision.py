@@ -110,6 +110,6 @@ def active_record(record):
     cfg=data['config'];cfg.pop('v2_root',None)
     cfg['protocol']='part3_c_local_compression_v2'
     cfg['methods']=[m.replace('C_v3','C_v2') for m in cfg['methods'] if m!='C_v2']
-    cfg['output_root']='outputs/part3/direction_c_v2'
+    cfg['output_root']='outputs/part3/direction_c'
     data['parents']=[str(resolve(p)) for p in data.get('parents',[]) if not any(relative(p)==r or relative(p).startswith(r+'/') for r in settings()['retired_roots'])]
     return data

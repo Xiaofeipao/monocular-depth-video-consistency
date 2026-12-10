@@ -51,7 +51,6 @@ calibrated_test = RAW_test × s
 | `pipelines/part3_b/development.py`、`scripts/part3_b/development.sh` | 795图开发预测、单尺度参考冻结/评价与核验 |
 | `pipelines/part3_b/direction_b.py`、`scripts/part3_b/direction_b.sh` | 三规则拟合/冻结、四方法评价与全量重算 |
 | `src/common/provenance/refinement_protocol.py`、`refinement_comparison.py`、`refinement_history.py` | 固定协议、身份、配置/源码/输入/父运行SHA、状态与禁止覆盖 |
-| `src/part3_c/ORIGIN.json`、`MAIN_LICENSE.txt` | 实现来源及MIT许可 |
 
 流水线按职责分阶段：开发预测提供共同输入，单尺度冻结提供B_median_log的独立参考，三规则冻结统一保存参数，测试阶段只应用已冻结常数。当前代码按方向归类；原执行目录名仍由原始来源记录保存。
 
@@ -260,4 +259,4 @@ done
 
 元数据确认尺度冻结先于相应测试评价，`test_images_used_for_fitting=0`。
 
-B的静态实验材料与核验已具备。结论限于NYUv2开发到测试划分，不保证所有图改善，也不恢复漏掉的结构；未评价B的边界收益或B+C效果。应用、报告和实际提交见[Demo制作](demo.md)。执行时间、版本和命令以各目录真实元数据为准，历史记录见各实验目录的运行记录。
+B的静态实验材料与核验已具备。结论限于NYUv2开发到测试划分，不保证所有图改善，也不恢复漏掉的结构；未评价B的边界收益或B+C效果。背景虚化应用见[应用说明](background_blur.md)，英文报告见[报告PDF](../reports/project3/report.pdf)。执行时间、版本和命令以各目录真实元数据为准，历史记录见各实验目录的运行记录。

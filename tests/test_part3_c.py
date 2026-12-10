@@ -1,4 +1,4 @@
-"""C v2的真正收窄、纹理保护、独立开发协议及保存/核验门禁。"""
+"""C的真正收窄、纹理保护、独立开发协议及保存/核验门禁。"""
 from dataclasses import asdict
 from pathlib import Path
 from types import SimpleNamespace
@@ -7,8 +7,8 @@ import json
 import cv2
 import numpy as np
 import pytest
-from src.part3_c_v2.refine import Parameters, refine
-from pipelines.part3_c_v2 import common as v, direction_c as pipeline
+from src.part3_c.refine import Parameters, refine
+from pipelines.part3_c import common as v, direction_c as pipeline
 from src.common.provenance import refinement_protocol as c
 from src.common.provenance import refinement_comparison as study
 from src.common.metrics.scale_boundary import profile_shape
@@ -88,7 +88,7 @@ def test_invalid_inputs_and_parameters_are_rejected():
 
 
 def test_scene_partition_is_shared_and_disjoint_not_random_images():
-    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')
+    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c/direction_c.yaml', 'depth_pro')
     data = [SimpleNamespace(scene='scene'+str(i//3), test_position=i, matlab_index_1based=i+1)
             for i in range(30)]
     rows = v.partition(data, cfg)
@@ -122,12 +122,12 @@ def test_summary_comparison_allows_small_float_changes_but_not_wrong_method():
 
 def test_sources_do_not_require_the_removed_algorithm():
     assert not any('part3_c_v3' in name for name in v.sources())
-    assert any('part3_c_v2' in name for name in v.sources())
-    assert 'v2_root' not in v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')[0]
+    assert any('part3_c' in name for name in v.sources())
+    assert 'v2_root' not in v.configuration(c.ROOT/'configs/part3_c/direction_c.yaml', 'depth_pro')[0]
 
 
 def test_provenance_no_overwrite_subset_rejected_and_tampering_detected(tmp_path):
-    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')
+    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c/direction_c.yaml', 'depth_pro')
     output = tmp_path/'subset'
     record = v.begin(output, 'c_v2_development', cfg, 'depth_pro', {})
     c.write_json(output/'test.json', {'truth': True})
@@ -171,7 +171,7 @@ def mini(tmp_path, monkeypatch):
         if boundary:scores['si_boundary_f1'] = float(np.mean(abs(np.diff(z, axis=1))))
         return scores
     monkeypatch.setattr(c, 'score', score)
-    cfg, base, mc, diagnostic = v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')
+    cfg, base, mc, diagnostic = v.configuration(c.ROOT/'configs/part3_c/direction_c.yaml', 'depth_pro')
     cfg['bootstrap_resamples'] = 10
     cfg['case_positions'] = []
     base['models']['depth_pro']['baseline'] = str(tmp_path/'native')
@@ -239,25 +239,20 @@ def test_dual_target_priority_is_declared_and_does_not_hide_failed_candidates():
     assert {r['candidate'] for r in result['ranking']}=={'a','b'}
 
 
-def test_configuration_and_source_graph_have_no_v1_task_dependency():
-    cfg,base,mc,diagnostic=v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml','depth_pro')
-    assert 'base_config' not in cfg and 'diagnostics_reference' not in cfg
-    assert 'C' not in cfg['methods'] and len(cfg['methods'])==6
-    assert not any(name.startswith(('src/part3_c/','pipelines/part3_c/','configs/part3_c/','scripts/part3_c/')) for name in v.sources())
-    for folder in ['src/part3_c_v2','pipelines/part3_c_v2']:
-        for path in (c.ROOT/folder).glob('*.py'):
-            text=path.read_text()
-            assert 'from src.part3_c.' not in text and 'from pipelines.part3_c ' not in text
-            assert "'outputs/part3/direction_c/'" not in text
+def test_configuration_and_source_graph_use_current_c_task():
+    cfg,base,mc,diagnostic=v.configuration(c.ROOT/'configs/part3_c/direction_c.yaml','depth_pro')
+    assert 'base_config' not in cfg and len(cfg['methods'])==6
+    assert any(name.startswith('src/part3_c/') for name in v.sources())
+    assert not any('part3_c_v2/' in name for name in v.sources())
 
 
 def test_unregistered_source_change_is_not_accepted_as_analysis_reorganization(tmp_path, monkeypatch):
-    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c_v2/direction_c.yaml', 'depth_pro')
+    cfg, _, _, _ = v.configuration(c.ROOT/'configs/part3_c/direction_c.yaml', 'depth_pro')
     output=tmp_path/'source_guard'
     record=v.begin(output,'c_v2_prepared',cfg,'depth_pro',{})
     v.seal(output,record,True)
     changed=dict(v.sources())
-    changed['src/part3_c_v2/unregistered.py']='0'*64
+    changed['src/part3_c/unregistered.py']='0'*64
     monkeypatch.setattr(v,'sources',lambda:changed)
     with pytest.raises(ValueError,match='scientific sources changed'):
         v.checked(output)

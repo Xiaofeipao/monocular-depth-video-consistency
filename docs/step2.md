@@ -206,7 +206,7 @@ handoff_2b.json（`../outputs/part1/part1B/dav2_video/rollercoaster_v1/analysis/
 | 尺度约定、边界和局部时序现象的诚实分析 | 本页已补充；不强行声称全局严重闪烁 |
 | 指定素材完整性 | 全部70个真实帧，不补帧 |
 | 与VDA同帧比较 | 当前70帧已在Part 2B完成并重算，配对分析见[Step 4第二部分](step4.md) |
-| 最终应用Demo、报告和ZIP交付 | 留给后续整合 |
+| 报告和ZIP交付 | 留给后续整合 |
 
 ---
 

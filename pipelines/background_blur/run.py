@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""独立背景虚化：只读已有RAW/C v2，渲染静态对照并重放核验。"""
+"""独立背景虚化：只读已有RAW/C，渲染静态对照并重放核验。"""
 from pathlib import Path
 from datetime import datetime, timezone
 from dataclasses import asdict
@@ -111,11 +111,11 @@ def inputs(cfg, cases):
         bind(folder/'run_metadata.json',status['metadata_sha256'])
         if (status['status']!='complete' or not record['formal_complete'] or record['model']!=model
                 or record['kind'] not in ('c_v3_evaluation','c_v2_evaluation') or record.get('limit') is not None):
-            raise ValueError('Complete correct-model C v2 reference required')
+            raise ValueError('Complete correct-model C reference required')
         if record['input_files'][str((ROOT/cfg['dataset']).resolve())] != data_sha:
-            raise ValueError('NYUv2 differs from original C v2 data')
+            raise ValueError('NYUv2 differs from original C data')
         if record['input_files'][str((ROOT/cfg['split']).resolve())] != split_sha:
-            raise ValueError('Split differs from C v2')
+            raise ValueError('Split differs from C')
         c_revision.validate_sources(record['source_sha256'],folder/'provenance/source')
         for name,digest in record['source_sha256'].items():
             bind(folder/'provenance/source'/name,digest);bind(ROOT/name,digest)
@@ -159,7 +159,7 @@ def figures(folder, case, rgb, depths, rendered, alphas, focus, cfg):
     fig.suptitle(case['sample_id']+' / '+case['scene']);fig.tight_layout();fig.savefig(folder/'comparison.png',dpi=120);plt.close(fig)
     x0,y0,x1,y1=case['zoom'];roi=np.s_[y0:y1,x0:x1]
     fig,ax=plt.subplots(1,3,figsize=(12,4))
-    for a,image,title in zip(ax,[rgb,rendered['RAW'],rendered['C_v3']],['RGB','RAW blur','C v2 blur']):
+    for a,image,title in zip(ax,[rgb,rendered['RAW'],rendered['C_v3']],['RGB','RAW blur','C blur']):
         a.imshow(image[roi],interpolation='nearest');a.set_title(title);a.axis('off')
     fig.suptitle(f'Fixed zoom x[{x0}:{x1}] y[{y0}:{y1}]');fig.tight_layout();fig.savefig(folder/'zoom.png',dpi=150);plt.close(fig)
     fig,ax=plt.subplots(1,3,figsize=(14,4))
@@ -183,7 +183,7 @@ def run(output, cfg):
                 models_executed=False,training=False,GT_used_for_rendering=False,
                 rendering='linear RGB / depth-controlled Gaussian levels / normalized background sources',
                 reference_policy='Same Depth Pro RAW ROI median focus shared by both methods and both models',
-                source_audit_scope='Selected prediction SHA, full C v2 source snapshots and direct data identity; no new full GT/operator audit')
+                source_audit_scope='Selected prediction SHA, full C source snapshots and direct data identity; no new full GT/operator audit')
     for name in record['source_sha256']:
         dest=output/'provenance/source'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,dest)
     try:

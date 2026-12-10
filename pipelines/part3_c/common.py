@@ -1,4 +1,4 @@
-"""C v2来源封装、场景划分、开发集选参与共同剖面统计。"""
+"""C来源封装、场景划分、开发集选参与共同剖面统计。"""
 from datetime import datetime, timezone
 from dataclasses import asdict
 import hashlib
@@ -12,7 +12,7 @@ import yaml
 import cv2
 from src.common.provenance import refinement_protocol as c
 from src.common.provenance import refinement_comparison as study
-from src.part3_c_v2.refine import Parameters
+from src.part3_c.refine import Parameters
 
 ROOT = c.ROOT
 METHODS = ['RAW', 'Gaussian_log', 'RGB_guided_log',
@@ -101,8 +101,8 @@ def partition(samples, cfg):
 
 def sources():
     result={name:digest for name,digest in study.sources().items() if not name.startswith(('src/part3_c/','pipelines/part3_c/','scripts/part3_c/','configs/part3_c/'))}
-    for directory in ('src/part3_c_v2', 'pipelines/part3_c_v2',
-                      'scripts/part3_c_v2', 'configs/part3_c_v2'):
+    for directory in ('src/part3_c', 'pipelines/part3_c',
+                      'scripts/part3_c', 'configs/part3_c'):
         for p in sorted((ROOT/directory).rglob('*')):
             if p.is_file() and p.suffix in ('.py', '.sh', '.yaml') and '__pycache__' not in p.parts:
                 result[str(p.relative_to(ROOT))] = c.sha(p)
@@ -111,8 +111,8 @@ def sources():
 
 def begin(output, kind, cfg, model, inputs, parents=(), **extra):
     output = Path(output).resolve()
-    if output.is_relative_to(ROOT) and not output.is_relative_to(ROOT/'outputs/part3/direction_c_v2'):
-        raise ValueError('Project C v2 outputs must be under outputs/part3/direction_c_v2/')
+    if output.is_relative_to(ROOT) and not output.is_relative_to(ROOT/'outputs/part3/direction_c'):
+        raise ValueError('Project C outputs must be under outputs/part3/direction_c/')
     output.mkdir(parents=True, exist_ok=False)
     c.write_json(output/'status.json', dict(status='running', kind=kind))
     record = dict(kind=kind, config=cfg, model=model, input_files=inputs,
@@ -137,10 +137,10 @@ def begin(output, kind, cfg, model, inputs, parents=(), **extra):
 
 def seal(output, record, full):
     if sources() != record['source_sha256']:
-        raise ValueError('C v2 source changed during run')
+        raise ValueError('C source changed during run')
     for name, digest in record['input_files'].items():
         if c.sha(name) != digest:
-            raise ValueError('C v2 input changed: '+name)
+            raise ValueError('C input changed: '+name)
     record['formal_complete'] = bool(full)
     record['artifacts'] = {str(p.relative_to(output)): c.sha(p) for p in sorted(output.rglob('*'))
                            if p.is_file() and p.name not in ('status.json', 'run_metadata.json')}
@@ -150,18 +150,18 @@ def seal(output, record, full):
 
 
 def checked(output, kind=None, full=True):
-    output=Path(output).resolve()
+    output=c.layout.resolve_path(output).resolve()
     record=c.read_json(output/'run_metadata.json')
     if not record['kind'].startswith('c_v2_'):
         return study.checked(output, kind, full=full)
     status = c.read_json(output/'status.json')
     if (status['status'] not in ('complete', 'subset_complete')
             or status['metadata_sha256'] != c.sha(output/'run_metadata.json')):
-        raise ValueError('Incomplete C v2 run/changed metadata')
+        raise ValueError('Incomplete C run/changed metadata')
     if kind and record['kind'] != kind:
-        raise ValueError('Wrong C v2 parent kind')
+        raise ValueError('Wrong C parent kind')
     if full and not record['formal_complete']:
-        raise ValueError('Subset cannot supply formal C v2 parameters')
+        raise ValueError('Subset cannot supply formal C parameters')
     current = sources()
     if record['source_sha256'] == current:
         c.validate_sources(output, record, current)
@@ -170,17 +170,17 @@ def checked(output, kind=None, full=True):
         registered = c_revision.settings().get('analysis_source_reorganizations', [])
         if not any(record['source_sha256'] == item['original'] and current == item['current']
                    for item in registered):
-            raise ValueError('C v2 scientific sources changed; use a new run')
+            raise ValueError('C scientific sources changed; use a new run')
         c_revision.validate_sources(record['source_sha256'], output/'provenance/source')
     actual = {str(p.relative_to(output)) for p in output.rglob('*') if p.is_file()}
     if actual != set(record['artifacts']) | {'status.json', 'run_metadata.json'}:
-        raise ValueError('Unexpected/missing C v2 artifact')
+        raise ValueError('Unexpected/missing C artifact')
     for name, digest in record['artifacts'].items():
         if c.sha(output/name) != digest:
-            raise ValueError('C v2 artifact changed: '+name)
+            raise ValueError('C artifact changed: '+name)
     for name, digest in record['input_files'].items():
         if c.sha(name) != digest:
-            raise ValueError('C v2 input changed: '+name)
+            raise ValueError('C input changed: '+name)
     for parent in record['parents']:
         checked(parent)
     return record

@@ -109,7 +109,7 @@ def test_part_outputs_are_task_directories_with_no_legacy_aliases():
         pytest.skip('公开源码包不包含outputs')
     for old, new in layout.manifest()['output_moves'].items():
         # 路径登记保留历史解析；用户清空的待重跑任务不要求已有产物。
-        if new != 'outputs/part3/direction_c_v2':
+        if new != 'outputs/part3/direction_c':
             assert (layout.ROOT / new).is_dir()
         assert not (layout.ROOT / old).exists()
         assert not (layout.ROOT / new).is_symlink()

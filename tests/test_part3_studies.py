@@ -5,11 +5,9 @@ import numpy as np
 import pytest
 import cv2
 from src.part3_b.estimators import weighted_median, fit_rules, calibration_values
-from src.part3_c.classical import guided_log, apply
-from src.part3_c.diagnostics import texture_masks, prepare, analyze
+from src.part3_c.controls import guided_log, apply
 from src.common.provenance import refinement_comparison as s
 from pipelines.part3_b import direction_b as b
-from pipelines.part3_c import direction_c as d
 from src.common.provenance import refinement_protocol as c
 
 
@@ -69,62 +67,12 @@ def test_colored_guided_matches_slow_window_definition():
     np.testing.assert_allclose(guided_log(z,rgb,1,.02),expected,rtol=1e-6)
 
 
-def test_texture_masks_have_fixed_gt_support_and_empty_is_na():
-    cfg,_,_=s.config('c','depth_pro')
-    dc=__import__('yaml').safe_load((c.ROOT/cfg['diagnostic_config']).read_text())
-    gt=np.full((41,61),2.,np.float32)
-    rgb=np.zeros((41,61,3),np.uint8);rgb[:,::4]=255;rgb[:,1::4]=255
-    valid=np.ones_like(gt,bool);edges=np.zeros_like(valid)
-    masks=texture_masks(gt,rgb,valid,edges,cfg['texture'])
-    assert masks['textured_flat'].sum()>0
-    assert not np.any(masks['textured_flat']&masks['untextured_flat'])
-    prep=prepare(gt,np.zeros_like(rgb),np.zeros_like(gt),np.zeros_like(gt),dc,cfg['texture'])
-    extra,tables=analyze(gt,prep,dc,cfg['texture'])
-    assert extra['texture_spurious_fraction'] is None
-    assert tables['texture'][0]['mask_pixels']==0
-    assert extra['selected_profiles']==0 and extra['measurable_profiles']==0
-    prep=prepare(gt,rgb,np.zeros_like(gt),np.zeros_like(gt),dc,cfg['texture'])
-    clean,_=analyze(gt,prep,dc,cfg['texture'])
-    corr=gt.copy();corr[:,1::4]*=1.2;corr[:,2::4]*=1.2
-    dirty,_=analyze(corr,prep,dc,cfg['texture'])
-    assert dirty['texture_spurious_fraction']>clean['texture_spurious_fraction']
 
 
-def test_profile_common_support_keeps_failure_counts():
-    rows=[]
-    for method,status,width in [('RAW','measurable',4.),('C','weak_contrast',None)]:
-        rows.append(dict(sample_id='one',scene='s',profile_id=0,method=method,status=status,
-            width_10_90_px=width,width_excess_px=width,absolute_midpoint_error_px=width,contrast_ratio_to_gt=.5))
-    report=d.profile_summary(rows,'C')
-    assert report['status_counts']=={'weak_contrast':1}
-    assert report['jointly_measurable_with_RAW']['profiles']==0
-    assert report['metrics']['width_10_90_px']['mean'] is None
 
 
-def test_direction_layout_checks_original_frozen_source_snapshots():
-    path=c.ROOT/'outputs/part3/direction_c/depth_pro/evaluation_v1/run_metadata.json'
-    if path.exists():
-        result=c.validate_sources(path.parent,c.read_json(path),c.sources())
-        assert result['mode']=='registered_historical_layout'
-    assert s.sources()==c.sources()
-    assert any(k.startswith('src/part3_b/') for k in s.sources())
-    assert any(k.startswith('src/part3_c/') for k in s.sources())
-    assert not any(k.startswith('src/part3_studies/') for k in c.sources())
 
 
-def test_fixed_gt_profile_detects_blur_and_preserves_shared_coordinates():
-    cfg,_,_=s.config('c','depth_pro')
-    dc=__import__('yaml').safe_load((c.ROOT/cfg['diagnostic_config']).read_text())
-    gt=np.ones((41,81),np.float32);gt[:,41:]=2
-    labels=np.ones_like(gt);labels[:,41:]=2
-    prep=prepare(gt,np.zeros((*gt.shape,3),np.uint8),labels,np.ones_like(gt),dc,cfg['texture'])
-    assert prep['profiles']
-    _,raw=analyze(gt,prep,dc,cfg['texture'])
-    blurred=cv2.GaussianBlur(gt,(13,13),2,borderType=cv2.BORDER_REPLICATE)
-    _,smooth=analyze(blurred,prep,dc,cfg['texture'])
-    assert raw['profiles'][0]['status']==smooth['profiles'][0]['status']=='measurable'
-    assert smooth['profiles'][0]['width_10_90_px']>raw['profiles'][0]['width_10_90_px']
-    assert (raw['profiles'][0]['x'],raw['profiles'][0]['y'])==(smooth['profiles'][0]['x'],smooth['profiles'][0]['y'])
 
 
 def test_fit_all_795_synthetic_predictions_and_refit(mini):
@@ -200,35 +148,3 @@ def test_b_saved_arrays_gt_replay_and_no_overwrite(mini):
     file=out/'predictions/B_absrel/test_0000_mat_0001.npz'
     np.savez_compressed(file,depth_m=np.full((41,61),5.,np.float32))
     with pytest.raises(ValueError,match='Artifact changed'):b.verify(out,cfg,base,mc,'depth_pro')
-
-
-def test_c_complete_six_method_tables_replay_and_smoke_gate(mini,monkeypatch):
-    tmp,source,Dataset=mini;cfg,base,mc=s.config('c','depth_pro');base['models']['depth_pro']['baseline']=str(source)
-    base['output_root']=str(tmp/'reference');ref=Path(base['output_root'])/'depth_pro'/cfg['reference_name'];ref.mkdir(parents=True)
-    rows=[]
-    for i in range(2):
-        sample=Dataset(False).get_test_sample(i);z,digest=c.native(source,sample)
-        for method in cfg['methods'][:4]:
-            if method!='RAW':
-                p=ref/'predictions'/method/(c.stem(sample)+'.npz');p.parent.mkdir(parents=True,exist_ok=True)
-                np.savez_compressed(p,depth_m=z)
-            rows.append(dict(sample_id=c.stem(sample),scene=sample.scene,method=method,
-                source_prediction_sha256=digest,postprocess_seconds=0,peak_gpu_memory_bytes='',**c.score(z,sample.depth_m)))
-    c.write_csv(ref/'per_image.csv',rows);c.write_json(ref/'run_metadata.json',dict(backend='cpu'))
-    parent=dict(model='depth_pro',config=base,backend='cpu')
-    monkeypatch.setattr(d,'reference',lambda *a:(ref,parent))
-    real_checked=s.checked
-    # 合成父目录不冒充正式来源；只在测试夹具跳过它的来源封装。
-    monkeypatch.setattr(s,'checked',lambda path,*a,**kw:parent if Path(path)==ref else real_checked(path,*a,**kw))
-    monkeypatch.setattr(d,'plot_case',lambda *a:None)
-    out=tmp/'out';d.run(out,cfg,base,mc,'depth_pro',2)
-    assert len(c.read_csv(out/'per_image.csv'))==12
-    assert d.verify(out,cfg,base,mc,'depth_pro')['passed']
-    with pytest.raises(ValueError,match='Subset'):s.checked(out)
-    # 即使重新封装SHA，重算仍可发现错误的经典预测。
-    file=out/'predictions/Gaussian_log/test_0000_mat_0001.npz'
-    np.savez_compressed(file,depth_m=np.full((41,61),4.,np.float32))
-    record=c.read_json(out/'run_metadata.json');record['artifacts'][str(file.relative_to(out))]=c.sha(file)
-    c.write_json(out/'run_metadata.json',record)
-    status=c.read_json(out/'status.json');status['metadata_sha256']=c.sha(out/'run_metadata.json');c.write_json(out/'status.json',status)
-    with pytest.raises(AssertionError):d.verify(out,cfg,base,mc,'depth_pro')

@@ -14,10 +14,8 @@
 | [Step 3](step3.md) | Depth Pro/UniDepthV2-S原生米制及尺度/物体边界分析 |
 | [Step 4](step4.md) | VDA独立实验，以及另存的DA/VDA同帧比较 |
 | [Step B](stepB.md) | 795图开发预测、三规则全局尺度冻结与654图评价 |
-| [Step C](stepC.md) | 固定联合滤波、两个消融、两个经典对照及六法诊断 |
-| [Step C v2](stepC_v2.md) | RAW局部过渡压缩/RGB定位、独立六候选、六法正式结果、机制/成本、消融/覆盖损失与六份核验报告 |
-| [背景虚化](background_blur.md) | 独立静态应用：654图两模型RAW/C v2、同设置对照、总体差异/Demo初选/失败及完整命令 |
-| [Demo制作](demo.md) | Demo素材、详细编排/制作/导出说明、报告与最终交付清单 |
+| [Step C](stepC.md) | RAW局部过渡压缩/RGB定位、独立六候选、六法正式结果、机制/成本、消融/覆盖损失与六份核验报告 |
+| [背景虚化](background_blur.md) | 独立静态应用：654图两模型RAW/C、同设置对照、总体差异与失败案例及完整命令 |
 
 ## 结果与组件
 

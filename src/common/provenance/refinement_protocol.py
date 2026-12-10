@@ -54,13 +54,15 @@ def write_csv(path, rows):
 
 
 def read_csv(path):
-    with Path(path).open(newline='', encoding='utf-8-sig') as stream:
+    with layout.resolve_path(path).open(newline='', encoding='utf-8-sig') as stream:
         return list(csv.DictReader(stream))
 
 
 def load_config(path, model, direction):
     config = yaml.safe_load(current_path(path).read_text())
-    expected = 'part3_global_scale_v1' if direction == 'b' else 'part3_joint_bilateral_v1'
+    if direction != 'b':
+        raise ValueError('C uses pipelines.part3_c.common.configuration')
+    expected = 'part3_global_scale_v1'
     if config['protocol'] != expected or model not in config['models']:
         raise ValueError('B/C protocol or model differs')
     model_config = yaml.safe_load((ROOT / config['models'][model]['config']).read_text())
@@ -76,13 +78,6 @@ def load_config(path, model, direction):
         raise ValueError('Part 2 baseline must use the frozen native metric course protocol')
     if direction == 'b' and config['formula'] != 'exp(median_over_795_images(median_valid_pixels(log(GT/pred))))':
         raise ValueError('B requires the declared development-only global scale formula')
-    if direction == 'c':
-        if config['parameters'] != dict(radius=2, sigma_rgb=.10, sigma_log=.18, sigma_space=1.5):
-            raise ValueError('C reproduces the fixed main-branch defaults; parameters cannot be silently changed')
-        if config['methods'] != ['RAW','C','C_no_RGB','C_no_depth_gate']:
-            raise ValueError('C requires RAW, full C and both fixed ablations')
-        if config['bootstrap_resamples'] < 1:
-            raise ValueError('Positive bootstrap count required')
     return config, model_config
 
 

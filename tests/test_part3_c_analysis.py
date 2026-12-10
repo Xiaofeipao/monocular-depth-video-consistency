@@ -1,8 +1,8 @@
-"""C v2共同支持与消融状态关联诊断。"""
+"""C共同支持与消融状态关联诊断。"""
 import pandas as pd
 import pytest
 from src.common.analysis import runtime as a
-from src.part3_c_v2 import analysis as c
+from src.part3_c import analysis as c
 
 def test_common_width_is_image_weighted_and_rejects_lost_profiles():
     rows=[]
@@ -32,7 +32,7 @@ def test_direction_implementations_do_not_import_each_other():
     from pathlib import Path
     root=Path(__file__).resolve().parents[1]
     for name, forbidden in [('src/part3_b/analysis.py','src.part3_c'),
-                            ('src/part3_c_v2/analysis.py','src.part3_b'),
+                            ('src/part3_c/analysis.py','src.part3_b'),
                             ('src/common/analysis/runtime.py','src.part3_')]:
         imports=[node.module or '' for node in ast.walk(ast.parse((root/name).read_text()))
                  if isinstance(node,ast.ImportFrom)]

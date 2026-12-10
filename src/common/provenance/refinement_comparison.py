@@ -11,25 +11,15 @@ ROOT = old.ROOT
 
 
 def config(direction, model, path=None):
-    path = path or ROOT / f'configs/part3_{direction}/direction_{direction}.yaml'
+    if direction != 'b':
+        raise ValueError('C uses pipelines.part3_c.common.configuration')
+    path = path or ROOT / 'configs/part3_b/direction_b.yaml'
     cfg = yaml.safe_load(old.current_path(path).read_text())
-    expected = 'part3_b_three_estimators_v1' if direction == 'b' else 'part3_c_classical_diagnostics_v1'
-    if cfg['protocol'] != expected: raise ValueError('Wrong study protocol')
+    if cfg['protocol'] != 'part3_b_three_estimators_v1':
+        raise ValueError('Wrong study protocol')
     base, mc = old.load_config(ROOT / cfg['base_config'], model, direction)
-    methods = ['RAW','B_median_log','B_mean_log','B_absrel'] if direction == 'b' else [
-        'RAW','C','C_no_RGB','C_no_depth_gate','Gaussian_log','RGB_guided_log']
-    if cfg['methods'] != methods: raise ValueError('Required method coverage differs')
-    if direction == 'c':
-        if cfg['classical'] != dict(gaussian=dict(radius=2,sigma=1.5),guided=dict(radius=2,epsilon=.01)):
-            raise ValueError('Classical controls are fixed before evaluation')
-        if cfg['texture'] != dict(radius=3,maximum_gt_ratio=1.02,minimum_rgb_gradient=.05,
-                                  maximum_control_gradient=.01,prediction_edge_ratio=1.05):
-            raise ValueError('Texture protocol is fixed')
-        # 严格复用2A门槛，不能通过修改评价阈值追逐收益。
-        diagnostic=yaml.safe_load((ROOT/cfg['diagnostic_config']).read_text())
-        if diagnostic['evaluation'] != dict(crop=[45,471,41,601],minimum_m=.001,maximum_m=10.,
-                                             alignment='none',aggregation='per_image_macro_mean'):
-            raise ValueError('Diagnostic protocol differs')
+    if cfg['methods'] != ['RAW','B_median_log','B_mean_log','B_absrel']:
+        raise ValueError('Required method coverage differs')
     return cfg,base,mc
 
 

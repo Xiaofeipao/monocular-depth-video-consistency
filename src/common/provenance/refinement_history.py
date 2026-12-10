@@ -65,7 +65,7 @@ def validate_sources(output, record, expected):
         if saved != expected:
             kind = record.get('kind', '')
             group = 'v2' if kind.startswith('c_v2_') else ('comparison' if kind.startswith('study_') else 'base')
-            if saved != _manifest()['groups'][group]:
+            if saved != _manifest()['groups'][group] and not any(saved == item['sources'] and kind == item['kind'] for item in _manifest().get('consolidation_source_groups', [])):
                 raise ValueError('Wrong stage for registered historical sources')
         return result
     if saved == expected:

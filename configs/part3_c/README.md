@@ -1,8 +1,5 @@
-# Direction C v1配置
+# Direction C独立配置
 
-- [refinement.yaml](refinement.yaml)：固定5×5联合滤波、两个消融、模型原生基线与输出。
-- [direction_c.yaml](direction_c.yaml)：六方法集合、两个经典对照、固定定位/剖面/纹理诊断。
+`direction_c.yaml`包含本任务自己的原生预测来源、公共评价协议、经典对照、RAW局部过渡压缩/RGB定位、六候选和开发选择规则，不读取其他C版本配置或结果。
 
-入口均在`scripts/part3_c/`：`predict.sh`生成C及两个消融，`direction_c.sh`生成经典对照并统一评价。实现为`src/part3_c/`，流程为`pipelines/part3_c/`，输出保持`outputs/part3/direction_c/`。完整命令见[Step C](../../docs/stepC.md)。
-
-固定参数、六方法与评价定义不变，不使用B校准输出。已有正式结果无需重跑；旧元数据、预测和许可保持真实，来源按当时快照校验。新运行使用新的路径指纹。
+两模型使用相同实现、开发划分、候选和规则，分别仅在tune选择，validation/test不选参。独立六方法为RAW、两个固定经典对照、完整法及两个消融，所有非RAW方法在本任务计算并保存。该实验两模型完整开发/冻结/评价及六份核验均完成，完整七步复现命令见[Step C](../../docs/stepC.md)。

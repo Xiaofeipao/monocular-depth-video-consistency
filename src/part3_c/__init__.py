@@ -1,1 +1,1 @@
-"""Direction C v1：固定细化、消融、经典对照和边界诊断。"""
+"""Direction C：从RAW出发的局部过渡压缩与RGB定位。"""

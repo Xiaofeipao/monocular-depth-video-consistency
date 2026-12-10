@@ -9,29 +9,9 @@ import pytest
 
 from src.common.provenance import refinement_protocol as c
 from pipelines.part3_b import development as b
-from pipelines.part3_c import predict as d
-from src.part3_c.edge_aware import refine_edges
-from src.part3_c.ablation import cpu_ablation, make_refiner
 from src.part3_b.global_scale import image_log_ratio, fit_global_scale, apply_global_scale
 
 
-def test_c_exact_cpu_port_and_holes():
-    source = c.ROOT / 'github_repository/monocular-depth-video-consistency/src/exploration/edge_aware.py'
-    port=c.ROOT/'src/part3_c/edge_aware.py'
-    origin=c.read_json(c.ROOT/'src/part3_c/ORIGIN.json')
-    assert hashlib.sha256(port.read_bytes()).hexdigest()==origin['files']['src/exploration/edge_aware.py']['lf_sha256']
-    namespace = {}
-    if source.exists(): exec(compile(source.read_text(), str(source), 'exec'), namespace)
-    rng = np.random.default_rng(7)
-    z = rng.uniform(1,4,(7,9)).astype(np.float32); z[1,2] = np.nan
-    image = rng.integers(0,256,(7,9,3),dtype=np.uint8)
-    expected = refine_edges(z,image)
-    if namespace: np.testing.assert_array_equal(expected,namespace['refine_edges'](z,image))
-    np.testing.assert_array_equal(cpu_ablation(z,image),expected)
-    for method in ('C','C_no_RGB','C_no_depth_gate'):
-        out = make_refiner(method,'cpu')(z,image)
-        np.testing.assert_array_equal(np.isfinite(out), np.isfinite(z))
-        assert (out[np.isfinite(out)] > 0).all()
 
 
 def test_scale_formula_and_invalid_gt():
@@ -51,18 +31,6 @@ def test_subset_or_nonfinite_scale_fit_rejected(ratios):
     with pytest.raises(ValueError): fit_global_scale(ratios)
 
 
-def test_configuration_and_bootstrap_pairing():
-    config, _ = c.load_config(c.ROOT/'configs/part3_c/refinement.yaml','depth_pro','c')
-    assert config['parameters']['radius']==2
-    rows=[]
-    for i in range(4):
-        for method, value in [('RAW',.2),('C',.1)]:
-            rows.append(dict(sample_id=str(i),scene='shared' if i<3 else 'other',method=method,
-                             abs_rel=value,rmse=value,delta1=1-value,si_boundary_f1=1-value))
-    stats = d.scene_statistics(rows,100,42)
-    assert stats['scenes']==2 and stats['images']==4
-    assert stats['metrics']['abs_rel']['ci95'][1]<0
-    assert d.choose_cases(rows)[0]['sample_id']=='0'
 
 
 @pytest.fixture
@@ -106,7 +74,6 @@ def mini(tmp_path, monkeypatch):
     monkeypatch.setattr(b,'adapter',lambda *args:Adapter())
     # 生产总是480×640；合成测试保持小网格。
     monkeypatch.setattr(b.cv2,'resize',lambda z,*args,**kwargs:z.copy())
-    monkeypatch.setattr(d,'save_cases',lambda path,rows,*args:c.write_json(path/'case_selection.json',d.choose_cases(rows)))
     return tmp_path,source
 
 
@@ -132,29 +99,3 @@ def test_b_smoke_cannot_freeze_and_development_tamper_rejected(mini):
     with pytest.raises(ValueError,match='Smoke/subset'):b.fit(tmp/'freeze',dev,config,mc,'depth_pro')
     table=dev/'predictions.csv';table.write_text(table.read_text().replace('train_0000','train_9999'))
     with pytest.raises(ValueError,match='Artifact changed'):b.verify(dev,mc)
-
-
-def test_c_full_method_and_two_ablations_raw_replay(mini):
-    tmp, source=mini;config,mc=c.load_config(c.ROOT/'configs/part3_c/refinement.yaml','depth_pro','c')
-    config['models']['depth_pro']['baseline']=str(source)
-    output=tmp/'c';d.run(output,config,mc,'depth_pro','cpu',limit=2)
-    report=d.verify(output,mc)
-    assert report['prediction_files_checked']==6 and not report['formal_complete']
-    with pytest.raises(ValueError,match='Smoke/subset'):c.checked(output)
-    # 外层SHA重封装仍不能绕过预测重算。
-    p=output/'predictions/C/test_0000_mat_0001.npz'
-    np.savez_compressed(p,depth_m=np.full((4,8),4.,np.float32))
-    record=c.read_json(output/'run_metadata.json');record['artifacts'][str(p.relative_to(output))]=c.sha(p)
-    c.write_json(output/'run_metadata.json',record)
-    status=c.read_json(output/'status.json');status['metadata_sha256']=c.sha(output/'run_metadata.json');c.write_json(output/'status.json',status)
-    with pytest.raises(AssertionError):d.verify(output,mc)
-
-
-def test_cuda_cpu_and_component_parity_after_cuda_check():
-    import torch
-    if not torch.cuda.is_available():pytest.skip('CUDA not available')
-    rng=np.random.default_rng(4)
-    z=rng.uniform(1,4,(7,9)).astype(np.float32)
-    rgb=rng.integers(0,256,(7,9,3),dtype=np.uint8)
-    for method in ('C','C_no_RGB','C_no_depth_gate'):
-        np.testing.assert_allclose(make_refiner(method,'cuda')(z,rgb),make_refiner(method,'cpu')(z,rgb),rtol=1e-6,atol=1e-8)

@@ -12,10 +12,8 @@ This project compares classical stereo, framewise relative depth, native metric 
 | Part 2A | Depth Pro/UniDepthV2-S metric depth and scale/boundary analysis | [Step 3](docs/step3.md) |
 | Part 2B | Offline VDA relative depth and matched-frame comparison with the framewise model | [Step 4](docs/step4.md) |
 | Direction B | Three global scale estimators fitted on development data and frozen for testing | [Step B](docs/stepB.md) |
-| Direction C | Fixed joint filtering, classical baselines, and component ablations | [Step C](docs/stepC.md) |
-| Direction C v2 | Local transition compression, RGB localization, development-set parameter selection, and ablations | [Step C v2](docs/stepC_v2.md) |
+| Direction C | Local transition compression, RGB localization, development-set parameter selection, and ablations | [Step C](docs/stepC.md) |
 | Background blur | Application comparison using RAW/refined depth with identical focus settings and renderer | [Application](docs/background_blur.md) |
-| Demo materials | Comparison layouts, captions, video export, and report assets | [Demo](docs/demo.md) |
 
 ## Quick Start
 
@@ -42,14 +40,16 @@ NYUv2 uses the official 795 development images and 654 test images. Predictions 
 | Depth Pro | 0.10047157 | 0.39221681 | 0.91517394 |
 | UniDepthV2-S | 0.11454373 | 0.39884996 | 0.89217973 |
 
-B uses development GT only to fit one global scale per model and estimation rule. C and C v2 run independently. C v2 selects parameters on 636 tuning images, then evaluates fixed parameters on 159 validation images and 654 test images. The test split has already been inspected, so methodological findings are exploratory rather than a new independent blind evaluation.
+B uses development GT only to fit one global scale per model and estimation rule. C selects parameters on 636 tuning images, then evaluates fixed parameters on 159 validation images and 654 test images. The test split has already been inspected, so methodological findings are exploratory rather than a new independent blind evaluation.
 
-For Depth Pro and UniDepthV2-S respectively, C v2 increases official SI F1 by 0.02313144/0.01661394 and reduces transition width on common measurable profiles by 20.10%/15.22%. These gains come with increased metric errors, texture-induced false edges, and unavailable profiles. See the task documentation and [results summary](docs/current_results.md) for complete results and limitations. Recorded runtimes describe the original experiments and do not predict performance on other devices.
+For Depth Pro and UniDepthV2-S respectively, C increases official SI F1 by 0.02313144/0.01661394 and reduces transition width on common measurable profiles by 20.10%/15.22%. These gains come with increased metric errors, texture-induced false edges, and unavailable profiles. See the task documentation and [results summary](docs/current_results.md) for complete results and limitations. Recorded runtimes describe the original experiments and do not predict performance on other devices.
 
 ## Repository Structure and Sources
 
 `src/` contains task implementations and shared components; `pipelines/` contains orchestration entry points; `scripts/` provides shell commands; `configs/` stores fixed protocols and versions; `tests/` contains unit and integration checks; `docs/` documents procedures and results; and `reports/` contains report materials. See the [project structure](docs/project_structure.md) for detailed responsibilities.
 
-Read-only analysis for B and C v2 is available through `pipelines/part3_b/analyze.py` and `pipelines/part3_c_v2/analyze.py`, respectively. Shared analysis archival utilities are in `src/common/analysis/`.
+Read-only analysis for B and C is available through `pipelines/part3_b/analyze.py` and `pipelines/part3_c/analyze.py`, respectively. Shared analysis archival utilities are in `src/common/analysis/`.
 
-Third-party sources are listed in `configs/versions.yaml`. Attribution and licensing for adapted implementations are recorded in `src/part3_c/ORIGIN.json` and `MAIN_LICENSE.txt`. Retain applicable licenses; these notices do not grant a blanket license to other code.
+Third-party sources are listed in `configs/versions.yaml`. Attribution and licensing for adapted implementations are recorded in `configs/provenance/part3_frozen_sources.json`. Retain applicable licenses; these notices do not grant a blanket license to other code.
+
+Direction C uses `part3_c` throughout the source, configuration, pipeline, and script directories. See [Step C](docs/stepC.md) for reproduction. Existing results retain their original serialized identifiers; registered path mappings preserve access without rewriting predictions or run records.

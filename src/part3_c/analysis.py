@@ -1,4 +1,4 @@
-"""C v2：开发候选权衡、剖面覆盖/消融关联和局部案例诊断。"""
+"""C：开发候选权衡、剖面覆盖/消融关联和局部案例诊断。"""
 import json
 from collections import Counter
 import numpy as np
@@ -48,7 +48,7 @@ def transitions(profiles):
 
 
 def analyze_c(model, output, inputs):
-    base=ROOT/'outputs/part3/direction_c_v2'/model
+    base=ROOT/'outputs/part3/direction_c'/model
     development=base/'development_v1';evaluation=base/'evaluation_v1'
     cfg=json.loads(inputs.sealed(evaluation,'summary.json').read_text())
     selection=json.loads(inputs.sealed(development,'selection_before_validation.json').read_text())
@@ -91,7 +91,7 @@ def analyze_cases(model, output, inputs):
     from src.common.data.nyuv2 import NYUv2LabeledDataset
     from src.common.metrics.scale_boundary import extract_profile, profile_shape
     import yaml
-    base=ROOT/'outputs/part3/direction_c_v2'/model/'evaluation_v1'
+    base=ROOT/'outputs/part3/direction_c'/model/'evaluation_v1'
     formal=read_table(inputs.sealed(base,'profiles.csv'));_,lost=transitions(formal)
     scores=read_table(inputs.sealed(base,'per_image.csv'))
     selected=[]

@@ -82,4 +82,4 @@ Middlebury按每场景quarter标定计算深度，毫米转米；同时报告有
 
 ## 任务索引
 
-经典双目见[Step 1](step1.md)，逐帧相对深度见[Step 2](step2.md)，原生米制深度见[Step 3](step3.md)，视频深度及比较见[Step 4](step4.md)。全局尺度、固定边缘滤波、局部过渡压缩分别见[Step B](stepB.md)、[Step C](stepC.md)、[Step C v2](stepC_v2.md)。
+经典双目见[Step 1](step1.md)，逐帧相对深度见[Step 2](step2.md)，原生米制深度见[Step 3](step3.md)，视频深度及比较见[Step 4](step4.md)。全局尺度、固定边缘滤波、局部过渡压缩分别见[Step B](stepB.md)、[Step C](stepC.md)、[Step C](stepC.md)。

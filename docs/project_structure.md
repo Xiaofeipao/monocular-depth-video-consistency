@@ -12,8 +12,7 @@
 | Part 2A：单图米制/尺度与边界 | `src/part2_a/` | [Step 3](step3.md) | `outputs/part2/part2A/` |
 | Part 2B：VDA/同帧比较 | `src/part2_b/` | [Step 4](step4.md) | `outputs/part2/part2B/` |
 | B：全局尺度 | `src/part3_b/` | [Step B](stepB.md) | `outputs/part3/direction_b/` |
-| C v1：固定细化 | `src/part3_c/` | [Step C](stepC.md) | `outputs/part3/direction_c/` |
-| C v2：局部过渡压缩/RGB定位 | `src/part3_c_v2/` | [Step C v2](stepC_v2.md) | `outputs/part3/direction_c_v2/` |
+| C：局部过渡压缩/RGB定位 | `src/part3_c/` | [Step C](stepC.md) | `outputs/part3/direction_c/` |
 | 静态背景虚化应用 | `src/background_blur/` | [背景虚化](background_blur.md) | `outputs/background_blur/` |
 
 Step 0准备环境和资源，不单独建立src/step0。任务目录用Python常用的part1_a等名字；输出目录按Part编号区分大小写，例如part1A。两种命名各有固定用途，配置与命令已统一对应。
@@ -25,11 +24,11 @@ Step 0准备环境和资源，不单独建立src/step0。任务目录用Python�
 │   │   ├── data/、models/、metrics/
 │   │   └── video/、visualization/、provenance/
 │   ├── part1_a/、part1_b/、part2_a/、part2_b/
-│   ├── part3_b/、part3_c/、part3_c_v2/
+│   ├── part3_b/、part3_c/
 │   └── background_blur/       独立静态应用
 ├── scripts/、pipelines/、configs/
 │   ├── part1/、part2/         保留稳定命令入口与配置
-│   ├── part3_b/、part3_c/、part3_c_v2/
+│   ├── part3_b/、part3_c/
 │   └── background_blur/       应用入口/编排/配置
 ├── tests/、docs/
 ├── outputs/
@@ -40,8 +39,8 @@ Step 0准备环境和资源，不单独建立src/step0。任务目录用Python�
 │   │   ├── part2A/depth_pro_nyuv2/、unidepth_v2_nyuv2/
 │   │   │          key_analysis_v1/、scale_boundary_v1/
 │   │   └── part2B/vda_video/、video_comparison/
-│   ├── part3/direction_b/、direction_c/、direction_c_v2/
-│   ├── background_blur/       静态应用，不放入C v2
+│   ├── part3/direction_b/、direction_c/、direction_c/
+│   ├── background_blur/       静态应用，不放入C
 │   └── step0/、maintenance/、presentation/
 ├── data/、checkpoints/
 ├── Depth-Anything-V2/、Video-Depth-Anything/、ml-depth-pro/、UniDepth/
@@ -64,13 +63,14 @@ Step 0准备环境和资源，不单独建立src/step0。任务目录用Python�
 
 common/data统一样本与split，common/models包装四个官方模型，common/metrics统一评分，common/video处理共享RGB/PTS和诊断工具，common/visualization负责展示，common/provenance负责来源和路径核验。同一个数据集或指标不在各Part复制实现。1B/2B仍分开运行和保存，比较只读双方产物，不自动重跑1B。
 
-B的development.sh生成795图原生开发预测，direction_b.sh拟合/冻结三规则并统一测试。C的predict.sh生成固定滤波/两个消融，direction_c.sh加入两个经典对照并统一六法诊断。v2各自的direction_c.sh组织prepare、develop、freeze、evaluate与verify；复用B的未校准原生开发预测及公共课程指标，不把B校准深度送入C。四层目录均按part3_b、part3_c、part3_c_v2组织。
 
-C v2从RAW作双侧平台检验与过渡压缩，RGB只辅助定位。它有自己的controls、diagnostics、reporting和refine模块，不导入C v1任务模块或读取C v1产物。独立六方法为RAW、两个经典对照、完整法及两个消融；每个非RAW方法均在本任务生成并保存。该实验两模型完整开发、冻结、六方法评价与六份核验已完成，完整复现命令见Step C v2。
+C从RAW作双侧平台检验与过渡压缩，RGB只辅助定位。它有自己的controls、diagnostics、reporting和refine模块。独立六方法为RAW、两个经典对照、完整法及两个消融；每个非RAW方法均在本任务生成并保存。该实验两模型完整开发、冻结、六方法评价与六份核验已完成，完整复现命令见Step C。
 
-背景虚化应用在src/pipelines/configs/scripts各自的background_blur目录，与C v2及其输出分开。原应用使用RAW/细化数组；现有PNG保留，新的深度来源为该实验v2结果，用相同焦点和渲染器生成静态对照，不调用C算子重新预测；方法、结果和命令集中在background_blur.md。
+背景虚化应用在src/pipelines/configs/scripts各自的background_blur目录，与C及其输出分开。原应用使用RAW/细化数组；现有PNG保留，新的深度来源为该实验C结果，用相同焦点和渲染器生成静态对照，不调用C算子重新预测；方法、结果和命令集中在background_blur.md。
 
-common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_comparison.py统一宏平均和scene配对统计；refinement_history.py与layout.py共同核验真实历史来源。借用实现的来源与MIT许可保存在src/part3_c/ORIGIN.json与MAIN_LICENSE.txt。
+common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_comparison.py统一宏平均和scene配对统计；refinement_history.py与layout.py共同核验真实历史来源。历史来源与许可按真实运行快照保留在configs/provenance中。
+
+B的development.sh生成795图未校准开发预测，direction_b.sh拟合三种尺度规则。C的direction_c.sh组织prepare、develop、freeze、evaluate与verify，复用未校准RAW并独立评价。
 
 ## 运行记录与来源验证
 
@@ -227,23 +227,11 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 
 | 文件 | 功能与用途 |
 |---|---|
-| [MAIN_LICENSE.txt](../src/part3_c/MAIN_LICENSE.txt) | 借用实现的MIT许可，不能随整理移除。 |
-| [ORIGIN.json](../src/part3_c/ORIGIN.json) | 借用实现来源commit、原始/LF源码SHA等身份记录。 |
-| [__init__.py](../src/part3_c/__init__.py) | Direction C v1的Python包标记。 |
-| [ablation.py](../src/part3_c/ablation.py) | 同参数去RGB、去深度门控的C消融，及后端选择。 |
-| [classical.py](../src/part3_c/classical.py) | 固定log-depth Gaussian与彩色RGB Guided Filter两个经典C对照。 |
-| [diagnostics.py](../src/part3_c/diagnostics.py) | 相同GT支持下的边缘定位、过渡宽度、物体边缘和纹理伪边代理。 |
-| [edge_aware.py](../src/part3_c/edge_aware.py) | 固定5×5 RGB/log-depth联合引导逆深度滤波，含CPU及CUDA实现。 |
-
-## src/part3_c_v2：逐文件用途
-
-| 文件 | 功能与用途 |
-|---|---|
-| [__init__.py](../src/part3_c_v2/__init__.py) | C v2的Python包标记。 |
-| [controls.py](../src/part3_c_v2/controls.py) | 本任务独立计算的Gaussian_log与RGB_guided_log，固定设置，不读取其他C结果。 |
-| [diagnostics.py](../src/part3_c_v2/diagnostics.py) | 本任务GT固定边缘/定位/剖面/纹理诊断，复用公共指标。 |
-| [reporting.py](../src/part3_c_v2/reporting.py) | 独立六方法宏平均、scene配对统计、同位置图，不作版本间比较。 |
-| [refine.py](../src/part3_c_v2/refine.py) | RAW局部两平台结构、过渡压缩、RGB位置修正、平坦区去噪、局部限幅和诊断映射；不接收GT。 |
+| [__init__.py](../src/part3_c/__init__.py) | C的Python包标记。 |
+| [controls.py](../src/part3_c/controls.py) | 本任务独立计算的Gaussian_log与RGB_guided_log，固定设置，不读取其他C结果。 |
+| [diagnostics.py](../src/part3_c/diagnostics.py) | 本任务GT固定边缘/定位/剖面/纹理诊断，复用公共指标。 |
+| [reporting.py](../src/part3_c/reporting.py) | 独立六方法宏平均、scene配对统计、同位置图，不作版本间比较。 |
+| [refine.py](../src/part3_c/refine.py) | RAW局部两平台结构、过渡压缩、RGB位置修正、平坦区去噪、局部限幅和诊断映射；不接收GT。 |
 
 ## src/background_blur：逐文件用途
 
@@ -259,8 +247,8 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 | [README.md](../pipelines/README.md) | 流水线入口与职责索引。 |
 | [analyze.py](../pipelines/part3_b/analyze.py) | B逐图/场景/尺度分组与泛化诊断的命令入口。 |
 | [analysis.py](../src/part3_b/analysis.py) | B的尺度收益/退化、偏差分组和开发/测试所需log修正分布。 |
-| [analyze.py](../pipelines/part3_c_v2/analyze.py) | C v2候选/剖面表分析及案例图的独立命令入口。 |
-| [analysis.py](../src/part3_c_v2/analysis.py) | C v2共同剖面宽度、状态转移、消融关联和局部案例分析。 |
+| [analyze.py](../pipelines/part3_c/analyze.py) | C候选/剖面表分析及案例图的独立命令入口。 |
+| [analysis.py](../src/part3_c/analysis.py) | C共同剖面宽度、状态转移、消融关联和局部案例分析。 |
 | [__init__.py](../src/common/analysis/__init__.py) | 公共只读分析包标记。 |
 | [runtime.py](../src/common/analysis/runtime.py) | 输入/产物追踪、配对统计、分析封存与SHA核验；不包含B/C算法。 |
 
@@ -295,17 +283,9 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 
 | 文件 | 功能与用途 |
 |---|---|
-| [__init__.py](../pipelines/part3_c/__init__.py) | C预测/六法评价流水线的Python包标记。 |
-| [direction_c.py](../pipelines/part3_c/direction_c.py) | 读取C/消融，生成经典对照，做六法指标、共同诊断、场景统计与核验。 |
-| [predict.py](../pipelines/part3_c/predict.py) | 生成固定C/两个消融、案例与统计；CPU同公式重放单独核验。 |
-
-## pipelines/part3_c_v2：逐文件用途
-
-| 文件 | 功能与用途 |
-|---|---|
-| [__init__.py](../pipelines/part3_c_v2/__init__.py) | C v2流水线Python包标记。 |
-| [common.py](../pipelines/part3_c_v2/common.py) | 固定scene划分、六候选双目标/名次选择、共同剖面统计、独立来源快照、阶段封存与核验。 |
-| [direction_c.py](../pipelines/part3_c_v2/direction_c.py) | check/prepare/develop/verify/freeze/evaluate和两图smoke；独立六法同协议、机制统计与同CPU成本。 |
+| [__init__.py](../pipelines/part3_c/__init__.py) | C流水线Python包标记。 |
+| [common.py](../pipelines/part3_c/common.py) | 固定scene划分、六候选双目标/名次选择、共同剖面统计、独立来源快照、阶段封存与核验。 |
+| [direction_c.py](../pipelines/part3_c/direction_c.py) | check/prepare/develop/verify/freeze/evaluate和两图smoke；独立六法同协议、机制统计与同CPU成本。 |
 
 ## pipelines/background_blur：逐文件用途
 
@@ -359,14 +339,7 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 
 | 文件 | 功能与用途 |
 |---|---|
-| [direction_c.sh](../scripts/part3_c/direction_c.sh) | C经典对照与六法统一诊断、核验，使用主环境。 |
-| [predict.sh](../scripts/part3_c/predict.sh) | C固定联合滤波/消融运行与CPU同公式重放。 |
-
-## scripts/part3_c_v2：逐文件用途
-
-| 文件 | 功能与用途 |
-|---|---|
-| [direction_c.sh](../scripts/part3_c_v2/direction_c.sh) | 主环境CPU启动C v2各阶段，透传模型与独立运行目录；正式长运行按需启动。 |
+| [direction_c.sh](../scripts/part3_c/direction_c.sh) | 主环境CPU启动C各阶段，透传模型与独立运行目录；正式长运行按需启动。 |
 
 ## scripts/background_blur：逐文件用途
 
@@ -423,16 +396,8 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 
 | 文件 | 功能与用途 |
 |---|---|
-| [README.md](../configs/part3_c/README.md) | C固定滤波配置与六法统一评价配置的关系。 |
-| [direction_c.yaml](../configs/part3_c/direction_c.yaml) | 六法集合、经典参数、固定纹理区/剖面诊断和案例设置。 |
-| [refinement.yaml](../configs/part3_c/refinement.yaml) | 固定5×5联合滤波参数、两个消融、原生基线与输出。 |
-
-## configs/part3_c_v2：逐文件用途
-
-| 文件 | 功能与用途 |
-|---|---|
-| [README.md](../configs/part3_c_v2/README.md) | v2配置入口、开发选择和运行说明。 |
-| [direction_c.yaml](../configs/part3_c_v2/direction_c.yaml) | RAW局部压缩的固定设置、相同六候选、scene划分、双目标选择、八方法与旧版本只读引用。 |
+| [README.md](../configs/part3_c/README.md) | v2配置入口、开发选择和运行说明。 |
+| [direction_c.yaml](../configs/part3_c/direction_c.yaml) | RAW局部压缩的固定设置、相同六候选、scene划分、双目标选择、八方法与旧版本只读引用。 |
 
 ## configs/background_blur：逐文件用途
 
@@ -475,10 +440,10 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 | [test_part2_failure_selection.py](../tests/test_part2_failure_selection.py) | 静态失败案例按真实阈值选择，不人为固定数量。 |
 | [test_part2_key_analysis.py](../tests/test_part2_key_analysis.py) | native与oracle分离、来源篡改、无推理生命周期和RGB-only适配器。 |
 | [test_part3_bc.py](../tests/test_part3_bc.py) | B开发/测试隔离、尺度冻结、C同公式/消融、CPU/CUDA及来源/数组重算。 |
-| [test_part3_c_v2.py](../tests/test_part3_c_v2.py) | C v2模糊/弱台阶、斜坡/尺度/RGB消融/纹理/限幅、同scene划分、开发排名、冻结绑定和独立六法完整合成重放/篡改拒绝。 |
+| [test_part3_c.py](../tests/test_part3_c.py) | C模糊/弱台阶、斜坡/尺度/RGB消融/纹理/限幅、同scene划分、开发排名、冻结绑定和独立六法完整合成重放/篡改拒绝。 |
 | [test_background_blur.py](../tests/test_background_blur.py) | 前景保持/颜色外溢、背景模糊、相同输入一致、ROI焦点、静态两模型完整合成重放与篡改/覆盖拒绝。 |
 | [test_background_blur_batch.py](../tests/test_background_blur_batch.py) | 自动焦点确定性/近景规则、放大区边界、生成路径保护及不改变原静态来源集合。 |
-| [test_part3_c_v2_analysis.py](../tests/test_part3_c_v2_analysis.py) | C v2共同支持宏平均、剖面状态/消融关联及方向实现独立性。 |
+| [test_part3_c_analysis.py](../tests/test_part3_c_analysis.py) | C共同支持宏平均、剖面状态/消融关联及方向实现独立性。 |
 | [test_readonly_analysis.py](../tests/test_readonly_analysis.py) | 公共分析配对身份、覆盖、差值符号与来源/产物篡改拒绝。 |
 | [test_part3_layout.py](../tests/test_part3_layout.py) | 当前/历史来源、快照篡改/未知阶段/符号链接拒绝，及仅路径改名的严格配置比较。 |
 | [test_part3_studies.py](../tests/test_part3_studies.py) | B三尺度目标、C经典对照/诊断/覆盖及历史快照身份回归。 |
@@ -512,10 +477,8 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 | [step2.md](../docs/step2.md) | 1B指定片段逐帧relative及诊断；另保留NYUv2对齐扩展。 |
 | [step3.md](../docs/step3.md) | 2A两条原生米制基线和完整尺度/物体边界分析。 |
 | [step4.md](../docs/step4.md) | 2B独立VDA与第二部分DA/VDA正式同帧比较。 |
-| [demo.md](../docs/demo.md) | Demo素材、时间线、画面/字幕/讲解、导出检查、报告与提交门禁。 |
 | [stepB.md](../docs/stepB.md) | B三规则全局尺度的完整流程、结果、局限与核验。 |
-| [stepC.md](../docs/stepC.md) | C v1六法、消融、经典对照及定位/宽度/纹理分析。 |
-| [stepC_v2.md](../docs/stepC_v2.md) | C v2局部压缩/RGB定位、完整七步命令、独立六法结果与分析、机制/成本、消融/失败与核验范围。 |
+| [stepC.md](../docs/stepC.md) | C局部压缩/RGB定位、完整七步命令、独立六法结果与分析、机制/成本、消融/失败与核验范围。 |
 | [background_blur.md](../docs/background_blur.md) | 独立静态背景虚化：算法/焦点/公平设置、完整命令、654图真实结果、图片链接和局限。 |
 
 ## data与checkpoints：输入资源
@@ -566,14 +529,12 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 | `outputs/part3/direction_b/<model>/development_v1/` | 795张原生开发预测，两方向都可只读复用 |
 | 同模型`frozen_scale_v1/、evaluation_v1/` | 中位log参考冻结与单规则参考评价；不是另一种B算法 |
 | 同模型`estimators_fit_v1/、estimators_evaluation_v1/` | 三规则冻结及最终RAW/三规则统一测试 |
-| `outputs/part3/direction_c/<model>/evaluation_v1/` | C v1完整法/两个消融数组及原阶段记录 |
 | 同模型`diagnostics_v1/` | 经典对照数组和六方法统一主表、定位/宽度/纹理及案例 |
 | `outputs/part3/direction_b/<model>/analysis_v1/` | 已完成的B三规则逐图/场景/原始尺度分组与开发泛化分析 |
-| `outputs/part3/direction_c_v2/` | prepared/development/frozen/evaluation、六方法预测/诊断及六份核验报告 |
+| `outputs/part3/direction_c/` | prepared/development/frozen/evaluation、六方法预测/诊断及六份核验报告 |
 | `outputs/step0/` | 环境/包清单、GPU信息和基础模型短检查记录 |
 | `outputs/presentation/` | 报告/PPT/图片/视频展示材料，不当作预测来源或自动删除 |
 | `outputs/background_blur/nyuv2_test654_v1/`与同名reports JSON | 完整654图/1308组应用、9810张PNG/1308份权重及2616图重放报告；不修改C预测 |
-| `outputs/background_blur/review_test654_v1/` | 该实验后验Demo初选总览与相同坐标的显示裁剪、来源SHA；不写入封存原运行 |
 
 同类产物可按下表理解；不同流水线字段和文件名可能略有差异，以该Step和真实目录为准。
 
@@ -603,7 +564,7 @@ common/provenance/refinement_protocol.py统一NYUv2协议与身份，refinement_
 | `ml-depth-pro/` | Depth Pro官方实现，主环境以本地可编辑包方式安装 |
 | `UniDepth/` | UniDepthV2-S官方实现，由隔离环境/项目适配器调用 |
 
-上游仓库内部文件由上游README解释，当前固定版本见`configs/versions.yaml`。只运行本项目入口时，重点阅读适配器和对应Step，不需要遍历上游训练、demo界面或每个网络层文件。
+上游仓库内部文件由上游README解释，当前固定版本见`configs/versions.yaml`。只运行本项目入口时，重点阅读适配器和对应Step，不需要遍历上游训练、交互界面或每个网络层文件。
 
 ## 日常查找与修改顺序
 
