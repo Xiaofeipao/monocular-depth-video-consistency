@@ -1,0 +1,72 @@
+# 当前C v2独立配置；不加载C v1配置或产物。
+protocol: part3_c_local_compression_v2
+output_root: outputs/part3/direction_c_v2
+development_root: outputs/part3/direction_b
+development_scene_fraction: 0.8
+development_scene_seed: c_v2_scene_partition_v1
+design_scenes:
+- office_0003
+methods:
+- RAW
+- Gaussian_log
+- RGB_guided_log
+- C_v2
+- C_v2_no_sharpen
+- C_v2_no_RGB
+fixed:
+  derivative_sigma: 0.8
+  support_radius: 6
+  minimum_depth_ratio: 1.03
+  maximum_plateau_fraction: 0.25
+  rgb_alignment_weight: 0.35
+  maximum_alignment_px: 1.0
+  flat_denoise_weight: 0.1
+  flat_log_range: 0.02
+candidates:
+- id: gain125_cap040
+  gain: 1.25
+  max_log_change: 0.04
+- id: gain160_cap040
+  gain: 1.6
+  max_log_change: 0.04
+- id: gain200_cap040
+  gain: 2.0
+  max_log_change: 0.04
+- id: gain125_cap080
+  gain: 1.25
+  max_log_change: 0.08
+- id: gain160_cap080
+  gain: 1.6
+  max_log_change: 0.08
+- id: gain200_cap080
+  gain: 2.0
+  max_log_change: 0.08
+selection: dual_target_then_equal_rank_SI_width_F1_texture
+bootstrap_resamples: 10000
+bootstrap_seed: 42
+case_positions:
+- 0
+- 21
+- 302
+- 545
+models:
+  depth_pro:
+    config: configs/part2/depth_pro_nyuv2.yaml
+    baseline: outputs/part2/part2A/depth_pro_nyuv2/frozen_v1
+  unidepth_v2:
+    config: configs/part2/unidepth_v2_nyuv2.yaml
+    baseline: outputs/part2/part2A/unidepth_v2_nyuv2/frozen_v1
+diagnostic_config: configs/part2/scale_boundary.yaml
+classical:
+  gaussian:
+    radius: 2
+    sigma: 1.5
+  guided:
+    radius: 2
+    epsilon: 0.01
+texture:
+  radius: 3
+  maximum_gt_ratio: 1.02
+  minimum_rgb_gradient: 0.05
+  maximum_control_gradient: 0.01
+  prediction_edge_ratio: 1.05

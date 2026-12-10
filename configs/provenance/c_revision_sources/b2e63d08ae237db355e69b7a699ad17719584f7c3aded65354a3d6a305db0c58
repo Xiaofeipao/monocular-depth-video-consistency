@@ -1,0 +1,688 @@
+# Project 3：单目度量深度估计与视频一致性
+
+> 历史资料：保留原审查日期、当时状态和课程版本；当前要求与运行说明见[项目首页](../../../README.md)及[执行计划](../../../PLAN.md)。
+
+**课程：** AIAA 3201——计算机视觉导论  
+**课程项目说明**  
+**2027 春季学期**
+
+> 原文：[当前 PDF](<AIAA3201_Project3_Monocular_Metric_Depth_Video_Consistency_Spring2027 (1).pdf>)。2026-10-13 重新核对，共 6 页；SHA256：`8b5f29e7867e7789800497aeec6987b0a338e96b94b874b2b90b723be70d83c7`。
+>
+> **译者核对说明（不属于课程原文）：** 当前 PDF 抽取的全文与保存的旧版文本一致，未发现正文要求变化。下面保留忠实译文；项目实施选择见 `PLAN.md`。
+>
+> 视频来源的原文依据：第 3–4 页 §5.1 要固定相机与运动相机片段；第 4 页 §5.2 明确写自录短视频，不要求额外公开视频数据集。没有规定六类、12 段、固定时长，也没有要求录制逐帧深度 GT。第 2 页要求处理所有 `mandatory clips`，但 PDF 未列片段或下载地址，需另查课程通知确认。
+>
+> Part 3 的 A–F 是可选方向示例，不是六项必须全做的清单。当前项目只研究 Direction C：两模型共用算法与开发条件，分别选参，并检查双向固定参数迁移；这属于项目计划，不是译文中的新增课程要求。
+
+---
+
+## 1. 项目概述
+
+### 核心任务
+
+给定一张 RGB 图像或一段普通的单目视频，学生需要估计**稠密深度（dense depth）**、恢复具有实际意义的**度量尺度（metric scale）**，并在时间维度上保持稳定的预测结果。
+
+本项目将经典的**双目几何（stereo geometry）**与现代的**深度基础模型（depth foundation models）**以及**视频时序建模（video temporal modeling）**联系起来。
+
+最终系统应支持至少一种实际应用，例如：
+
+- 点云可视化（point-cloud visualization）
+- 距离测量（distance measurement）
+- 深度感知特效（depth-aware effects）
+- 障碍物预警（obstacle warning）
+
+### 核心概念
+
+- **投影几何（Projective Geometry）：** 视差（disparity）、焦距（focal length）、相机内参（camera intrinsics）与度量尺度（metric scale）。
+- **单目深度（Monocular Depth）：** 相对深度（relative depth）与零样本度量深度（zero-shot metric depth）的区别。
+- **基础模型（Foundation Models）：** 大规模预训练与跨数据集泛化。
+- **视频一致性（Video Consistency）：** 时序传播（temporal propagation）、光流（optical flow）、尺度漂移（scale drift）与遮挡（occlusion）。
+
+**小组人数：** 每组 2 人。
+
+---
+
+## 2. 提交要求
+
+### 2.1 PDF 报告（必须）
+
+- **格式：** 使用 CVPR LaTeX 模板。
+- **长度：** 6–8 页，不包括参考文献。
+
+#### arXiv 上传
+
+最终报告**必须上传到 arXiv**。
+
+请记得将模板中的 **“REVIEW version”** 修改为 **“CAMERA-READY version”**。
+
+在提交到 Canvas 的报告首页上，需要清楚注明你的 **arXiv ID**。
+
+#### 报告内容要求
+
+1. **摘要与引言（Abstract & Introduction）**
+   - 背景
+   - 研究动机
+   - 问题定义
+   - 解决方案概述
+   - 在摘要末尾明确加入你的公开 GitHub 仓库链接
+
+2. **相关工作（Related Work）**
+   - 至少需要回顾并引用第 4 节“推荐阅读列表”中的全部论文
+   - 鼓励进一步扩展参考文献
+
+3. **方法（Method）**
+   - 用自己的语言解释技术路线
+   - 使用高质量的 pipeline 图和可视化示例辅助说明
+
+4. **实验（Experiments）**
+   - 用表格展示定量结果
+   - 用图像展示定性比较
+   - 包含消融实验（ablation studies）
+   - 包含分类整理的失败案例（categorized failure cases）
+
+5. **结论（Conclusion）**
+   - 总结主要发现
+   - 讨论局限性
+   - 给出明确的未来工作方向
+
+### 2.2 代码（必须）
+
+将代码上传到**公开 GitHub 仓库**，并提供清晰的 `README.md`。
+
+README 应包含：
+
+- 依赖环境
+- 数据准备方法
+- 模型权重
+- 训练命令
+- 评估命令
+- 有代表性的可视化结果
+
+**不要直接向 Canvas 提交原始代码文件。**
+
+### 2.3 深度 Demo 与视频（必须）
+
+需要提交：
+
+- 所有强制视频片段的处理结果
+- 一个可运行的应用 Demo，或者录制好的 Demo 视频
+
+Demo 必须同时展示：
+
+- RGB 输入
+- 预测深度
+- 至少一种应用输出，例如：
+  - 点云
+  - 点击测距界面（click-to-measure）
+  - 2.5D 视差效果（2.5D parallax）
+  - 深度感知渲染（depth-aware rendering）
+
+将相关输出打包为：
+
+`depth_results.zip`
+
+---
+
+## 重要提示
+
+### 方法灵活性
+
+你可以按照推荐的技术路线完成，也可以设计其他技术上合理的方法。
+
+只要完成了核心任务和规定的评估协议，并不要求严格按照 “Implementation Roadmap” 逐项实现。
+
+### 完整性
+
+三个部分都是**必须完成**的。
+
+如果 Part 3 没有提升主要指标，你需要：
+
+- 分析原因
+- 给出受控的消融实验
+- 展示失败案例
+
+如果完全忽略 Part 3，将被评为 **Incomplete**。
+
+### 可视化
+
+在计算机视觉课程中，以下内容非常重要：
+
+- 清晰整洁的 pipeline 图
+- 预测结果叠加图
+- 局部放大对比
+- 失败案例可视化
+
+这些会显著影响展示部分的成绩。
+
+### 数据集范围
+
+完成可直接下载的：
+
+- **Middlebury Stereo v3**
+- **NYU Depth V2**
+
+两个 benchmark，即可满足基本通过要求。
+
+**不要求额外使用其他公开数据集。**
+
+若希望获得更高成绩，应把重点放在：
+
+- 更深入、更有说服力的分析
+- 在**自行录制视频**上的时序实验
+- 一个令人信服的应用 Demo
+
+### 公平比较
+
+比较不同方法时，应保持以下设置一致：
+
+- 数据划分
+- 数据预处理
+- 输入分辨率
+- 评估代码
+
+此外还需要报告：
+
+- 运行时间
+- GPU 峰值显存
+- 所有测试阶段的额外处理（test-time refinements）
+
+### 引用
+
+需要正确引用：
+
+- 所有数据集
+- 预训练模型
+- 外部代码仓库
+- 借用的实现组件
+
+---
+
+## 3. 开始指南
+
+建议按照以下流程开始项目。
+
+### Step 1：文献阅读
+
+阅读第 4 节“推荐阅读列表”中的论文。
+
+在开始写代码前，需要理解以下核心概念：
+
+- 针孔相机几何（pinhole geometry）
+- 相对深度与度量深度的区别
+- 单目尺度歧义（monocular scale ambiguity）
+- 光流 warping
+- 深度估计评估协议
+
+### Step 2：熟悉代码
+
+克隆并运行以下方法的官方代码：
+
+- Depth Anything V2
+- Video Depth Anything
+
+先运行官方 demo，然后检查：
+
+- 输入格式
+- 输出格式
+- 预训练 checkpoint
+
+先确保能够在一个样例上正确运行。
+
+### Step 3：实验
+
+从第 6.1 节下载所需数据集和 checkpoint。
+
+在修改时序 pipeline 之前，先在指定的公开数据划分上复现静态图像指标。
+
+除彩色深度可视化之外，还应保存原始的**浮点深度图（raw floating-point depth maps）**。
+
+### Step 4：写作与提交
+
+整理：
+
+- 定量结果
+- 消融实验
+- 失败案例
+
+将结果做成表格与图像。
+
+使用 CVPR 模板撰写报告，引用所有相关文献，将最终 camera-ready 版本上传到 arXiv，并提交规定文件到 Canvas。
+
+---
+
+## 4. 推荐阅读列表
+
+### 经典几何
+
+- Semi-Global Matching [1]
+- KITTI benchmark [2]
+
+### 单目深度基础模型
+
+- DPT [3]
+- Depth Anything [4]
+- Depth Anything V2 [5]
+
+### 度量深度
+
+- UniDepth [6]
+- Depth Pro [7]
+- UniDepthV2 [8]
+
+### 视频深度与运动
+
+- RAFT [9]
+- Video Depth Anything [10]
+
+---
+
+## 5. 实现路线
+
+## 5.1 Part 1：Baseline——“几何与逐帧深度”
+
+### 目标
+
+在使用时序模型之前：
+
+- 理解深度的几何意义
+- 建立逐帧深度估计 baseline
+
+### 1. 经典双目：从视差到深度
+
+#### Step 1：校正后的双目图像
+
+在下载的 **Middlebury 已校正双目图像对**上，使用：
+
+- OpenCV StereoBM
+- 或 StereoSGBM
+
+需要可视化：
+
+- 视差图（disparity）
+- 无效区域（invalid regions）
+- 左右一致性（left-right consistency）
+
+#### Step 2：转换为度量深度
+
+利用下式将视差 $d$ 转为深度 $z$：
+
+$$
+z = \frac{fB}{d}
+$$
+
+其中：
+
+- $f$：焦距
+- $B$：双目相机基线距离
+- $d$：视差
+
+需要分析：
+
+> 在不同距离下，视差误差对深度估计结果的敏感程度。
+
+### 2. 单目逐帧 Baseline
+
+#### 相对深度
+
+使用以下任意模型，对视频的每一帧独立运行：
+
+- MiDaS / DPT
+- 或 Depth Anything V2-Small
+
+#### 尺度对齐
+
+仅在 benchmark 评估时，根据官方规定使用：
+
+- median alignment
+- 或 scale-and-shift alignment
+
+**注意：经过对齐的相对深度不能被称作“度量深度（metric depth）”。**
+
+#### 时间一致性诊断
+
+需要：
+
+- 在静态相机视频上测量 flicker
+- 在运动相机视频上测量 scale drift
+- 可视化逐帧深度变化
+
+### 预期结果
+
+逐帧模型通常能够恢复较可信的场景结构，但可能出现：
+
+- 度量尺度不正确
+- 边界不稳定
+- 明显的时间闪烁（temporal flicker）
+
+---
+
+## 5.2 Part 2：SOTA 复现——“度量深度与时间一致深度”
+
+### 目标
+
+无需从头训练基础模型，直接复现近期公开模型，实现：
+
+- zero-shot metric depth
+- 长视频时间一致深度
+
+### 1. 单图度量深度
+
+从以下模型中选择一个：
+
+- UniDepthV2 [8]
+- Depth Pro [7]
+
+### 要求
+
+- 使用公开代码和权重
+- 直接预测度量深度
+- **不得使用测试集 scale alignment**
+- 按官方 metric-depth protocol 报告结果
+
+### 关键分析
+
+需要分析：
+
+- 相机内参或焦距预测的作用
+- 深度边界质量
+- 绝对尺度准确性
+- 跨领域泛化能力
+
+### 2. 视频深度：Video Depth Anything
+
+使用官方：
+
+- Small checkpoint
+- 或 Base checkpoint
+
+对**自行录制的短视频**进行：
+
+- temporally consistent relative depth
+- 或 metric depth
+
+官方代码支持：
+
+- batch inference
+- streaming inference
+
+**不要求额外使用其他公开视频数据集。**
+
+### 必须比较
+
+使用完全一致的：
+
+- 输入分辨率
+- 可视化范围
+- 评估帧
+
+比较：
+
+- 逐帧 Depth Anything V2
+- Video Depth Anything
+
+### 资源要求
+
+优先使用：
+
+- Small 模型
+- FP16
+
+如果 Large 模型超过分配给小组的 GPU 显存，则不要使用 Large。
+
+### 预期结果
+
+视频模型应能够减少：
+
+- flicker
+- scale drift
+
+但以下情况仍然可能较难：
+
+- 细小结构
+- 镜面反射表面
+- 快速运动
+- 遮挡
+
+---
+
+## 5.3 Part 3：探索——“标定、一致性与应用”
+
+### 目标
+
+找到所复现系统的一个**可量化局限**，并实现一个轻量级改进，同时进行受控的消融实验。
+
+可从以下方向中选择：
+
+### Direction A：光流引导融合（Flow-Guided Fusion）
+
+- 使用 RAFT 或 Farnebäck 光流，将上一帧深度图 warp 到当前帧
+- 使用前后向一致性（forward-backward consistency）排除遮挡区域
+- 使用置信度权重，将 warp 后的上一帧预测与当前预测融合
+
+### Direction B：度量尺度标定（Metric Scale Calibration）
+
+利用以下任意信息估计尺度：
+
+- 已知尺寸物体
+- 相机高度
+- 地面平面
+- 稀疏深度样本
+
+同时研究：
+
+> 当标定线索存在噪声时，系统的鲁棒性如何。
+
+### Direction C：边缘感知细化（Edge-Aware Refinement）
+
+利用：
+
+- RGB 梯度
+- 语义边界
+- 分割 mask
+
+对深度不连续边界进行锐化，同时避免把图像纹理错误地复制进深度图。
+
+### Direction D：不确定性感知平滑（Uncertainty-Aware Smoothing）
+
+通过以下信息估计不确定性：
+
+- 模型自身置信度
+- 测试时数据增强
+- 不同模型之间的预测差异
+
+只对：
+
+- 不确定区域
+- 时间上不一致的区域
+
+进行平滑。
+
+### Direction E：高效部署（Efficient Deployment）
+
+可以尝试：
+
+- 将 Small 模型导出到 ONNX / Core ML
+- 量化
+- 动态分辨率
+
+并报告：
+
+- 推理速度
+- 内存占用
+- 精度
+
+之间的权衡。
+
+### Direction F：深度感知应用（Depth-Aware Application）
+
+将深度结果用于一个可量化的下游任务，例如：
+
+- 物体距离排序
+- AR 遮挡
+- 人像背景虚化
+- 碰撞预警
+
+不仅评估深度图的视觉效果，还要评估实际应用输出。
+
+---
+
+## 6. 数据集与评估
+
+## 6.1 数据集与所需下载内容
+
+### 1. Middlebury Stereo v3 四分之一分辨率版本（必须）
+
+下载：
+
+- **30 MB** 的 quarter-resolution 输入 ZIP
+- **13 MB** 的左视图 ground-truth ZIP
+
+两者都可以直接下载，**无需账号，也无需填写申请表**。
+
+使用其中的 **15 组训练双目图像对**完成：
+
+- StereoBM / StereoSGBM
+- 从视差到深度的转换
+- 误差分析
+
+输入数据中已经包含 calibration 文件。
+
+原说明提供以下入口：
+
+- Direct input ZIP: https://vision.middlebury.edu/stereo/submit3/zip/MiddEval3-data-Q.zip
+- Direct ground-truth ZIP: https://vision.middlebury.edu/stereo/submit3/zip/MiddEval3-GT0-Q.zip
+- Official benchmark page: https://vision.middlebury.edu/stereo/submit3/
+
+### 2. NYU Depth V2 Labeled Dataset（必须）
+
+直接下载单个：
+
+- **2.77 GB** 的 labeled MATLAB 文件
+
+**不要下载 428 GB 的 raw collection。**
+
+无需账号，也无需填写申请表。
+
+使用：
+
+- 标准 NYUv2 evaluation split
+- Depth Anything V2 metric-depth code 中提供的评估协议
+
+**不要从头训练 foundation model。**
+
+原说明提供以下入口：
+
+- Direct labeled dataset file: https://horatio.cs.nyu.edu/mit/silberman/nyu_depth_v2/nyu_depth_v2_labeled.mat
+- Official dataset description: https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html
+- Depth Anything V2 metric-depth tools: https://github.com/DepthAnything/Depth-Anything-V2/tree/main/metric_depth
+
+### 3. Starter Code 与 Checkpoints（必须）
+
+如果 GPU 显存有限，使用 Small checkpoint。
+
+每个官方仓库均提供：
+
+- 预训练权重
+- 推理命令
+
+原说明列出的官方资源包括：
+
+- Depth Anything V2: https://github.com/DepthAnything/Depth-Anything-V2
+- Video Depth Anything: https://github.com/DepthAnything/Video-Depth-Anything
+- UniDepthV2: https://github.com/lpiccinelli-eth/UniDepth
+- Depth Pro: https://github.com/apple/ml-depth-pro
+
+---
+
+## 6.2 评估指标（必须）
+
+### 度量深度准确性
+
+需要报告：
+
+- AbsRel
+- SqRel
+- RMSE
+- RMSE-log
+- $\delta_1$
+- $\delta_2$
+- $\delta_3$
+
+并清楚说明：
+
+> 预测结果是原生 metric scale，还是使用了 test-time alignment。
+
+### 边界质量
+
+可选择：
+
+- depth-edge precision / recall
+- 或在具有清晰深度不连续边界的场景上使用一个合理定义的 boundary error
+
+### 时间一致性
+
+需要报告：
+
+- 在有效且无遮挡区域上的 optical-flow-aligned temporal error
+- 每一帧的 median-scale drift
+
+### 效率
+
+需要报告：
+
+- FPS
+- 单帧 latency
+- GPU 峰值显存
+- 模型大小
+- 输入分辨率
+
+### 定性评估
+
+需要展示：
+
+- RGB 图像
+- 使用固定尺度显示的彩色深度图
+- 3D 点云或应用输出
+- 失败案例
+
+失败案例应特别关注：
+
+- 镜子
+- 玻璃
+- 天空
+- 运动模糊
+- 细小物体
+
+### 注意
+
+对每一帧单独归一化的彩色深度视频可能会**掩盖时间闪烁问题**。
+
+因此，在比较同一视频中的不同方法时，必须使用**固定的可视化深度范围**。
+
+---
+
+## 参考文献
+
+[1] Hirschmüller, H. “Stereo Processing by Semiglobal Matching and Mutual Information.” TPAMI, 2008.  
+
+[2] Geiger, A., et al. “Are We Ready for Autonomous Driving? The KITTI Vision Benchmark Suite.” CVPR, 2012.  
+
+[3] Ranftl, R., et al. “Vision Transformers for Dense Prediction.” ICCV, 2021.  
+
+[4] Yang, L., et al. “Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data.” CVPR, 2024.  
+
+[5] Yang, L., et al. “Depth Anything V2.” NeurIPS, 2024.  
+
+[6] Piccinelli, L., et al. “UniDepth: Universal Monocular Metric Depth Estimation.” CVPR, 2024.  
+
+[7] Bochkovskii, A., et al. “Depth Pro: Sharp Monocular Metric Depth in Less Than a Second.” ICLR, 2025.  
+
+[8] Piccinelli, L., et al. “UniDepthV2: Universal Monocular Metric Depth Estimation Made Simpler.” arXiv:2502.20110, 2025.  
+
+[9] Teed, Z., and Deng, J. “RAFT: Recurrent All-Pairs Field Transforms for Optical Flow.” ECCV, 2020.  
+
+[10] Chen, S., et al. “Video Depth Anything: Consistent Depth Estimation for Super-Long Videos.” CVPR, 2025.  
+
+[11] Sturm, J., et al. “A Benchmark for the Evaluation of RGB-D SLAM Systems.” IROS, 2012.  
+
+[12] Silberman, N., et al. “Indoor Segmentation and Support Inference from RGBD Images.” ECCV, 2012.

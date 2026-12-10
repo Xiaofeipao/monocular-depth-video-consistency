@@ -1,26 +1,17 @@
 # Part 2 配置
 
-`depth_pro_nyuv2.yaml` 已冻结为 `frozen_v1`，用于 Depth Pro 在 NYUv2 654 张标准测试图上的原生米制度量深度评估。该协议明确禁止测试时尺度/偏移对齐，也不向模型提供 NYUv2 GT 焦距。
+| 配置 | 用途与运行说明 |
+|---|---|
+| `depth_pro_nyuv2.yaml` | Depth Pro原生米制基线，`outputs/part2/part2A/depth_pro_nyuv2/frozen_v1/` |
+| `unidepth_v2_nyuv2.yaml` | UniDepthV2-S原生米制基线，`outputs/part2/part2A/unidepth_v2_nyuv2/frozen_v1/` |
+| `key_analysis.yaml` | 绑定两条native基线的尺度/边界分析；现有结果为`outputs/part2/part2A/key_analysis_v1/` |
+| `scale_boundary.yaml` | 完整raw/clipped尺度、物体边缘、共同剖面与scene统计，`outputs/part2/part2A/scale_boundary_v1/` |
+| `vda_video.yaml` | 指定片段VDA-Small relative/offline/FP16及另存的DA/VDA比较 |
 
-直接运行命令与已有输出保护说明见 [Step 3](../../docs/step3.md)。流水线入口为：
+两条米制轨道使用相同654张test、480×640、课程crop/有效范围、逐图等权与`alignment:none`，RGB-only，不接收NYUv2 GT内参。UniDepth预测内参原样保存，推理使用`aiaa3201-unidepth`；不把额外K输入混入原生主表。
 
-```bash
-./scripts/part2/run_depth_pro_nyuv2.sh
-```
+两个静态分析配置读取已有预测，不加载基础模型；使用`aiaa3201-unidepth`、CPU。key_analysis保留原执行记录，scale_boundary另存完整分析及数值重放，不互相覆盖。oracle使用测试GT，只作诊断。完整运行、指标与重放见[Step 3](../../docs/step3.md)。
 
-正式输出位于 `outputs/part2/depth_pro_nyuv2/frozen_v1/`。它包含未裁剪的 `float32` 原始深度、逐图 metadata、七项 metric-depth 指标、Depth Pro 官方 `SI_boundary_F1`、10,000 次图像级 bootstrap 95% CI、场景类别统计、失败案例和可视化。
+VDA独立输出为`outputs/part2/part2B/vda_video/rollercoaster_v1/`，比较另存`outputs/part2/part2B/video_comparison/rollercoaster_v1/`。run不要求DA预测；compare读取双方已有结果，核对同一RGB/PTS/尺寸/精度和显示规则。当前70帧独立与配对比较均已完成，100帧素材门禁保留。完整两阶段命令见[Step 4](../../docs/step4.md)。
 
-`unidepth_v2_nyuv2.yaml` 使用与 Depth Pro 完全相同的 NYUv2 split、crop、有效深度范围、指标、bootstrap、失败阈值和五联图布局，冻结 UniDepthV2-S 的第二条原生米制基线。它不接收 NYUv2/GT 内参，而是保存模型预测的 3×3 `intrinsics_px`；运行时使用独立环境 `aiaa3201-unidepth`。正式输出位于 `outputs/part2/unidepth_v2_nyuv2/frozen_v1/`。
-
-`key_analysis.yaml` 冻结两条 baseline 的四项联合分析：相机焦距/内参诊断、按作业 §6.2 的边界质量、无 GT 对齐的绝对尺度分解，以及单一 NYUv2 目标域范围内的迁移/场景稳健性。外部标定相机参数和 oracle median-scale 只允许作为诊断值，主结果仍为无额外相机输入、`alignment:none` 的原生米制输出。本次明确不增加第二目标数据域，因此配置禁止把域内分类统计表述成多目标域泛化结论。入口为：
-
-```bash
-./scripts/part2/run_key_analysis.sh --mode all
-./scripts/part2/run_key_analysis.sh --mode analyze
-```
-
-正式分析输出位于 `outputs/part2/key_analysis_v1/`。
-
-`video_depth_anything.yaml` 仍为候选配置。Part 2B 依赖自录视频和 mandatory clips，按用户要求暂缓。
-
-当前指标与分析来源核验见 [当前结果审计](../../docs/current_results.md)。`all` 会运行外部 K 推理，`analyze` 会重写分析产物；当前结果已存在，重新运行时先指定新的输出目录。
+现有目录拒绝覆盖；复现选择新目录，原生数组和自动元数据保持真实。关键完整精度与来源见[当前结果](../../docs/current_results.md)。

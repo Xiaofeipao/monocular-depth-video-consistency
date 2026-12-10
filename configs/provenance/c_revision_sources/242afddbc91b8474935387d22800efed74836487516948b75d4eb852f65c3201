@@ -1,0 +1,30 @@
+# 文档索引
+
+当前进度从[项目首页](../README.md)查看；完成门禁集中在[PLAN.md](../PLAN.md)。各Step按协议、运行、产物、结果和分析组织，命令均从项目根目录执行，正式长时间运行由用户启动。
+
+想了解Step 1–4、B与各版C的源码分工、共享组件、输出位置及每个文件用途，先看[项目文件架构](project_structure.md)。
+
+## 操作与分析
+
+| 文档 | 阅读内容 |
+|---|---|
+| [Step 0](step0.md) | 上游版本、两个Conda环境、数据/权重校验与公共协议 |
+| [Step 1](step1.md) | Middlebury固定BM/SGBM、误差—覆盖率研究与重算 |
+| [Step 2](step2.md) | 指定片段DA-V2-S逐帧relative、诊断，以及NYUv2对齐扩展 |
+| [Step 3](step3.md) | Depth Pro/UniDepthV2-S原生米制及尺度/物体边界分析 |
+| [Step 4](step4.md) | VDA独立实验，以及另存的DA/VDA同帧比较 |
+| [Step B](stepB.md) | 795图开发预测、三规则全局尺度冻结与654图评价 |
+| [Step C](stepC.md) | 固定联合滤波、两个消融、两个经典对照及六法诊断 |
+| [Step C v2](stepC_v2.md) | 开发集scene划分、六候选独立选参/冻结与七法评价 |
+| [Step C v3](stepC_v3.md) | RAW局部过渡压缩/RGB定位、独立六候选、八法正式结果、机制/成本、消融/覆盖损失与六份核验报告 |
+| [背景虚化](background_blur.md) | 独立静态应用：654图两模型RAW/C v3、同设置对照、总体差异/Demo初选/失败及完整命令 |
+| [Demo制作](demo.md) | Demo素材、详细编排/制作/导出说明、报告与最终交付清单 |
+
+## 来源与历史
+
+- [当前结果](current_results.md)：跨任务关键数值及其实际JSON/CSV来源；详细方法比较仍在对应Step。
+- [implemented.md](../implemented.md)：按日期记录实际完成、验证、失败和清理；历史数量和当时路径保持原意。
+- [课程原文](../Project_3__Monocular_Metric_Depth_Estimation_and_Video_Consistency.pdf)与[中文译文](../Project3_CN_final.md)：当前要求。
+- [历史归档](archive/README.md)：旧课程版本及带日期的差异审查。
+
+目录职责分别见[源码](../src/README.md)、[流水线](../pipelines/README.md)、[配置](../configs/README.md)和[测试](../tests/README.md)。清理前快照、删除清单及保护核验保存在`outputs/maintenance/`，不当作新的实验运行。

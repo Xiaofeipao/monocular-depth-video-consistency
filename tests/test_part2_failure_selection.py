@@ -1,4 +1,4 @@
-from pipelines.part2.run_depth_pro_nyuv2 import select_failure_cases
+from src.part2_a.depth_pro import select_failure_cases
 
 
 THRESHOLDS = {

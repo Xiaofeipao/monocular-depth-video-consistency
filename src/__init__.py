@@ -1,1 +1,2 @@
-"""Course project: geometry, pretrained depth and temporal consistency."""
+"""Shared implementation for AIAA 3201 Project 3."""
+

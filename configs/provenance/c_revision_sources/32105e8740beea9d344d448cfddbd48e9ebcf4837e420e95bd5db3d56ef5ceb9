@@ -1,0 +1,11 @@
+# 历史资料
+
+本目录保存旧课程版本和带日期的审查，便于解释项目来源。历史正文中的“当前”“待运行”和旧路径属于当时状态，不作为现行命令或完成情况。当前要求以根目录[课程PDF](../../Project_3__Monocular_Metric_Depth_Estimation_and_Video_Consistency.pdf)、[中文译文](../../Project3_CN_final.md)及[PLAN.md](../../PLAN.md)为准。
+
+| 资料 | 保留用途 |
+|---|---|
+| [旧版6页课程PDF](<requirements/AIAA3201_Project3_Monocular_Metric_Depth_Video_Consistency_Spring2027 (1).pdf>) | 识别旧课程版本，原文PDF字节不变 |
+| [旧版中文译文](requirements/Project3_CN_new.md) | 对照旧版要求，非当前课程译文 |
+| [2026-11-02起的要求差异审查](requirements/difference_analysis.md) | 保留当时的协议差异、70/100帧素材核验和带日期的实施记录 |
+
+当前操作统一见[文档索引](../README.md)，实际执行历史统一记在[implemented.md](../../implemented.md)。过期发布指南与重复计划不另设操作入口；整理前的文本快照、删除清单和保护检查位于`outputs/maintenance/project_organization_20261203/`。2026-11-14的大文件清理审计继续保留在`outputs/maintenance/project_cleanup_20261114/`，SHA清单不等于资源备份。

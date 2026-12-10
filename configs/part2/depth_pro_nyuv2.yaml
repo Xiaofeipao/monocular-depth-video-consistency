@@ -70,7 +70,7 @@ visualization:
   metric_depth_range_m: [0.5, 10.0]
   absolute_error_max_m: 2.0
 outputs:
-  root: outputs/part2/depth_pro_nyuv2
+  root: outputs/part2/part2A/depth_pro_nyuv2
   smoke_run: smoke_v1
   evaluation_run: frozen_v1
 notes:

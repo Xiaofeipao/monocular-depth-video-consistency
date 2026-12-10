@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.metrics.temporal import (
+from src.common.metrics.temporal import (
     compute_median_scale_drift,
     compute_temporal_warp_metrics,
     forward_backward_consistency_mask,

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.stereo.io import load_middlebury_calibration, read_pfm
+from src.part1_a.io import load_middlebury_calibration, read_pfm
 
 
 def test_read_pfm_uses_scale_sign_and_vertical_flip_without_rescaling(tmp_path: Path) -> None:
